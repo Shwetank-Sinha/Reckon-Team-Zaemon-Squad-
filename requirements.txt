@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+google-genai
+numpy
+pydantic
+python-dotenv

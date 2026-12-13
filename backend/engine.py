@@ -1,0 +1,1115 @@
+"""RECKON query engine: session state, topic-gated numeric-guarded cache, routing, and 8-stage FinOps ledger."""
+
+from __future__ import annotations
+
+import asyncio
+import concurrent.futures
+import contextlib
+import json
+import math
+import random
+import re
+import sqlite3
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+import numpy as np
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types
+
+try:
+    from backend.config import (
+        BASELINE_COHERE_RERANK_PER_SEARCH,
+        BASELINE_EMBED_PER_1M,
+        BASELINE_INPUT_PER_1M,
+        BASELINE_OUTPUT_PER_1M,
+        BASELINE_PINECONE_PER_QUERY,
+        BASELINE_TOP_K,
+        CACHE_SIMILARITY_THRESHOLD,
+        DB_PATH,
+        FAST_INPUT_PER_1M,
+        FAST_MODEL,
+        FAST_OUTPUT_PER_1M,
+        INFRA_PER_TURN,
+        LLM_BASE_DELAY_SEC,
+        LLM_JITTER_MAX_SEC,
+        LLM_MAX_RETRIES,
+        LLM_TIMEOUT_MS,
+        METRO_CITIES,
+        OPTIMIZED_EMBED_PER_1M,
+        OPTIMIZED_FAST_TOP_K,
+        OPTIMIZED_REASONING_TOP_K,
+        REASONING_INPUT_PER_1M,
+        REASONING_MAX_RETRIES,
+        REASONING_MODEL,
+        REASONING_OUTPUT_PER_1M,
+        TIER2_CITIES,
+    )
+    from backend.ingest import (
+        embed_text,
+        get_connection,
+        get_genai_client,
+        init_db,
+    )
+    from backend.retrieval import hybrid_search
+except ImportError:
+    from config import (
+        BASELINE_COHERE_RERANK_PER_SEARCH,
+        BASELINE_EMBED_PER_1M,
+        BASELINE_INPUT_PER_1M,
+        BASELINE_OUTPUT_PER_1M,
+        BASELINE_PINECONE_PER_QUERY,
+        BASELINE_TOP_K,
+        CACHE_SIMILARITY_THRESHOLD,
+        DB_PATH,
+        FAST_INPUT_PER_1M,
+        FAST_MODEL,
+        FAST_OUTPUT_PER_1M,
+        INFRA_PER_TURN,
+        LLM_BASE_DELAY_SEC,
+        LLM_JITTER_MAX_SEC,
+        LLM_MAX_RETRIES,
+        LLM_TIMEOUT_MS,
+        METRO_CITIES,
+        OPTIMIZED_EMBED_PER_1M,
+        OPTIMIZED_FAST_TOP_K,
+        OPTIMIZED_REASONING_TOP_K,
+        REASONING_INPUT_PER_1M,
+        REASONING_MAX_RETRIES,
+        REASONING_MODEL,
+        REASONING_OUTPUT_PER_1M,
+        TIER2_CITIES,
+    )
+    from ingest import (
+        embed_text,
+        get_connection,
+        get_genai_client,
+        init_db,
+    )
+    from retrieval import hybrid_search
+
+_DOMAIN_PATTERNS: dict[str, tuple[str, ...]] = {
+    "travel": ("travel", "hotel", "stay", "metro", "tier-2", "tier 2", "meal", "meals", "alcohol", "night", "bengaluru", "mumbai", "delhi"),
+    "desk": ("desk", "ergonomic", "chair", "monitor", "home", "remote", "broadband", "internet", "wifi", "24 months"),
+    "upskilling": ("upskill", "learning", "course", "exam", "certification", "cert", "vp", "passing"),
+    "transit_fitness": ("commute", "transit", "pass", "metro pass", "bus", "fitness", "wellness", "gym", "carry-forward"),
+    "approvals": ("approve", "approves", "approval", "auto-approved", "manager", "finance", "payout", "settlement", "sla", "payroll"),
+}
+
+_NEGATION_WORDS = frozenset(
+    {
+        "no",
+        "not",
+        "never",
+        "without",
+        "exclude",
+        "excluded",
+        "excluding",
+        "except",
+        "non",
+        "cant",
+        "can't",
+        "cannot",
+        "dont",
+        "don't",
+        "doesnt",
+        "doesn't",
+        "isnt",
+        "isn't",
+        "wont",
+        "won't",
+    }
+)
+
+
+def init_engine_tables(conn: sqlite3.Connection) -> None:
+    """Create session_state, semantic_cache, chat_history, and cost_ledger tables."""
+    init_db(conn)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS session_state (
+            session_id TEXT PRIMARY KEY,
+            active_topic TEXT,
+            city_tier TEXT,
+            amount REAL,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS semantic_cache (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            active_topic TEXT NOT NULL DEFAULT '',
+            query_text TEXT NOT NULL,
+            query_embedding BLOB NOT NULL,
+            answer TEXT NOT NULL,
+            policy_hashes_json TEXT NOT NULL,
+            sources_json TEXT NOT NULL,
+            model_used TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS chat_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS cost_ledger (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            query_text TEXT NOT NULL,
+            model_used TEXT NOT NULL,
+            cache_hit INTEGER NOT NULL,
+            prompt_tokens INTEGER NOT NULL,
+            completion_tokens INTEGER NOT NULL,
+            embed_tokens INTEGER NOT NULL,
+            stage_01_ingestion REAL NOT NULL,
+            stage_02_embeddings REAL NOT NULL,
+            stage_03_vectordb REAL NOT NULL,
+            stage_04_retrieval REAL NOT NULL,
+            stage_05_reranking REAL NOT NULL,
+            stage_06_context REAL NOT NULL,
+            stage_07_llm REAL NOT NULL,
+            stage_08_infra REAL NOT NULL,
+            total_cost_inr REAL NOT NULL,
+            baseline_equivalent_cost_inr REAL NOT NULL,
+            savings_pct REAL NOT NULL,
+            latency_ms REAL NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.commit()
+
+
+def _estimate_tokens(text: str) -> int:
+    return max(1, math.ceil(len(text) / 4)) if text else 0
+
+
+def _is_retryable_genai_error(exc: Exception) -> bool:
+    """Return True for HTTP 429, 503 (UNAVAILABLE), 504 (DEADLINE_EXCEEDED), or timeouts."""
+    if isinstance(exc, TimeoutError):
+        return True
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if code in (429, 503, 504):
+        return True
+    if isinstance(exc, (genai_errors.ServerError, genai_errors.APIError)):
+        status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+        if status_code in (429, 503, 504):
+            return True
+    status = str(getattr(exc, "status", "")).upper()
+    msg = str(exc).upper()
+    return (
+        "429" in msg
+        or "503" in msg
+        or "504" in msg
+        or "RESOURCE_EXHAUSTED" in status
+        or "RESOURCE_EXHAUSTED" in msg
+        or "RATE LIMIT" in msg
+        or "UNAVAILABLE" in status
+        or "UNAVAILABLE" in msg
+        or "HIGH DEMAND" in msg
+        or "DEADLINE_EXCEEDED" in status
+        or "DEADLINE_EXCEEDED" in msg
+        or "TIMED OUT" in msg
+        or "TIMEOUT" in msg
+    )
+
+
+def _call_generate_with_timeout(
+    client: genai.Client,
+    target_model: str,
+    prompt: str,
+    system_instruction: str,
+    timeout_ms: int,
+) -> Any:
+    """Enforce exact client-side timeout while respecting Gemini's >=10s server deadline floor."""
+    server_timeout_ms = max(10000, timeout_ms)
+    executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    future = executor.submit(
+        client.models.generate_content,
+        model=target_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=0.1,
+            http_options=types.HttpOptions(timeout=server_timeout_ms),
+        ),
+    )
+    try:
+        return future.result(timeout=timeout_ms / 1000.0)
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
+def _generate_with_retry_and_fallback(
+    client: genai.Client,
+    model: str,
+    prompt: str,
+    system_instruction: str,
+    max_retries: int = LLM_MAX_RETRIES,
+    base_delay: float = LLM_BASE_DELAY_SEC,
+    allow_fallback: bool = True,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> tuple[str, str, int, int, bool]:
+    """Call Gemini with exponential backoff + jitter on 429/503 and fallback to FAST_MODEL."""
+    models_to_try = [model]
+    if allow_fallback and model != FAST_MODEL:
+        models_to_try.append(FAST_MODEL)
+
+    last_exc: Exception | None = None
+    fallback_triggered = False
+
+    for idx, target_model in enumerate(models_to_try):
+        if idx > 0:
+            fallback_triggered = True
+        model_retries = (
+            min(max_retries, REASONING_MAX_RETRIES)
+            if target_model == REASONING_MODEL
+            else max_retries
+        )
+        for attempt in range(model_retries + 1):
+            try:
+                response = _call_generate_with_timeout(
+                    client,
+                    target_model,
+                    prompt,
+                    system_instruction,
+                    LLM_TIMEOUT_MS,
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                usage = getattr(response, "usage_metadata", None)
+                prompt_tokens = int(getattr(usage, "prompt_token_count", 0) or 0)
+                completion_tokens = int(getattr(usage, "candidates_token_count", 0) or 0)
+                if prompt_tokens == 0:
+                    prompt_tokens = _estimate_tokens(system_instruction + "\n" + prompt)
+                if completion_tokens == 0:
+                    completion_tokens = _estimate_tokens(text)
+                return text, target_model, prompt_tokens, completion_tokens, fallback_triggered
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                if _is_retryable_genai_error(exc):
+                    if attempt < model_retries:
+                        jitter = random.uniform(0.0, LLM_JITTER_MAX_SEC)
+                        sleep_fn(round(base_delay * (2**attempt) + jitter, 3))
+                        continue
+                    break
+                raise
+
+    assert last_exc is not None
+    raise last_exc
+
+
+def _extract_city_tier(query: str) -> str | None:
+    lower = query.lower()
+    if any(city in lower for city in METRO_CITIES) or "metro" in lower:
+        return "Metro"
+    if re.search(r"\btier[-\s]?2\b", lower) or any(city in lower for city in TIER2_CITIES):
+        return "Tier-2"
+    return None
+
+
+def _extract_amount(query: str) -> float | None:
+    currency_match = re.search(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)", query, re.IGNORECASE)
+    if currency_match:
+        return float(currency_match.group(1).replace(",", ""))
+    cleaned = re.sub(r"\btier[-\s]?2\b", " ", query, flags=re.IGNORECASE)
+    for match in re.finditer(r"\b([\d,]+(?:\.\d+)?)\b", cleaned):
+        value = float(match.group(1).replace(",", ""))
+        if value >= 100:
+            return value
+    return None
+
+
+def _extract_cache_signature(query: str) -> tuple[tuple[str, ...], str | None, tuple[str, ...]]:
+    """Extract normalized numbers, city_tier, and negation cues to guard against false cache hits."""
+    normalized = re.sub(r"(?<=\d),(?=\d)", "", query.lower())
+    numbers = tuple(sorted(re.findall(r"\d+(?:\.\d+)?", normalized)))
+    city_tier = _extract_city_tier(query)
+    words = re.findall(r"[a-z']+", normalized)
+    negations = tuple(sorted({w for w in words if w in _NEGATION_WORDS}))
+    return numbers, city_tier, negations
+
+
+_DB_WRITE_LOCK = threading.Lock()
+
+
+def _ensure_tables(db_path: Path) -> None:
+    with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn, conn:
+        init_engine_tables(conn)
+
+
+def _read_session_state(conn: sqlite3.Connection, session_id: str) -> dict[str, Any]:
+    row = conn.execute(
+        "SELECT active_topic, city_tier, amount FROM session_state WHERE session_id = ?",
+        (session_id,),
+    ).fetchone()
+    if not row:
+        return {"active_topic": None, "city_tier": None, "amount": None}
+    return {
+        "active_topic": row["active_topic"],
+        "city_tier": row["city_tier"],
+        "amount": row["amount"],
+    }
+
+
+def get_session_state(session_id: str, db_path: Path = DB_PATH) -> dict[str, Any]:
+    """Load compact JSON slot state for a session."""
+    if not db_path.exists():
+        return {"active_topic": None, "city_tier": None, "amount": None}
+    with contextlib.closing(get_connection(db_path)) as conn:
+        has_table = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_state'"
+        ).fetchone()
+        if not has_table:
+            return {"active_topic": None, "city_tier": None, "amount": None}
+        return _read_session_state(conn, session_id)
+
+
+def _save_session_state(
+    conn: sqlite3.Connection, session_id: str, state: dict[str, Any]
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO session_state (session_id, active_topic, city_tier, amount, updated_at)
+        VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(session_id) DO UPDATE SET
+            active_topic = excluded.active_topic,
+            city_tier = excluded.city_tier,
+            amount = excluded.amount,
+            updated_at = CURRENT_TIMESTAMP
+        """,
+        (session_id, state.get("active_topic"), state.get("city_tier"), state.get("amount")),
+    )
+
+
+def _update_slot_state(
+    prev_state: dict[str, Any], query: str, resolved_topic: str | None
+) -> dict[str, Any]:
+    new_city_tier = _extract_city_tier(query)
+    new_amount = _extract_amount(query)
+    return {
+        "active_topic": resolved_topic or prev_state.get("active_topic"),
+        "city_tier": new_city_tier if new_city_tier is not None else prev_state.get("city_tier"),
+        "amount": new_amount if new_amount is not None else prev_state.get("amount"),
+    }
+
+
+def classify_query_complexity(query: str) -> tuple[str, int, str]:
+    """Route single-rule lookups to FAST_MODEL and complex queries to REASONING_MODEL."""
+    lower = query.lower()
+    matched_domains = [
+        domain
+        for domain, keywords in _DOMAIN_PATTERNS.items()
+        if any(kw in lower for kw in keywords)
+    ]
+    has_arithmetic = bool(
+        re.search(r"\b(\d+\s*(nights?|days?|months?|x|\*)|gst|tax|total|combined|altogether|plus|sum)\b", lower)
+        or "%" in lower
+        or len(re.findall(r"(?:₹|rs\.?|inr)\s*[\d,]+", lower)) >= 2
+    )
+    has_multi_constraint = bool(
+        re.search(r"\b(and also|both|combine|within|whether|exceed|remaining|split)\b", lower)
+        or lower.count("?") >= 2
+        or (" if " in f" {lower} " and len(lower.split()) > 6)
+    )
+
+    reasons: list[str] = []
+    if len(matched_domains) >= 2:
+        reasons.append(f"multi_domain({','.join(matched_domains)})")
+    if has_arithmetic:
+        reasons.append("multi_day_or_tax_arithmetic")
+    if has_multi_constraint:
+        reasons.append("multiple_constraints")
+
+    if reasons:
+        return REASONING_MODEL, OPTIMIZED_REASONING_TOP_K, "; ".join(reasons)
+    return FAST_MODEL, OPTIMIZED_FAST_TOP_K, "single_rule_lookup"
+
+
+def _load_current_policy_hashes(conn: sqlite3.Connection) -> dict[str, str]:
+    return {
+        row["section_id"]: row["sha256_hash"]
+        for row in conn.execute("SELECT section_id, sha256_hash FROM chunks")
+    }
+
+
+def _lookup_semantic_cache(
+    conn: sqlite3.Connection,
+    gate_topic: str,
+    query_text: str,
+    query_vec: np.ndarray,
+    current_hashes: dict[str, str],
+) -> tuple[dict[str, Any] | None, list[int]]:
+    """Filter cache by active_topic, cosine >= threshold, numeric/negation guard, and SHA-256 validity."""
+    rows = conn.execute(
+        """
+        SELECT id, active_topic, query_text, query_embedding, answer,
+               policy_hashes_json, sources_json, model_used
+        FROM semantic_cache
+        WHERE active_topic = ?
+        """,
+        (gate_topic,),
+    ).fetchall()
+
+    incoming_sig = _extract_cache_signature(query_text)
+    best_match: dict[str, Any] | None = None
+    best_sim = -1.0
+    stale_ids: list[int] = []
+
+    for row in rows:
+        cached_vec = np.frombuffer(row["query_embedding"], dtype=np.float32)
+        if cached_vec.shape != query_vec.shape:
+            continue
+        sim = float(np.dot(cached_vec, query_vec))
+        if sim < CACHE_SIMILARITY_THRESHOLD:
+            continue
+
+        if _extract_cache_signature(row["query_text"]) != incoming_sig:
+            continue
+
+        expected_hashes: dict[str, str] = json.loads(row["policy_hashes_json"])
+        if not expected_hashes or any(
+            current_hashes.get(sec_id) != expected_hash
+            for sec_id, expected_hash in expected_hashes.items()
+        ):
+            stale_ids.append(int(row["id"]))
+            continue
+
+        if sim > best_sim:
+            best_sim = sim
+            best_match = {
+                "answer": row["answer"],
+                "sources": json.loads(row["sources_json"]),
+                "model_used": row["model_used"],
+                "similarity_score": round(sim, 6),
+                "matched_query": row["query_text"],
+            }
+
+    return best_match, stale_ids
+
+
+def _calculate_stage_costs(
+    *,
+    mode: str,
+    model_used: str,
+    cache_hit: bool,
+    prompt_tokens: int,
+    completion_tokens: int,
+    embed_tokens: int,
+    baseline_prompt_tokens: int,
+    baseline_completion_tokens: int,
+) -> dict[str, float]:
+    baseline_equiv = round(
+        0.0
+        + (embed_tokens * BASELINE_EMBED_PER_1M / 1_000_000)
+        + BASELINE_PINECONE_PER_QUERY
+        + 0.0
+        + BASELINE_COHERE_RERANK_PER_SEARCH
+        + 0.0
+        + (
+            baseline_prompt_tokens * BASELINE_INPUT_PER_1M
+            + baseline_completion_tokens * BASELINE_OUTPUT_PER_1M
+        )
+        / 1_000_000
+        + INFRA_PER_TURN,
+        8,
+    )
+
+    if mode == "baseline":
+        stages = {
+            "stage_01_ingestion": 0.0,
+            "stage_02_embeddings": round(embed_tokens * BASELINE_EMBED_PER_1M / 1_000_000, 8),
+            "stage_03_vectordb": BASELINE_PINECONE_PER_QUERY,
+            "stage_04_retrieval": 0.0,
+            "stage_05_reranking": BASELINE_COHERE_RERANK_PER_SEARCH,
+            "stage_06_context": 0.0,
+            "stage_07_llm": round(
+                (prompt_tokens * BASELINE_INPUT_PER_1M + completion_tokens * BASELINE_OUTPUT_PER_1M)
+                / 1_000_000,
+                8,
+            ),
+            "stage_08_infra": INFRA_PER_TURN,
+        }
+    else:
+        if cache_hit:
+            llm_cost = 0.0
+        elif model_used == REASONING_MODEL:
+            llm_cost = round(
+                (prompt_tokens * REASONING_INPUT_PER_1M + completion_tokens * REASONING_OUTPUT_PER_1M)
+                / 1_000_000,
+                8,
+            )
+        else:
+            llm_cost = round(
+                (prompt_tokens * FAST_INPUT_PER_1M + completion_tokens * FAST_OUTPUT_PER_1M)
+                / 1_000_000,
+                8,
+            )
+
+        stages = {
+            "stage_01_ingestion": 0.0,
+            "stage_02_embeddings": round(embed_tokens * OPTIMIZED_EMBED_PER_1M / 1_000_000, 8),
+            "stage_03_vectordb": 0.0,
+            "stage_04_retrieval": 0.0,
+            "stage_05_reranking": 0.0,
+            "stage_06_context": 0.0,
+            "stage_07_llm": llm_cost,
+            "stage_08_infra": INFRA_PER_TURN,
+        }
+
+    total_cost = round(sum(stages.values()), 8)
+    savings_pct = (
+        round(((baseline_equiv - total_cost) / baseline_equiv) * 100.0, 2)
+        if baseline_equiv > 0
+        else 0.0
+    )
+    return {
+        **stages,
+        "total_cost_inr": total_cost,
+        "baseline_equivalent_cost_inr": baseline_equiv,
+        "savings_pct": savings_pct,
+    }
+
+
+def _prune_chunk_for_optimized(content: str) -> str:
+    """Strip redundant markdown boilerplate while preserving exact rules, amounts, and exclusions."""
+    cleaned = re.sub(r"^\[Policy Section:[^\]]+\]\s*", "", content.strip())
+    cleaned = re.sub(r"^[#*_`>-]+\s*", "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip()
+
+
+_HR_FORMAT_RULES = (
+    "Format strictly as:\n"
+    "1) Line 1 (Direct Answer): State the exact rule, INR cap, or approval decision in one bolded headline sentence (**...**).\n"
+    "2) Bulleted Breakdown (only when multiple rules or conditions apply): Use crisp `- **Label:** value` bullets for limits, exclusions, and SLAs.\n"
+    "3) No filler: Never start with 'Based on the HR policies...' or add conversational fluff. Keep output minimal and grounded strictly in the provided excerpts."
+)
+
+
+def _build_optimized_prompt(
+    query: str, state: dict[str, Any], chunks: list[dict[str, Any]]
+) -> tuple[str, str]:
+    system_instruction = (
+        "You are RECKON, a concise HR reimbursement assistant. "
+        "Answer strictly from the provided HR policy excerpts and active session slots. "
+        "Quote exact INR caps, approval tiers, and exclusions; if unsupported, state that briefly.\n"
+        f"{_HR_FORMAT_RULES}"
+    )
+    policy_block = "\n".join(
+        f"- {c['topic']}: {_prune_chunk_for_optimized(c['content'])}" for c in chunks
+    )
+    prompt = (
+        f"State: {json.dumps(state, ensure_ascii=False, separators=(',', ':'))}\n"
+        f"Policies:\n{policy_block}\n"
+        f"Query: {query}"
+    )
+    return system_instruction, prompt
+
+
+def _build_baseline_prompt(
+    query: str, history: list[tuple[str, str]], chunks: list[dict[str, Any]]
+) -> tuple[str, str]:
+    system_instruction = (
+        "You are an HR reimbursement assistant. Answer accurately using the retrieved policy excerpts "
+        "and conversation transcript.\n"
+        f"{_HR_FORMAT_RULES}"
+    )
+    history_block = "\n".join(f"{role.upper()}: {msg}" for role, msg in history)
+    policy_block = "\n\n".join(f"[{c['topic']}] {c['content']}" for c in chunks)
+    prompt = (
+        f"Conversation History:\n{history_block}\n\n"
+        f"Retrieved Policies:\n{policy_block}\n\n"
+        f"Current Question: {query}"
+    )
+    return system_instruction, prompt
+
+
+def _measure_baseline_prompt_tokens(
+    query: str,
+    query_vec: np.ndarray,
+    db_path: Path,
+    client: genai.Client,
+    prior_history: list[tuple[str, str]] | None = None,
+) -> int:
+    """Measure real baseline prompt tokens using top-5 unpruned chunks + transcript."""
+    baseline_retrieval = hybrid_search(
+        query,
+        active_topic=None,
+        top_k=BASELINE_TOP_K,
+        db_path=db_path,
+        client=client,
+        query_vec=query_vec,
+    )
+    history = list(prior_history or []) + [("user", query)]
+    base_sys, base_user = _build_baseline_prompt(query, history, baseline_retrieval["results"])
+    return _estimate_tokens(base_sys + "\n" + base_user)
+
+
+def _record_cost_ledger(
+    conn: sqlite3.Connection,
+    *,
+    session_id: str,
+    mode: str,
+    query: str,
+    model_used: str,
+    cache_hit: bool,
+    prompt_tokens: int,
+    completion_tokens: int,
+    embed_tokens: int,
+    costs: dict[str, float],
+    latency_ms: float,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO cost_ledger (
+            session_id, mode, query_text, model_used, cache_hit,
+            prompt_tokens, completion_tokens, embed_tokens,
+            stage_01_ingestion, stage_02_embeddings, stage_03_vectordb,
+            stage_04_retrieval, stage_05_reranking, stage_06_context,
+            stage_07_llm, stage_08_infra, total_cost_inr,
+            baseline_equivalent_cost_inr, savings_pct, latency_ms
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            session_id,
+            mode,
+            query,
+            model_used,
+            1 if cache_hit else 0,
+            prompt_tokens,
+            completion_tokens,
+            embed_tokens,
+            costs["stage_01_ingestion"],
+            costs["stage_02_embeddings"],
+            costs["stage_03_vectordb"],
+            costs["stage_04_retrieval"],
+            costs["stage_05_reranking"],
+            costs["stage_06_context"],
+            costs["stage_07_llm"],
+            costs["stage_08_infra"],
+            costs["total_cost_inr"],
+            costs["baseline_equivalent_cost_inr"],
+            costs["savings_pct"],
+            latency_ms,
+        ),
+    )
+
+
+def answer_query(
+    query: str,
+    session_id: str = "default",
+    mode: str = "optimized",
+    db_path: Path = DB_PATH,
+    client: genai.Client | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Execute either optimized RAG (state + guarded cache + routing) or baseline RAG."""
+    t0 = time.perf_counter()
+    clean_query = query.strip()
+    if not clean_query:
+        raise ValueError("Query must not be empty.")
+    if mode not in ("optimized", "baseline"):
+        raise ValueError("mode must be 'optimized' or 'baseline'.")
+
+    if client is None:
+        client = get_genai_client()
+
+    embed_tokens = _estimate_tokens(clean_query)
+    query_vec = embed_text(client, clean_query)
+
+    _ensure_tables(db_path)
+
+    with contextlib.closing(get_connection(db_path)) as conn:
+        current_hashes = _load_current_policy_hashes(conn)
+        prev_state = _read_session_state(conn, session_id)
+        history_rows = conn.execute(
+            "SELECT role, content FROM chat_history WHERE session_id = ? ORDER BY id ASC",
+            (session_id,),
+        ).fetchall()
+        prior_history = [(r["role"], r["content"]) for r in history_rows]
+
+    if mode == "baseline":
+        retrieval = hybrid_search(
+            clean_query,
+            active_topic=None,
+            top_k=BASELINE_TOP_K,
+            db_path=db_path,
+            client=client,
+            query_vec=query_vec,
+        )
+        chunks = retrieval["results"]
+        history = prior_history + [("user", clean_query)]
+        sys_prompt, user_prompt = _build_baseline_prompt(clean_query, history, chunks)
+
+        answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = (
+            _generate_with_retry_and_fallback(
+                client,
+                REASONING_MODEL,
+                user_prompt,
+                sys_prompt,
+                sleep_fn=sleep_fn,
+            )
+        )
+
+        resolved_topic = chunks[0]["topic"] if chunks else prev_state.get("active_topic")
+        new_state = _update_slot_state(prev_state, clean_query, resolved_topic)
+        costs = _calculate_stage_costs(
+            mode="baseline",
+            model_used=model_used,
+            cache_hit=False,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            embed_tokens=embed_tokens,
+            baseline_prompt_tokens=prompt_tokens,
+            baseline_completion_tokens=completion_tokens,
+        )
+        latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+        with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "INSERT INTO chat_history (session_id, role, content) VALUES (?, 'user', ?)",
+                (session_id, clean_query),
+            )
+            conn.execute(
+                "INSERT INTO chat_history (session_id, role, content) VALUES (?, 'assistant', ?)",
+                (session_id, answer),
+            )
+            _save_session_state(conn, session_id, new_state)
+            _record_cost_ledger(
+                conn,
+                session_id=session_id,
+                mode="baseline",
+                query=clean_query,
+                model_used=model_used,
+                cache_hit=False,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                embed_tokens=embed_tokens,
+                costs=costs,
+                latency_ms=latency_ms,
+            )
+            conn.commit()
+
+        return {
+            "session_id": session_id,
+            "mode": "baseline",
+            "query": clean_query,
+            "answer": answer,
+            "model_used": model_used,
+            "fallback_triggered": fallback_triggered,
+            "routing_reason": "baseline_full_replay",
+            "cache_hit": False,
+            "similarity_score": None,
+            "session_state": new_state,
+            "sources": chunks,
+            "latency_ms": latency_ms,
+            "tokens": {
+                "prompt": prompt_tokens,
+                "completion": completion_tokens,
+                "embed": embed_tokens,
+                "baseline_equiv_prompt": prompt_tokens,
+            },
+            "costs": costs,
+        }
+
+    # Optimized Mode
+    routed_model, top_k, routing_reason = classify_query_complexity(clean_query)
+    retrieval = hybrid_search(
+        clean_query,
+        active_topic=prev_state.get("active_topic"),
+        top_k=top_k,
+        db_path=db_path,
+        client=client,
+        query_vec=query_vec,
+    )
+    chunks = retrieval["results"]
+    resolved_topic = chunks[0]["topic"] if chunks else prev_state.get("active_topic")
+    gate_topic = resolved_topic or ""
+
+    baseline_prompt_tokens = _measure_baseline_prompt_tokens(
+        clean_query, query_vec, db_path, client, prior_history=prior_history
+    )
+
+    with contextlib.closing(get_connection(db_path)) as conn:
+        cached, stale_ids = _lookup_semantic_cache(
+            conn, gate_topic, clean_query, query_vec, current_hashes
+        )
+
+    if cached is not None:
+        new_state = _update_slot_state(prev_state, clean_query, resolved_topic)
+        est_baseline_completion = _estimate_tokens(cached["answer"])
+
+        costs = _calculate_stage_costs(
+            mode="optimized",
+            model_used="semantic_cache",
+            cache_hit=True,
+            prompt_tokens=0,
+            completion_tokens=0,
+            embed_tokens=embed_tokens,
+            baseline_prompt_tokens=baseline_prompt_tokens,
+            baseline_completion_tokens=est_baseline_completion,
+        )
+        latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+        with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for sid in stale_ids:
+                conn.execute("DELETE FROM semantic_cache WHERE id = ?", (sid,))
+            _save_session_state(conn, session_id, new_state)
+            _record_cost_ledger(
+                conn,
+                session_id=session_id,
+                mode="optimized",
+                query=clean_query,
+                model_used="semantic_cache",
+                cache_hit=True,
+                prompt_tokens=0,
+                completion_tokens=0,
+                embed_tokens=embed_tokens,
+                costs=costs,
+                latency_ms=latency_ms,
+            )
+            conn.commit()
+
+        return {
+            "session_id": session_id,
+            "mode": "optimized",
+            "query": clean_query,
+            "answer": cached["answer"],
+            "model_used": "semantic_cache",
+            "fallback_triggered": False,
+            "routing_reason": "topic_gated_cache_hit",
+            "cache_hit": True,
+            "similarity_score": cached["similarity_score"],
+            "session_state": new_state,
+            "sources": cached["sources"],
+            "latency_ms": latency_ms,
+            "tokens": {
+                "prompt": 0,
+                "completion": 0,
+                "embed": embed_tokens,
+                "baseline_equiv_prompt": baseline_prompt_tokens,
+            },
+            "costs": costs,
+        }
+
+    new_state = _update_slot_state(prev_state, clean_query, resolved_topic)
+    sys_prompt, user_prompt = _build_optimized_prompt(clean_query, new_state, chunks)
+
+    answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = (
+        _generate_with_retry_and_fallback(
+            client,
+            routed_model,
+            user_prompt,
+            sys_prompt,
+            sleep_fn=sleep_fn,
+        )
+    )
+
+    policy_hashes = {
+        c["section_id"]: current_hashes[c["section_id"]]
+        for c in chunks
+        if c["section_id"] in current_hashes
+    }
+    costs = _calculate_stage_costs(
+        mode="optimized",
+        model_used=model_used,
+        cache_hit=False,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        embed_tokens=embed_tokens,
+        baseline_prompt_tokens=baseline_prompt_tokens,
+        baseline_completion_tokens=completion_tokens,
+    )
+    latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for sid in stale_ids:
+            conn.execute("DELETE FROM semantic_cache WHERE id = ?", (sid,))
+        _save_session_state(conn, session_id, new_state)
+        conn.execute(
+            """
+            INSERT INTO semantic_cache (
+                active_topic, query_text, query_embedding, answer,
+                policy_hashes_json, sources_json, model_used
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                gate_topic,
+                clean_query,
+                query_vec.tobytes(),
+                answer,
+                json.dumps(policy_hashes),
+                json.dumps(chunks),
+                model_used,
+            ),
+        )
+        _record_cost_ledger(
+            conn,
+            session_id=session_id,
+            mode="optimized",
+            query=clean_query,
+            model_used=model_used,
+            cache_hit=False,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            embed_tokens=embed_tokens,
+            costs=costs,
+            latency_ms=latency_ms,
+        )
+        conn.commit()
+
+    return {
+        "session_id": session_id,
+        "mode": "optimized",
+        "query": clean_query,
+        "answer": answer,
+        "model_used": model_used,
+        "fallback_triggered": fallback_triggered,
+        "routing_reason": routing_reason,
+        "cache_hit": False,
+        "similarity_score": None,
+        "session_state": new_state,
+        "sources": chunks,
+        "latency_ms": latency_ms,
+        "tokens": {
+            "prompt": prompt_tokens,
+            "completion": completion_tokens,
+            "embed": embed_tokens,
+            "baseline_equiv_prompt": baseline_prompt_tokens,
+        },
+        "costs": costs,
+    }
+
+
+def get_cost_summary(db_path: Path = DB_PATH) -> dict[str, Any]:
+    """Aggregate 8-stage FinOps ledger metrics across optimized and baseline runs."""
+    if not db_path.exists():
+        return {"total_turns": 0, "by_mode": []}
+    with contextlib.closing(get_connection(db_path)) as conn:
+        init_engine_tables(conn)
+        rows = conn.execute(
+            """
+            SELECT mode, COUNT(*) AS turns,
+                   SUM(cache_hit) AS cache_hits,
+                   ROUND(SUM(total_cost_inr), 6) AS total_cost_inr,
+                   ROUND(SUM(baseline_equivalent_cost_inr), 6) AS baseline_equivalent_cost_inr,
+                   ROUND(AVG(latency_ms), 2) AS avg_latency_ms
+            FROM cost_ledger
+            GROUP BY mode
+            """
+        ).fetchall()
+    return {
+        "total_turns": sum(int(r["turns"]) for r in rows),
+        "by_mode": [dict(r) for r in rows],
+    }
+
+
+async def run_dual_chat(
+    session_id: str,
+    query: str,
+    db_path: Path = DB_PATH,
+    client: genai.Client | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Run baseline and optimized pipelines concurrently in isolated session namespaces."""
+    with contextlib.closing(get_connection(db_path)) as conn, conn:
+        init_engine_tables(conn)
+
+    baseline_task = asyncio.to_thread(
+        answer_query,
+        query,
+        f"{session_id}__baseline",
+        "baseline",
+        db_path,
+        client,
+        sleep_fn,
+    )
+    optimized_task = asyncio.to_thread(
+        answer_query,
+        query,
+        f"{session_id}__optimized",
+        "optimized",
+        db_path,
+        client,
+        sleep_fn,
+    )
+    baseline_res, optimized_res = await asyncio.gather(baseline_task, optimized_task)
+
+    base_cost = float(baseline_res["costs"]["total_cost_inr"])
+    opt_cost = float(optimized_res["costs"]["total_cost_inr"])
+    delta_inr = round(base_cost - opt_cost, 8)
+    delta_latency_ms = round(
+        float(baseline_res["latency_ms"]) - float(optimized_res["latency_ms"]), 2
+    )
+    savings_pct = round((delta_inr / base_cost) * 100.0, 2) if base_cost > 0 else 0.0
+
+    return {
+        "session_id": session_id,
+        "query": query.strip(),
+        "baseline": baseline_res,
+        "optimized": optimized_res,
+        "delta_inr": delta_inr,
+        "delta_latency_ms": delta_latency_ms,
+        "savings_pct": savings_pct,
+    }
+
+
+def reset_session_or_all(
+    session_id: str,
+    reset_all: bool = False,
+    clear_cache: bool = False,
+    db_path: Path = DB_PATH,
+) -> dict[str, Any]:
+    """Reset session namespaces or wipe all telemetry/cache tables while preserving KB chunks."""
+    clean_sid = session_id.strip()
+    namespaces = (clean_sid, f"{clean_sid}__baseline", f"{clean_sid}__optimized")
+    placeholders = ", ".join("?" for _ in namespaces)
+
+    with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+        init_engine_tables(conn)
+        conn.execute("BEGIN IMMEDIATE")
+        if reset_all:
+            conn.execute("DELETE FROM cost_ledger")
+            conn.execute("DELETE FROM semantic_cache")
+            conn.execute("DELETE FROM session_state")
+            conn.execute("DELETE FROM chat_history")
+        else:
+            conn.execute(
+                f"DELETE FROM session_state WHERE session_id IN ({placeholders})",
+                namespaces,
+            )
+            conn.execute(
+                f"DELETE FROM chat_history WHERE session_id IN ({placeholders})",
+                namespaces,
+            )
+            if clear_cache:
+                conn.execute("DELETE FROM semantic_cache")
+        conn.commit()
+
+    return {
+        "status": "reset",
+        "session_id": clean_sid,
+        "reset_all": reset_all,
+        "cleared_cache": bool(reset_all or clear_cache),
+        "state": get_session_state(f"{clean_sid}__optimized", db_path),
+    }

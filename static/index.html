@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RECKON · HR Reimbursement FinOps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --emerald: #047857;
+      --emerald-bg: #f0fdf4;
+      --emerald-border: #bbf7d0;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .app-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    /* Top Header Bar */
+    .header {
+      height: 52px;
+      flex: 0 0 52px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .wordmark-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .wordmark {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .wordmark-sub {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border: none;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn.active.dual { color: var(--emerald); }
+    .seg-btn.active.baseline { color: var(--amber); }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-danger:hover {
+      background: var(--red-bg);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .btn-send {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 7px 14px;
+    }
+
+    .btn-send:hover {
+      background: #1f2937;
+      border-color: #1f2937;
+      color: #ffffff;
+    }
+
+    /* Full-Bleed Split Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .left-pane {
+      flex: 0 0 48%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .right-pane {
+      flex: 0 0 52%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .section-bar {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    /* State Strip */
+    .meta-strip {
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .tag strong { color: var(--text); font-weight: 600; }
+    .tag.emerald { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .tag.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .tag.blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+
+    /* Chat Stream */
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 390px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .dual-card {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .dual-answer {
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .dual-answer p {
+      margin: 0 0 6px;
+    }
+
+    .dual-answer p:last-child {
+      margin-bottom: 0;
+    }
+
+    .dual-answer ul,
+    .dual-answer ol {
+      margin: 4px 0;
+      padding-left: 18px;
+    }
+
+    .dual-answer li {
+      margin: 2px 0;
+    }
+
+    .dual-answer strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dual-answer code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg);
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .dual-tags {
+      padding: 6px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .baseline-foot {
+      padding: 6px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--amber-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .composer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      outline: none;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .composer input:focus {
+      border-color: var(--text);
+      background: var(--surface);
+    }
+
+    /* Right Pane: Tight FinOps Surface */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .kpi-cell {
+      padding: 9px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-cell.tinted { background: var(--emerald-bg); }
+
+    .kpi-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.emerald { color: var(--emerald); }
+
+    /* Stacked Cost Comparison Bar */
+    .stack-panel {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stack-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .stack-name { font-weight: 600; color: var(--text-secondary); }
+
+    .stack-track {
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-llm { background: #111827; }
+    .seg-vec { background: #d97706; }
+    .seg-inf { background: #9ca3af; }
+
+    .stack-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 12px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 5.5px 14px;
+      text-align: left;
+      font-size: 11.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg);
+    }
+
+    .totals-row td {
+      background: var(--bg);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .telemetry-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    .telemetry-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .error-banner {
+      margin: 8px 16px 0;
+      padding: 7px 10px;
+      border-radius: 4px;
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: var(--red);
+      font-size: 12px;
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell { height: auto; min-height: 100vh; }
+      .workspace { flex-direction: column; }
+      .left-pane { flex: none; height: 540px; border-right: none; border-bottom: 1px solid var(--border); }
+      .right-pane { flex: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="header">
+      <div class="wordmark-group">
+        <span class="wordmark">RECKON</span>
+        <span class="wordmark-sub">HR Reimbursement FinOps</span>
+      </div>
+      <div class="header-controls">
+        <div class="segmented" role="group" aria-label="Execution mode">
+          <button id="mode-dual" class="seg-btn active dual" type="button">Dual Race</button>
+          <button id="mode-optimized" class="seg-btn" type="button">RECKON</button>
+          <button id="mode-baseline" class="seg-btn" type="button">Baseline</button>
+        </div>
+        <div class="divider-v"></div>
+        <button id="btn-clear-chat" class="btn" type="button">Clear Chat</button>
+        <button id="btn-reset-all" class="btn btn-danger" type="button">Reset All Data</button>
+      </div>
+    </header>
+
+    <!-- Main Full-Bleed Split Workspace -->
+    <main class="workspace">
+      <!-- Left Pane (48%): Employee Chat -->
+      <section class="left-pane">
+        <div class="section-bar">
+          <span class="section-label">Employee Chat · Live Dual Race</span>
+          <span id="header-cache-pill" class="tag emerald num">Cache Hit Rate: 0.0%</span>
+        </div>
+
+        <div class="meta-strip">
+          <span class="section-label" style="margin-right:2px;">State</span>
+          <span class="tag">active_topic: <strong id="slot-topic">—</strong></span>
+          <span class="tag">city_tier: <strong id="slot-tier">—</strong></span>
+          <span class="tag">amount: <strong id="slot-amount" class="num">—</strong></span>
+        </div>
+
+        <div id="error-banner" class="error-banner"></div>
+
+        <div id="chat-stream" class="chat-stream">
+          <div class="empty-state">
+            Every query in <strong>Dual Race</strong> runs Unoptimized Baseline and RECKON Optimized concurrently into separate ledgers for live accuracy, latency, and ₹ cost comparison.
+          </div>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <input id="query-input" type="text" placeholder="Ask an HR reimbursement policy question (Enter to send)..." autocomplete="off" autofocus />
+          <button id="btn-send" class="btn btn-send" type="submit">Send</button>
+        </form>
+      </section>
+
+      <!-- Right Pane (52%): Dual 8-Stage FinOps Ledgers -->
+      <aside class="right-pane">
+        <div class="section-bar">
+          <span class="section-label">Dual 8-Stage FinOps Ledgers</span>
+          <div class="segmented" role="group" aria-label="Ledger scope">
+            <button id="scope-turn" class="seg-btn active" type="button">Current Turn</button>
+            <button id="scope-cumulative" class="seg-btn" type="button">Cumulative Totals</button>
+          </div>
+        </div>
+
+        <!-- 4-KPI Summary Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-lbl">Baseline Spend</div>
+            <div id="kpi-base-spend" class="kpi-val amber num">₹0.0000</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-lbl">RECKON Spend</div>
+            <div id="kpi-opt-spend" class="kpi-val num">₹0.0000</div>
+          </div>
+          <div class="kpi-cell tinted">
+            <div class="kpi-lbl">Net Saved</div>
+            <div id="kpi-net-saved" class="kpi-val emerald num">₹0.0000</div>
+          </div>
+          <div class="kpi-cell tinted">
+            <div class="kpi-lbl">Cost Reduction</div>
+            <div id="kpi-reduction" class="kpi-val emerald num">0.0%</div>
+          </div>
+        </div>
+
+        <!-- Stacked Cost Comparison Bar -->
+        <div class="stack-panel">
+          <div class="stack-row">
+            <span class="stack-name">Baseline</span>
+            <div class="stack-track" id="bar-baseline"></div>
+            <span class="num" id="bar-baseline-val" style="text-align:right;font-weight:600;color:var(--amber);">₹0.0000</span>
+          </div>
+          <div class="stack-row">
+            <span class="stack-name">RECKON</span>
+            <div class="stack-track" id="bar-reckon"></div>
+            <span class="num" id="bar-reckon-val" style="text-align:right;font-weight:600;color:var(--emerald);">₹0.0000</span>
+          </div>
+          <div class="stack-legend">
+            <div class="legend-items">
+              <span><i class="dot seg-llm"></i>LLM</span>
+              <span><i class="dot seg-vec"></i>Vector &amp; Rerank</span>
+              <span><i class="dot seg-inf"></i>Infra</span>
+            </div>
+            <span id="scope-caption" class="num">Showing: Current Turn</span>
+          </div>
+        </div>
+
+        <!-- Side-by-Side 8-Stage FinOps Table -->
+        <table>
+          <thead>
+            <tr>
+              <th>Stage (01–08)</th>
+              <th>Baseline (₹)</th>
+              <th>RECKON (₹)</th>
+              <th>Savings (₹ / %)</th>
+            </tr>
+          </thead>
+          <tbody id="dual-stages-body"></tbody>
+        </table>
+
+        <!-- Recent Ledger Telemetry -->
+        <div class="telemetry-wrap">
+          <div class="section-bar" style="border-top: 1px solid var(--border); background: var(--bg);">
+            <span class="section-label">Recent Ledger Telemetry</span>
+            <span id="turns-count" class="tag num">0B / 0O</span>
+          </div>
+          <div class="telemetry-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mode</th>
+                  <th>Query</th>
+                  <th>Model</th>
+                  <th>Cost (₹)</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr><td colspan="5" style="color: var(--text-muted); text-align: center;">No turns recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const SESSION_ID = "chiru_demo";
+    let currentMode = "dual";
+    let ledgerScope = "turn";
+    let isSending = false;
+
+    let activeTurnData = null;
+    let cumulativeData = null;
+
+    const STAGES = [
+      ["stage_01_ingestion", "01. KB Ingestion"],
+      ["stage_02_embeddings", "02. Embeddings"],
+      ["stage_03_vectordb", "03. Vector DB"],
+      ["stage_04_retrieval", "04. Retrieval"],
+      ["stage_05_reranking", "05. Reranking"],
+      ["stage_06_context", "06. Context State"],
+      ["stage_07_llm", "07. LLM Inference"],
+      ["stage_08_infra", "08. Infra Allocation"],
+    ];
+
+    const fmtMicro = (v) => `₹${Number(v || 0).toFixed(4)}`;
+    const el = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const box = el("error-banner");
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+        return;
+      }
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function updateStatePills(state) {
+      el("slot-topic").textContent = state?.active_topic || "—";
+      el("slot-tier").textContent = state?.city_tier || "—";
+      el("slot-amount").textContent = state?.amount != null ? `₹${Number(state.amount).toLocaleString("en-IN")}` : "—";
+    }
+
+    function renderStackedBars(baseStages, optStages, baseTotal, optTotal) {
+      const buckets = (s) => ({
+        llm: Number(s?.stage_07_llm || 0),
+        vec:
+          Number(s?.stage_02_embeddings || 0) +
+          Number(s?.stage_03_vectordb || 0) +
+          Number(s?.stage_04_retrieval || 0) +
+          Number(s?.stage_05_reranking || 0),
+        inf:
+          Number(s?.stage_01_ingestion || 0) +
+          Number(s?.stage_06_context || 0) +
+          Number(s?.stage_08_infra || 0),
+      });
+
+      const b = buckets(baseStages);
+      const o = buckets(optStages);
+      const scaleMax = Math.max(baseTotal, optTotal, 0.000001);
+
+      const draw = (id, bk) => {
+        el(id).innerHTML = `
+          <div class="seg-llm" style="width:${((bk.llm / scaleMax) * 100).toFixed(1)}%" title="LLM: ${fmtMicro(bk.llm)}"></div>
+          <div class="seg-vec" style="width:${((bk.vec / scaleMax) * 100).toFixed(1)}%" title="Vector & Rerank: ${fmtMicro(bk.vec)}"></div>
+          <div class="seg-inf" style="width:${((bk.inf / scaleMax) * 100).toFixed(1)}%" title="Infra: ${fmtMicro(bk.inf)}"></div>
+        `;
+      };
+      draw("bar-baseline", b);
+      draw("bar-reckon", o);
+      el("bar-baseline-val").textContent = fmtMicro(baseTotal);
+      el("bar-reckon-val").textContent = fmtMicro(optTotal);
+    }
+
+    function renderDualStageTable() {
+      let baseStages = {};
+      let optStages = {};
+      let baseTotal = 0;
+      let optTotal = 0;
+
+      if (ledgerScope === "cumulative" && cumulativeData) {
+        baseStages = cumulativeData.baseline_ledger?.stage_totals || {};
+        optStages = cumulativeData.optimized_ledger?.stage_totals || {};
+        baseTotal = Number(cumulativeData.baseline_ledger?.total_cost_inr || 0);
+        optTotal = Number(cumulativeData.optimized_ledger?.total_cost_inr || 0);
+      } else if (activeTurnData) {
+        baseStages = activeTurnData.baselineStages || {};
+        optStages = activeTurnData.optimizedStages || {};
+        baseTotal = Number(activeTurnData.baseTotal || 0);
+        optTotal = Number(activeTurnData.optTotal || 0);
+      }
+
+      el("scope-caption").textContent = ledgerScope === "cumulative" ? "Showing: Cumulative Totals" : "Showing: Current Turn";
+      renderStackedBars(baseStages, optStages, baseTotal, optTotal);
+
+      const tbody = el("dual-stages-body");
+      tbody.innerHTML = "";
+      for (const [key, title] of STAGES) {
+        const bv = Number(baseStages[key] || 0);
+        const ov = Number(optStages[key] || 0);
+        const diff = bv - ov;
+        const pct = bv > 0 ? (diff / bv) * 100 : 0;
+        const color = diff > 0 ? "var(--emerald)" : "var(--text-muted)";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${title}</td>
+          <td class="num">${fmtMicro(bv)}</td>
+          <td class="num"><strong>${fmtMicro(ov)}</strong></td>
+          <td class="num" style="color:${color};font-weight:600;">${fmtMicro(diff)} (${pct.toFixed(0)}%)</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const totalDiff = baseTotal - optTotal;
+      const totalPct = baseTotal > 0 ? (totalDiff / baseTotal) * 100 : 0;
+      const totalRow = document.createElement("tr");
+      totalRow.className = "totals-row";
+      totalRow.innerHTML = `
+        <td>Total (${ledgerScope === "cumulative" ? "Cumulative" : "Current Turn"})</td>
+        <td class="num" style="color:var(--amber);">${fmtMicro(baseTotal)}</td>
+        <td class="num" style="color:var(--emerald);">${fmtMicro(optTotal)}</td>
+        <td class="num" style="color:var(--emerald);">${fmtMicro(totalDiff)} (${totalPct.toFixed(1)}%)</td>
+      `;
+      tbody.appendChild(totalRow);
+    }
+
+    function appendUserMessage(text) {
+      const stream = el("chat-stream");
+      const empty = stream.querySelector(".empty-state");
+      if (empty) empty.remove();
+
+      const div = document.createElement("div");
+      div.className = "msg-user";
+      div.textContent = text;
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInlineMarkdown(escapedLine) {
+      return escapedLine
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function renderMarkdown(rawText) {
+      const lines = escapeHtml(rawText).replace(/\r\n?/g, "\n").split("\n");
+      const out = [];
+      let listType = null;
+      let paraLines = [];
+
+      const flushPara = () => {
+        if (paraLines.length) {
+          out.push(`<p>${paraLines.map(formatInlineMarkdown).join("<br>")}</p>`);
+          paraLines = [];
+        }
+      };
+
+      const flushList = () => {
+        if (listType) {
+          out.push(`</${listType}>`);
+          listType = null;
+        }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          flushPara();
+          flushList();
+          continue;
+        }
+
+        const ulMatch = line.match(/^[-*]\s+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          if (listType !== "ul") {
+            flushList();
+            listType = "ul";
+            out.push("<ul>");
+          }
+          out.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = line.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          if (listType !== "ol") {
+            flushList();
+            listType = "ol";
+            out.push("<ol>");
+          }
+          out.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+          continue;
+        }
+
+        flushList();
+        paraLines.push(line);
+      }
+
+      flushPara();
+      flushList();
+      return out.join("");
+    }
+
+    function appendAssistantCard(primary, baselineCompare = null, dualSavings = null) {
+      const stream = el("chat-stream");
+      const card = document.createElement("div");
+      card.className = "dual-card";
+
+      const ans = document.createElement("div");
+      ans.className = "dual-answer";
+      ans.innerHTML = renderMarkdown(primary.answer);
+      card.appendChild(ans);
+
+      const tags = document.createElement("div");
+      tags.className = "dual-tags";
+
+      const modelTag = document.createElement("span");
+      if (primary.cache_hit) {
+        modelTag.className = "tag emerald";
+        modelTag.textContent = "CACHE HIT ₹0";
+      } else if (primary.model_used === "gemini-3.8-flash") {
+        modelTag.className = "tag amber";
+        modelTag.textContent = primary.mode === "baseline" ? "baseline · gemini-3.8-flash" : "gemini-3.8-flash";
+      } else {
+        modelTag.className = "tag";
+        modelTag.textContent = primary.model_used;
+      }
+      tags.appendChild(modelTag);
+
+      const latTag = document.createElement("span");
+      latTag.className = "tag num";
+      latTag.textContent = `${Number(primary.latency_ms).toFixed(0)} ms`;
+      tags.appendChild(latTag);
+
+      const costTag = document.createElement("span");
+      costTag.className = "tag num";
+      costTag.innerHTML = `<strong>${fmtMicro(primary.total_turn_cost_inr)}</strong> (${Number(primary.savings_pct).toFixed(1)}% saved)`;
+      tags.appendChild(costTag);
+
+      for (const cit of primary.citations || []) {
+        const citTag = document.createElement("span");
+        citTag.className = "tag";
+        citTag.textContent = cit.topic;
+        tags.appendChild(citTag);
+      }
+
+      if ((primary.citations || []).length > 0) {
+        const groundTag = document.createElement("span");
+        groundTag.className = "tag blue";
+        groundTag.textContent = `Policy Grounded · ${primary.citations.length} Verified Citation${primary.citations.length > 1 ? "s" : ""}`;
+        tags.appendChild(groundTag);
+      }
+
+      card.appendChild(tags);
+
+      if (baselineCompare) {
+        const foot = document.createElement("div");
+        foot.className = "baseline-foot";
+        const bTok = (baselineCompare.tokens?.prompt || 0) + (baselineCompare.tokens?.completion || 0);
+        const oTok = (primary.tokens?.prompt || 0) + (primary.tokens?.completion || 0);
+        foot.innerHTML = `
+          <span>Baseline: <span class="num">${Number(baselineCompare.latency_ms).toFixed(0)} ms · ${bTok} tok (vs ${oTok}) · <strong style="color:var(--amber);">${fmtMicro(baselineCompare.total_turn_cost_inr)}</strong></span></span>
+          <span class="num" style="color:var(--emerald);font-weight:600;">Saved ${fmtMicro(dualSavings.delta_inr)} (${Number(dualSavings.savings_pct).toFixed(1)}%)</span>
+        `;
+        card.appendChild(foot);
+      }
+
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    async function refreshLedger() {
+      try {
+        const res = await fetch("/api/ledger?limit=16");
+        if (!res.ok) return;
+        const data = await res.json();
+        const ds = data.dual_summary;
+        const s = data.summary;
+        cumulativeData = ds;
+
+        el("kpi-base-spend").textContent = fmtMicro(ds.baseline_ledger.total_cost_inr);
+        el("kpi-opt-spend").textContent = fmtMicro(ds.optimized_ledger.total_cost_inr);
+        el("kpi-net-saved").textContent = fmtMicro(ds.net_saved_inr);
+        el("kpi-reduction").textContent = `${Number(ds.overall_savings_pct || 0).toFixed(1)}%`;
+        el("header-cache-pill").textContent = `Cache Hit Rate: ${Number(s.cache_hit_rate_pct || 0).toFixed(1)}%`;
+        el("turns-count").textContent = `${ds.baseline_ledger.turn_count}B / ${ds.optimized_ledger.turn_count}O`;
+
+        const historyBody = el("history-body");
+        if (!data.recent_turns.length) {
+          historyBody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted); text-align: center;">No turns recorded yet.</td></tr>';
+        } else {
+          historyBody.innerHTML = "";
+          for (const row of data.recent_turns) {
+            const tr = document.createElement("tr");
+            const modeTag = row.mode === "baseline" ? "BASE" : "OPT";
+            const modelLabel = row.cache_hit ? "CACHE HIT" : row.model_used;
+            const shortQ = row.query_text.length > 26 ? row.query_text.slice(0, 26) + "…" : row.query_text;
+            tr.innerHTML = `
+              <td><span class="tag ${row.mode === "baseline" ? "amber" : "emerald"}">${modeTag}</span></td>
+              <td title="${row.query_text}">${shortQ}</td>
+              <td>${modelLabel}</td>
+              <td class="num">${fmtMicro(row.total_cost_inr)}</td>
+              <td class="num">${Number(row.latency_ms).toFixed(0)} ms</td>
+            `;
+            historyBody.appendChild(tr);
+          }
+        }
+        renderDualStageTable();
+      } catch (err) {
+        console.error("Failed to refresh ledger:", err);
+      }
+    }
+
+    async function sendQuery(queryText) {
+      const clean = queryText.trim();
+      if (!clean || isSending) return;
+      isSending = true;
+      showError("");
+      el("btn-send").disabled = true;
+      appendUserMessage(clean);
+
+      try {
+        if (currentMode === "dual") {
+          const res = await fetch("/api/chat/dual", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: SESSION_ID, query: clean }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showError(data.detail || `Request failed (${res.status})`);
+            return;
+          }
+          appendAssistantCard(data.optimized, data.baseline, {
+            delta_inr: data.delta_inr,
+            savings_pct: data.savings_pct,
+          });
+          updateStatePills(data.optimized.state);
+          activeTurnData = {
+            baselineStages: data.baseline.cost_breakdown_inr,
+            optimizedStages: data.optimized.cost_breakdown_inr,
+            baseTotal: data.baseline.total_turn_cost_inr,
+            optTotal: data.optimized.total_turn_cost_inr,
+          };
+        } else {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: SESSION_ID, query: clean, mode: currentMode }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showError(data.detail || `Request failed (${res.status})`);
+            return;
+          }
+          appendAssistantCard(data);
+          updateStatePills(data.state);
+          activeTurnData =
+            currentMode === "baseline"
+              ? {
+                  baselineStages: data.cost_breakdown_inr,
+                  optimizedStages: {},
+                  baseTotal: data.total_turn_cost_inr,
+                  optTotal: 0,
+                }
+              : {
+                  baselineStages: {},
+                  optimizedStages: data.cost_breakdown_inr,
+                  baseTotal: data.baseline_equivalent_cost_inr,
+                  optTotal: data.total_turn_cost_inr,
+                };
+        }
+        await refreshLedger();
+      } catch (err) {
+        showError(`Network error: ${err.message}`);
+      } finally {
+        isSending = false;
+        el("btn-send").disabled = false;
+      }
+    }
+
+    function setMode(mode, activeId, cls) {
+      currentMode = mode;
+      ["mode-dual", "mode-optimized", "mode-baseline"].forEach((id) => {
+        el(id).classList.remove("active", "dual", "baseline");
+      });
+      el(activeId).classList.add("active");
+      if (cls) el(activeId).classList.add(cls);
+    }
+
+    el("mode-dual").addEventListener("click", () => setMode("dual", "mode-dual", "dual"));
+    el("mode-optimized").addEventListener("click", () => setMode("optimized", "mode-optimized", ""));
+    el("mode-baseline").addEventListener("click", () => setMode("baseline", "mode-baseline", "baseline"));
+
+    el("scope-turn").addEventListener("click", () => {
+      ledgerScope = "turn";
+      el("scope-turn").classList.add("active");
+      el("scope-cumulative").classList.remove("active");
+      renderDualStageTable();
+    });
+
+    el("scope-cumulative").addEventListener("click", () => {
+      ledgerScope = "cumulative";
+      el("scope-cumulative").classList.add("active");
+      el("scope-turn").classList.remove("active");
+      renderDualStageTable();
+    });
+
+    el("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = el("query-input");
+      const q = input.value;
+      input.value = "";
+      sendQuery(q);
+    });
+
+    async function performReset(resetAll) {
+      showError("");
+      await fetch("/api/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: SESSION_ID, reset_all: resetAll }),
+      });
+      updateStatePills(null);
+      if (resetAll) {
+        activeTurnData = null;
+        cumulativeData = null;
+      }
+      el("chat-stream").innerHTML = `
+        <div class="empty-state">
+          ${resetAll ? "All ledger telemetry, cache, and session state reset to zero." : "Chat and active session slots cleared."} Ask an HR reimbursement question below.
+        </div>
+      `;
+      await refreshLedger();
+      el("query-input").focus();
+    }
+
+    el("btn-clear-chat").addEventListener("click", () => performReset(false));
+    el("btn-reset-all").addEventListener("click", () => performReset(true));
+
+    refreshLedger();
+    el("query-input").focus();
+  </script>
+</body>
+</html>

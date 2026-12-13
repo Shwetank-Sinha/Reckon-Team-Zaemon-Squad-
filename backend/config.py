@@ -1,0 +1,88 @@
+"""Centralized configuration, rate cards, and thresholds for RECKON (with .env overrides)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+STATIC_DIR = ROOT_DIR / "static"
+POLICIES_PATH = Path(os.getenv("RECKON_POLICIES_PATH", str(DATA_DIR / "policies.md")))
+DB_PATH = Path(os.getenv("RECKON_DB_PATH", str(DATA_DIR / "reckon.db")))
+
+load_dotenv(ROOT_DIR / ".env")
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.getenv(name, "").strip()
+    return float(raw) if raw else default
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    return int(raw) if raw else default
+
+
+def _env_str(name: str, default: str) -> str:
+    raw = os.getenv(name, "").strip()
+    return raw if raw else default
+
+
+# Models & Embeddings
+EMBEDDING_MODEL = _env_str("RECKON_EMBEDDING_MODEL", "gemini-embedding-001")
+EMBEDDING_DIM = _env_int("RECKON_EMBEDDING_DIM", 256)
+FAST_MODEL = _env_str("RECKON_FAST_MODEL", "gemini-3.5-flash-lite")
+REASONING_MODEL = _env_str("RECKON_REASONING_MODEL", "gemini-3.8-flash")
+
+# Retrieval & Semantic Cache Thresholds
+RRF_K = _env_int("RECKON_RRF_K", 60)
+TOPIC_CONTINUITY_BOOST = _env_float("RECKON_TOPIC_BOOST", 0.002)
+CACHE_SIMILARITY_THRESHOLD = _env_float("RECKON_CACHE_SIM_THRESHOLD", 0.88)
+OPTIMIZED_FAST_TOP_K = _env_int("RECKON_FAST_TOP_K", 3)
+OPTIMIZED_REASONING_TOP_K = _env_int("RECKON_REASONING_TOP_K", 4)
+BASELINE_TOP_K = _env_int("RECKON_BASELINE_TOP_K", 5)
+
+# Retry & Resilience
+LLM_MAX_RETRIES = _env_int("RECKON_LLM_MAX_RETRIES", 2)
+REASONING_MAX_RETRIES = _env_int("RECKON_REASONING_MAX_RETRIES", 1)
+LLM_BASE_DELAY_SEC = _env_float("RECKON_LLM_BASE_DELAY_SEC", 0.8)
+LLM_JITTER_MAX_SEC = _env_float("RECKON_LLM_JITTER_MAX_SEC", 0.25)
+LLM_TIMEOUT_MS = _env_int("RECKON_LLM_TIMEOUT_MS", 4500)
+
+# Published Production Rate Card (INR, 1 USD = ₹92.94)
+USD_TO_INR = _env_float("RECKON_USD_TO_INR", 92.94)
+
+# Baseline heavy tier (gpt-4o equivalent + Pinecone + Cohere Rerank + large embed)
+BASELINE_INPUT_PER_1M = _env_float("RECKON_BASELINE_INPUT_PER_1M", 232.35)
+BASELINE_OUTPUT_PER_1M = _env_float("RECKON_BASELINE_OUTPUT_PER_1M", 929.40)
+BASELINE_PINECONE_PER_QUERY = _env_float("RECKON_BASELINE_PINECONE_PER_QUERY", 0.001487)
+BASELINE_COHERE_RERANK_PER_SEARCH = _env_float("RECKON_BASELINE_COHERE_PER_SEARCH", 0.18588)
+BASELINE_EMBED_PER_1M = _env_float("RECKON_BASELINE_EMBED_PER_1M", 12.08)
+
+# Optimized tiers (gemini-3.5-flash-lite / gemini-3.8-flash + local SQLite RRF + DO 4GB VM)
+FAST_INPUT_PER_1M = _env_float("RECKON_FAST_INPUT_PER_1M", 13.94)
+FAST_OUTPUT_PER_1M = _env_float("RECKON_FAST_OUTPUT_PER_1M", 55.76)
+REASONING_INPUT_PER_1M = _env_float("RECKON_REASONING_INPUT_PER_1M", 69.71)
+REASONING_OUTPUT_PER_1M = _env_float("RECKON_REASONING_OUTPUT_PER_1M", 348.53)
+OPTIMIZED_EMBED_PER_1M = _env_float("RECKON_OPTIMIZED_EMBED_PER_1M", 1.86)
+INFRA_PER_TURN = _env_float("RECKON_INFRA_PER_TURN", 0.02231)
+
+# Policy City-Tier Vocabulary (mirrors data/policies.md Metro cities)
+METRO_CITIES: tuple[str, ...] = ("bengaluru", "bangalore", "mumbai", "delhi", "new delhi", "ncr")
+TIER2_CITIES: tuple[str, ...] = (
+    "pune",
+    "jaipur",
+    "ahmedabad",
+    "kochi",
+    "chandigarh",
+    "indore",
+    "lucknow",
+    "surat",
+    "nagpur",
+    "bhopal",
+    "coimbatore",
+    "visakhapatnam",
+)

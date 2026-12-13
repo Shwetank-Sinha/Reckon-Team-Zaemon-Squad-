@@ -1,0 +1,35 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# SQLite databases & WAL/SHM runtime files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/*.db*
+
+# OS, editor & export junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.csv
+
+# Internal scratch / design notes (keep local only)
+DECISIONS.md
+CODEBASE_CONTEXT.md

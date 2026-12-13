@@ -23,7 +23,7 @@ It runs **Unoptimized Baseline** and **RECKON Optimized** concurrently on the ex
 # 1. Create virtual environment & install dependencies
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install fastapi uvicorn google-genai numpy pydantic python-dotenv
 
 # 2. Configure your Google AI Studio API key
 cp .env.example .env
@@ -40,7 +40,7 @@ uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```powershell
 # 1. Create virtual environment & install dependencies
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install fastapi uvicorn google-genai numpy pydantic python-dotenv
 
 # 2. Configure your Google AI Studio API key
 Copy-Item .env.example .env

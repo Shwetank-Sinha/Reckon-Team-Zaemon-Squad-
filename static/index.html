@@ -121,15 +121,6 @@
       border: 1px solid var(--border);
     }
 
-    .seg-btn.active.dual { color: var(--emerald); }
-    .seg-btn.active.baseline { color: var(--amber); }
-
-    .divider-v {
-      width: 1px;
-      height: 20px;
-      background: var(--border);
-    }
-
     .btn {
       font-family: inherit;
       font-size: 12px;
@@ -527,12 +518,6 @@
         <span class="wordmark-sub">HR Reimbursement FinOps</span>
       </div>
       <div class="header-controls">
-        <div class="segmented" role="group" aria-label="Execution mode">
-          <button id="mode-dual" class="seg-btn active dual" type="button">Dual Race</button>
-          <button id="mode-optimized" class="seg-btn" type="button">RECKON</button>
-          <button id="mode-baseline" class="seg-btn" type="button">Baseline</button>
-        </div>
-        <div class="divider-v"></div>
         <button id="btn-clear-chat" class="btn" type="button">Clear Chat</button>
         <button id="btn-reset-all" class="btn btn-danger" type="button">Reset All Data</button>
       </div>
@@ -662,7 +647,6 @@
 
   <script>
     const SESSION_ID = "chiru_demo";
-    let currentMode = "dual";
     let ledgerScope = "turn";
     let isSending = false;
 
@@ -891,7 +875,7 @@
         modelTag.textContent = "CACHE HIT ₹0";
       } else if (primary.model_used === "gemini-3.8-flash") {
         modelTag.className = "tag amber";
-        modelTag.textContent = primary.mode === "baseline" ? "baseline · gemini-3.8-flash" : "gemini-3.8-flash";
+        modelTag.textContent = "gemini-3.8-flash";
       } else {
         modelTag.className = "tag";
         modelTag.textContent = primary.model_used;
@@ -991,56 +975,27 @@
       appendUserMessage(clean);
 
       try {
-        if (currentMode === "dual") {
-          const res = await fetch("/api/chat/dual", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: SESSION_ID, query: clean }),
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            showError(data.detail || `Request failed (${res.status})`);
-            return;
-          }
-          appendAssistantCard(data.optimized, data.baseline, {
-            delta_inr: data.delta_inr,
-            savings_pct: data.savings_pct,
-          });
-          updateStatePills(data.optimized.state);
-          activeTurnData = {
-            baselineStages: data.baseline.cost_breakdown_inr,
-            optimizedStages: data.optimized.cost_breakdown_inr,
-            baseTotal: data.baseline.total_turn_cost_inr,
-            optTotal: data.optimized.total_turn_cost_inr,
-          };
-        } else {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: SESSION_ID, query: clean, mode: currentMode }),
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            showError(data.detail || `Request failed (${res.status})`);
-            return;
-          }
-          appendAssistantCard(data);
-          updateStatePills(data.state);
-          activeTurnData =
-            currentMode === "baseline"
-              ? {
-                  baselineStages: data.cost_breakdown_inr,
-                  optimizedStages: {},
-                  baseTotal: data.total_turn_cost_inr,
-                  optTotal: 0,
-                }
-              : {
-                  baselineStages: {},
-                  optimizedStages: data.cost_breakdown_inr,
-                  baseTotal: data.baseline_equivalent_cost_inr,
-                  optTotal: data.total_turn_cost_inr,
-                };
+        const res = await fetch("/api/chat/dual", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: SESSION_ID, query: clean }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || `Request failed (${res.status})`);
+          return;
         }
+        appendAssistantCard(data.optimized, data.baseline, {
+          delta_inr: data.delta_inr,
+          savings_pct: data.savings_pct,
+        });
+        updateStatePills(data.optimized.state);
+        activeTurnData = {
+          baselineStages: data.baseline.cost_breakdown_inr,
+          optimizedStages: data.optimized.cost_breakdown_inr,
+          baseTotal: data.baseline.total_turn_cost_inr,
+          optTotal: data.optimized.total_turn_cost_inr,
+        };
         await refreshLedger();
       } catch (err) {
         showError(`Network error: ${err.message}`);
@@ -1049,19 +1004,6 @@
         el("btn-send").disabled = false;
       }
     }
-
-    function setMode(mode, activeId, cls) {
-      currentMode = mode;
-      ["mode-dual", "mode-optimized", "mode-baseline"].forEach((id) => {
-        el(id).classList.remove("active", "dual", "baseline");
-      });
-      el(activeId).classList.add("active");
-      if (cls) el(activeId).classList.add(cls);
-    }
-
-    el("mode-dual").addEventListener("click", () => setMode("dual", "mode-dual", "dual"));
-    el("mode-optimized").addEventListener("click", () => setMode("optimized", "mode-optimized", ""));
-    el("mode-baseline").addEventListener("click", () => setMode("baseline", "mode-baseline", "baseline"));
 
     el("scope-turn").addEventListener("click", () => {
       ledgerScope = "turn";

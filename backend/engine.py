@@ -1001,29 +1001,6 @@ def answer_query(
     }
 
 
-def get_cost_summary(db_path: Path = DB_PATH) -> dict[str, Any]:
-    """Aggregate 8-stage FinOps ledger metrics across optimized and baseline runs."""
-    if not db_path.exists():
-        return {"total_turns": 0, "by_mode": []}
-    with contextlib.closing(get_connection(db_path)) as conn:
-        init_engine_tables(conn)
-        rows = conn.execute(
-            """
-            SELECT mode, COUNT(*) AS turns,
-                   SUM(cache_hit) AS cache_hits,
-                   ROUND(SUM(total_cost_inr), 6) AS total_cost_inr,
-                   ROUND(SUM(baseline_equivalent_cost_inr), 6) AS baseline_equivalent_cost_inr,
-                   ROUND(AVG(latency_ms), 2) AS avg_latency_ms
-            FROM cost_ledger
-            GROUP BY mode
-            """
-        ).fetchall()
-    return {
-        "total_turns": sum(int(r["turns"]) for r in rows),
-        "by_mode": [dict(r) for r in rows],
-    }
-
-
 async def run_dual_chat(
     session_id: str,
     query: str,

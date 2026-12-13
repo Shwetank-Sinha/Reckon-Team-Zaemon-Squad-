@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import contextlib
-import csv
-import io
 import logging
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -306,46 +304,6 @@ def get_ledger(limit: int = 20) -> dict[str, Any]:
             "overall_savings_pct": dual_savings_pct,
         },
     }
-
-
-@app.get("/api/ledger/export")
-def export_ledger_csv() -> StreamingResponse:
-    """Download the full 8-stage cost_ledger table as reckon_cost_ledger.csv."""
-    columns = [
-        "id",
-        "session_id",
-        "mode",
-        "query_text",
-        "model_used",
-        "cache_hit",
-        "prompt_tokens",
-        "completion_tokens",
-        "embed_tokens",
-        *STAGE_KEYS,
-        "total_cost_inr",
-        "baseline_equivalent_cost_inr",
-        "savings_pct",
-        "latency_ms",
-        "created_at",
-    ]
-    with contextlib.closing(get_connection(DB_PATH)) as conn:
-        init_engine_tables(conn)
-        rows = conn.execute(
-            f"SELECT {', '.join(columns)} FROM cost_ledger ORDER BY id ASC"
-        ).fetchall()
-
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow(columns)
-    for row in rows:
-        writer.writerow([row[col] for col in columns])
-
-    buffer.seek(0)
-    return StreamingResponse(
-        iter([buffer.getvalue()]),
-        media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="reckon_cost_ledger.csv"'},
-    )
 
 
 @app.post("/api/reset")

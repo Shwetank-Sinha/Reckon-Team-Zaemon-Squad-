@@ -31,6 +31,10 @@ def _env_str(name: str, default: str) -> str:
     return raw if raw else default
 
 
+# API Keys (loaded from .env / environment; never commit real keys)
+GEMINI_API_KEY = _env_str("GEMINI_API_KEY", "")
+GEMINI_API_KEY_SECONDARY = _env_str("GEMINI_API_KEY_SECONDARY", "")
+
 # Models & Embeddings
 EMBEDDING_MODEL = _env_str("RECKON_EMBEDDING_MODEL", "gemini-embedding-001")
 EMBEDDING_DIM = _env_int("RECKON_EMBEDDING_DIM", 256)

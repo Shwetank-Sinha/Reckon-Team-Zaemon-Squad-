@@ -53,6 +53,7 @@ try:
         embed_text,
         get_connection,
         get_genai_client,
+        get_secondary_genai_client,
         init_db,
     )
     from backend.retrieval import hybrid_search
@@ -89,6 +90,7 @@ except ImportError:
         embed_text,
         get_connection,
         get_genai_client,
+        get_secondary_genai_client,
         init_db,
     )
     from retrieval import hybrid_search
@@ -202,26 +204,32 @@ def _estimate_tokens(text: str) -> int:
     return max(1, math.ceil(len(text) / 4)) if text else 0
 
 
+def _is_quota_429_error(exc: Exception) -> bool:
+    """Return True specifically for HTTP 429 / RESOURCE_EXHAUSTED quota errors."""
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if code == 429:
+        return True
+    status = str(getattr(exc, "status", "")).upper()
+    msg = str(exc).upper()
+    return "429" in msg or "RESOURCE_EXHAUSTED" in status or "RESOURCE_EXHAUSTED" in msg or "RATE LIMIT" in msg
+
+
 def _is_retryable_genai_error(exc: Exception) -> bool:
     """Return True for HTTP 429, 503 (UNAVAILABLE), 504 (DEADLINE_EXCEEDED), or timeouts."""
-    if isinstance(exc, TimeoutError):
+    if isinstance(exc, TimeoutError) or _is_quota_429_error(exc):
         return True
     code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
-    if code in (429, 503, 504):
+    if code in (503, 504):
         return True
     if isinstance(exc, (genai_errors.ServerError, genai_errors.APIError)):
         status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
-        if status_code in (429, 503, 504):
+        if status_code in (503, 504):
             return True
     status = str(getattr(exc, "status", "")).upper()
     msg = str(exc).upper()
     return (
-        "429" in msg
-        or "503" in msg
+        "503" in msg
         or "504" in msg
-        or "RESOURCE_EXHAUSTED" in status
-        or "RESOURCE_EXHAUSTED" in msg
-        or "RATE LIMIT" in msg
         or "UNAVAILABLE" in status
         or "UNAVAILABLE" in msg
         or "HIGH DEMAND" in msg
@@ -267,8 +275,9 @@ def _generate_with_retry_and_fallback(
     base_delay: float = LLM_BASE_DELAY_SEC,
     allow_fallback: bool = True,
     sleep_fn: Callable[[float], None] = time.sleep,
+    secondary_client: genai.Client | None = None,
 ) -> tuple[str, str, int, int, bool]:
-    """Call Gemini with exponential backoff + jitter on 429/503 and fallback to FAST_MODEL."""
+    """Call Gemini with secondary-key 429 retry, backoff on 503/504, and LITE_MODEL fallback."""
     models_to_try = [model]
     if allow_fallback and model != LITE_MODEL:
         models_to_try.append(LITE_MODEL)
@@ -284,33 +293,48 @@ def _generate_with_retry_and_fallback(
             if target_model == STRONG_MODEL
             else max_retries
         )
-        for attempt in range(model_retries + 1):
-            try:
-                response = _call_generate_with_timeout(
-                    client,
-                    target_model,
-                    prompt,
-                    system_instruction,
-                    LLM_TIMEOUT_MS,
-                )
-                text = (getattr(response, "text", None) or "").strip()
-                usage = getattr(response, "usage_metadata", None)
-                prompt_tokens = int(getattr(usage, "prompt_token_count", 0) or 0)
-                completion_tokens = int(getattr(usage, "candidates_token_count", 0) or 0)
-                if prompt_tokens == 0:
-                    prompt_tokens = _estimate_tokens(system_instruction + "\n" + prompt)
-                if completion_tokens == 0:
-                    completion_tokens = _estimate_tokens(text)
-                return text, target_model, prompt_tokens, completion_tokens, fallback_triggered
-            except Exception as exc:  # noqa: BLE001
-                last_exc = exc
-                if _is_retryable_genai_error(exc):
-                    if attempt < model_retries:
-                        jitter = random.uniform(0.0, LLM_JITTER_MAX_SEC)
-                        sleep_fn(round(base_delay * (2**attempt) + jitter, 3))
-                        continue
-                    break
-                raise
+        clients_to_try = [client]
+        if secondary_client is not None:
+            clients_to_try.append(secondary_client)
+
+        for active_client in clients_to_try:
+            switched_to_secondary = False
+            for attempt in range(model_retries + 1):
+                try:
+                    response = _call_generate_with_timeout(
+                        active_client,
+                        target_model,
+                        prompt,
+                        system_instruction,
+                        LLM_TIMEOUT_MS,
+                    )
+                    text = (getattr(response, "text", None) or "").strip()
+                    usage = getattr(response, "usage_metadata", None)
+                    prompt_tokens = int(getattr(usage, "prompt_token_count", 0) or 0)
+                    completion_tokens = int(getattr(usage, "candidates_token_count", 0) or 0)
+                    if prompt_tokens == 0:
+                        prompt_tokens = _estimate_tokens(system_instruction + "\n" + prompt)
+                    if completion_tokens == 0:
+                        completion_tokens = _estimate_tokens(text)
+                    return text, target_model, prompt_tokens, completion_tokens, fallback_triggered
+                except Exception as exc:  # noqa: BLE001
+                    last_exc = exc
+                    if (
+                        _is_quota_429_error(exc)
+                        and secondary_client is not None
+                        and active_client is client
+                    ):
+                        switched_to_secondary = True
+                        break
+                    if _is_retryable_genai_error(exc):
+                        if attempt < model_retries:
+                            jitter = random.uniform(0.0, LLM_JITTER_MAX_SEC)
+                            sleep_fn(round(base_delay * (2**attempt) + jitter, 3))
+                            continue
+                        break
+                    raise
+            if not switched_to_secondary:
+                break
 
     assert last_exc is not None
     raise last_exc
@@ -731,6 +755,7 @@ def answer_query(
     db_path: Path = DB_PATH,
     client: genai.Client | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    secondary_client: genai.Client | None = None,
 ) -> dict[str, Any]:
     """Execute either optimized RAG (state + guarded cache + routing) or baseline RAG."""
     t0 = time.perf_counter()
@@ -742,9 +767,17 @@ def answer_query(
 
     if client is None:
         client = get_genai_client()
+        if secondary_client is None:
+            secondary_client = get_secondary_genai_client()
 
     embed_tokens = _estimate_tokens(clean_query)
-    query_vec = embed_text(client, clean_query)
+    try:
+        query_vec = embed_text(client, clean_query)
+    except Exception as exc:
+        if _is_quota_429_error(exc) and secondary_client is not None:
+            query_vec = embed_text(secondary_client, clean_query)
+        else:
+            raise
 
     _ensure_tables(db_path)
 
@@ -777,6 +810,7 @@ def answer_query(
                 user_prompt,
                 sys_prompt,
                 sleep_fn=sleep_fn,
+                secondary_client=secondary_client,
             )
         )
 
@@ -935,6 +969,7 @@ def answer_query(
             user_prompt,
             sys_prompt,
             sleep_fn=sleep_fn,
+            secondary_client=secondary_client,
         )
     )
 

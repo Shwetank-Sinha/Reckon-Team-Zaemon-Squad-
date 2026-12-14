@@ -300,6 +300,45 @@ class ReckonEvalTests(unittest.TestCase):
         )
         self.assertEqual(res["costs"]["stage_07_llm"], expected_llm)
 
+    def test_secondary_client_429_retry_before_lite_fallback(self) -> None:
+        class Quota429Models(PolicyAwareMockModels):
+            def generate_content(self, model: str, contents: str, config: Any = None) -> Any:
+                if model == STRONG_MODEL:
+                    raise genai_errors.ClientError(
+                        429,
+                        {"error": {"code": 429, "message": "Quota exceeded", "status": "RESOURCE_EXHAUSTED"}},
+                    )
+                return super().generate_content(model, contents, config=config)
+
+        primary_429 = types.SimpleNamespace(models=Quota429Models())
+        secondary_ok = types.SimpleNamespace(models=PolicyAwareMockModels())
+
+        # Primary 429 retries via secondary client on STRONG_MODEL without falling back to LITE_MODEL
+        res1 = answer_query(
+            "Bengaluru hotel limit?",
+            session_id="sec_ok",
+            mode="baseline",
+            db_path=self.db_path,
+            client=primary_429,
+            secondary_client=secondary_ok,
+            sleep_fn=lambda _: None,
+        )
+        self.assertFalse(res1["fallback_triggered"])
+        self.assertEqual(res1["model_used"], STRONG_MODEL)
+
+        # If both primary and secondary return 429 on STRONG_MODEL, fall back cleanly to LITE_MODEL
+        res2 = answer_query(
+            "Bengaluru hotel limit?",
+            session_id="sec_both_429",
+            mode="baseline",
+            db_path=self.db_path,
+            client=primary_429,
+            secondary_client=primary_429,
+            sleep_fn=lambda _: None,
+        )
+        self.assertTrue(res2["fallback_triggered"])
+        self.assertEqual(res2["model_used"], LITE_MODEL)
+
 
 def run_benchmark(live: bool = False) -> dict[str, Any]:
     """Run the 10-query Golden Evaluation Set across baseline and optimized modes."""

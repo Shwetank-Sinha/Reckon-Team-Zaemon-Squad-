@@ -20,6 +20,7 @@ try:
         DB_PATH,
         EMBEDDING_DIM,
         EMBEDDING_MODEL,
+        GEMINI_API_KEY_SECONDARY,
         POLICIES_PATH,
         ROOT_DIR,
     )
@@ -28,19 +29,29 @@ except ImportError:
         DB_PATH,
         EMBEDDING_DIM,
         EMBEDDING_MODEL,
+        GEMINI_API_KEY_SECONDARY,
         POLICIES_PATH,
         ROOT_DIR,
     )
 
 
 def get_genai_client() -> genai.Client:
-    """Load .env and return an authenticated Google GenAI client."""
+    """Load .env and return an authenticated primary Google GenAI client."""
     load_dotenv(ROOT_DIR / ".env")
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError(
             "GEMINI_API_KEY is not set. Add your Google AI Studio key to .env first."
         )
+    return genai.Client(api_key=api_key)
+
+
+def get_secondary_genai_client() -> genai.Client | None:
+    """Load .env and return an optional secondary Google GenAI client for 429 failover."""
+    load_dotenv(ROOT_DIR / ".env")
+    api_key = (os.getenv("GEMINI_API_KEY_SECONDARY", "").strip() or GEMINI_API_KEY_SECONDARY).strip()
+    if not api_key:
+        return None
     return genai.Client(api_key=api_key)
 
 

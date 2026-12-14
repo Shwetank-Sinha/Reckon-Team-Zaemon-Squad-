@@ -33,3 +33,7 @@ Thumbs.db
 # Internal scratch / design notes (keep local only)
 DECISIONS.md
 CODEBASE_CONTEXT.md
+
+# Local deployment artifacts (never push)
+.vercel/
+vercel.json

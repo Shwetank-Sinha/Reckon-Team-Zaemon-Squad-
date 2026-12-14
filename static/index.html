@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RECKON · HR Reimbursement FinOps</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -36,6 +37,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -49,7 +51,9 @@
     }
 
     .app-shell {
-      height: 100vh;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       background: var(--surface);
@@ -121,6 +125,15 @@
       border: 1px solid var(--border);
     }
 
+    .seg-btn.active.dual { color: var(--emerald); }
+    .seg-btn.active.baseline { color: var(--amber); }
+
+    .divider-v {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+    }
+
     .btn {
       font-family: inherit;
       font-size: 12px;
@@ -154,22 +167,32 @@
       padding: 7px 14px;
     }
 
-    .btn-send:hover {
+    .btn-send:hover:not(:disabled) {
       background: #1f2937;
       border-color: #1f2937;
       color: #ffffff;
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     /* Full-Bleed Split Workspace */
     .workspace {
-      flex: 1;
+      flex: 1 1 auto;
+      height: 100%;
       min-height: 0;
+      overflow: hidden;
       display: flex;
     }
 
     .left-pane {
       flex: 0 0 48%;
+      height: 100%;
       min-width: 0;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       border-right: 1px solid var(--border);
@@ -178,11 +201,35 @@
 
     .right-pane {
       flex: 0 0 52%;
+      height: 100%;
       min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
       display: flex;
       flex-direction: column;
       background: var(--bg);
-      overflow: hidden;
+    }
+
+    .right-pane::-webkit-scrollbar,
+    .chat-stream::-webkit-scrollbar,
+    .telemetry-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .right-pane::-webkit-scrollbar-thumb,
+    .chat-stream::-webkit-scrollbar-thumb,
+    .telemetry-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .right-pane::-webkit-scrollbar-thumb:hover,
+    .chat-stream::-webkit-scrollbar-thumb:hover,
+    .telemetry-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
 
     .section-bar {
@@ -234,9 +281,13 @@
 
     /* Chat Stream */
     .chat-stream {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
@@ -254,6 +305,7 @@
     }
 
     .msg-user {
+      flex-shrink: 0;
       align-self: flex-end;
       max-width: 82%;
       padding: 8px 12px;
@@ -262,13 +314,130 @@
       color: #ffffff;
       font-size: 13px;
       line-height: 1.45;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .dual-card {
+      flex-shrink: 0;
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--surface);
+      overflow: hidden;
+    }
+
+    .loading-card {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .dual-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 10px;
+      background: var(--bg);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .dual-col {
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .dual-col-baseline {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+    }
+
+    .dual-col-optimized {
+      border: 1px solid #a7f3d0;
+      border-left: 3px solid #10b981;
+      background: #ffffff;
+    }
+
+    .dual-col-head {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dual-col-baseline .dual-col-head {
+      background: #fef9e7;
+      border-bottom-color: #fde68a;
+    }
+
+    .dual-col-optimized .dual-col-head {
+      background: #f0fdf4;
+      border-bottom-color: #d1fae5;
+    }
+
+    .dual-col-stats {
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dual-col-baseline .dual-col-stats {
+      border-bottom-color: #fde68a;
+      color: var(--amber);
+    }
+
+    .dual-col-optimized .dual-col-stats {
+      border-bottom-color: #e5e7eb;
+    }
+
+    .dual-col .dual-answer {
+      flex: 1;
+    }
+
+    .dual-savings-bar {
+      padding: 7px 12px;
+      border-top: 1px solid #a7f3d0;
+      background: #f0fdf4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
     }
 
     .dual-answer {
@@ -276,6 +445,8 @@
       font-size: 13px;
       line-height: 1.55;
       color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .dual-answer p {
@@ -318,19 +489,6 @@
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
-    }
-
-    .baseline-foot {
-      padding: 6px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--amber-bg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--text-secondary);
     }
 
     .composer {
@@ -501,11 +659,16 @@
     }
 
     @media (max-width: 1100px) {
-      .app-shell { height: auto; min-height: 100vh; }
-      .workspace { flex-direction: column; }
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { height: auto; overflow: visible; flex-direction: column; }
       .left-pane { flex: none; height: 540px; border-right: none; border-bottom: 1px solid var(--border); }
-      .right-pane { flex: none; }
+      .right-pane { flex: none; height: auto; overflow: visible; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .dual-compare-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -518,6 +681,12 @@
         <span class="wordmark-sub">HR Reimbursement FinOps</span>
       </div>
       <div class="header-controls">
+        <div class="segmented" role="group" aria-label="Execution mode">
+          <button id="mode-dual" class="seg-btn active dual" type="button">Dual Race</button>
+          <button id="mode-optimized" class="seg-btn" type="button">RECKON</button>
+          <button id="mode-baseline" class="seg-btn" type="button">Baseline</button>
+        </div>
+        <div class="divider-v"></div>
         <button id="btn-clear-chat" class="btn" type="button">Clear Chat</button>
         <button id="btn-reset-all" class="btn btn-danger" type="button">Reset All Data</button>
       </div>
@@ -528,7 +697,7 @@
       <!-- Left Pane (48%): Employee Chat -->
       <section class="left-pane">
         <div class="section-bar">
-          <span class="section-label">Employee Chat · Live Dual Race</span>
+          <span id="chat-pane-title" class="section-label">Employee Chat · Live Dual Race</span>
           <span id="header-cache-pill" class="tag emerald num">Cache Hit Rate: 0.0%</span>
         </div>
 
@@ -541,7 +710,7 @@
 
         <div id="error-banner" class="error-banner"></div>
 
-        <div id="chat-stream" class="chat-stream">
+        <div id="chat-messages" class="chat-stream">
           <div class="empty-state">
             Every query in <strong>Dual Race</strong> runs Unoptimized Baseline and RECKON Optimized concurrently into separate ledgers for live accuracy, latency, and ₹ cost comparison.
           </div>
@@ -554,7 +723,7 @@
       </section>
 
       <!-- Right Pane (52%): Dual 8-Stage FinOps Ledgers -->
-      <aside class="right-pane">
+      <aside id="ledger-pane" class="right-pane">
         <div class="section-bar">
           <span class="section-label">Dual 8-Stage FinOps Ledgers</span>
           <div class="segmented" role="group" aria-label="Ledger scope">
@@ -647,6 +816,7 @@
 
   <script>
     const SESSION_ID = "chiru_demo";
+    let currentMode = "dual";
     let ledgerScope = "turn";
     let isSending = false;
 
@@ -664,8 +834,36 @@
       ["stage_08_infra", "08. Infra Allocation"],
     ];
 
-    const fmtMicro = (v) => `₹${Number(v || 0).toFixed(4)}`;
+    const safeNum = (v, fallback = 0) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    };
+    const fmtMicro = (v) => `₹${safeNum(v).toFixed(4)}`;
     const el = (id) => document.getElementById(id);
+
+    async function fetchJson(url, options = {}) {
+      const res = await fetch(url, options);
+      const raw = await res.text();
+      let data = {};
+      if (raw) {
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          throw new Error(`Invalid server response (${res.status})`);
+        }
+      }
+      if (!res.ok) {
+        throw new Error(data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function scrollChatToBottom() {
+      const stream = el("chat-messages");
+      if (stream) {
+        stream.scrollTo({ top: stream.scrollHeight, behavior: "smooth" });
+      }
+    }
 
     function showError(msg) {
       const box = el("error-banner");
@@ -769,7 +967,7 @@
     }
 
     function appendUserMessage(text) {
-      const stream = el("chat-stream");
+      const stream = el("chat-messages");
       const empty = stream.querySelector(".empty-state");
       if (empty) empty.remove();
 
@@ -777,7 +975,7 @@
       div.className = "msg-user";
       div.textContent = text;
       stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
+      scrollChatToBottom();
     }
 
     function escapeHtml(str) {
@@ -856,154 +1054,279 @@
       return out.join("");
     }
 
-    function appendAssistantCard(primary, baselineCompare = null, dualSavings = null) {
-      const stream = el("chat-stream");
-      const card = document.createElement("div");
-      card.className = "dual-card";
-
-      const ans = document.createElement("div");
-      ans.className = "dual-answer";
-      ans.innerHTML = renderMarkdown(primary.answer);
-      card.appendChild(ans);
-
-      const tags = document.createElement("div");
-      tags.className = "dual-tags";
-
-      const modelTag = document.createElement("span");
-      if (primary.cache_hit) {
-        modelTag.className = "tag emerald";
-        modelTag.textContent = "CACHE HIT ₹0";
-      } else if (primary.model_used === "gemini-3.8-flash") {
-        modelTag.className = "tag amber";
-        modelTag.textContent = "gemini-3.8-flash";
-      } else {
-        modelTag.className = "tag";
-        modelTag.textContent = primary.model_used;
-      }
-      tags.appendChild(modelTag);
-
-      const latTag = document.createElement("span");
-      latTag.className = "tag num";
-      latTag.textContent = `${Number(primary.latency_ms).toFixed(0)} ms`;
-      tags.appendChild(latTag);
-
-      const costTag = document.createElement("span");
-      costTag.className = "tag num";
-      costTag.innerHTML = `<strong>${fmtMicro(primary.total_turn_cost_inr)}</strong> (${Number(primary.savings_pct).toFixed(1)}% saved)`;
-      tags.appendChild(costTag);
-
-      for (const cit of primary.citations || []) {
+    function buildCitationTags(citations) {
+      const wrap = document.createElement("div");
+      wrap.className = "dual-tags";
+      for (const cit of citations || []) {
         const citTag = document.createElement("span");
         citTag.className = "tag";
         citTag.textContent = cit.topic;
-        tags.appendChild(citTag);
+        wrap.appendChild(citTag);
       }
-
-      if ((primary.citations || []).length > 0) {
+      if ((citations || []).length > 0) {
         const groundTag = document.createElement("span");
         groundTag.className = "tag blue";
-        groundTag.textContent = `Policy Grounded · ${primary.citations.length} Verified Citation${primary.citations.length > 1 ? "s" : ""}`;
-        tags.appendChild(groundTag);
+        groundTag.textContent = `Policy Grounded · ${citations.length} Verified Citation${citations.length > 1 ? "s" : ""}`;
+        wrap.appendChild(groundTag);
       }
+      return wrap;
+    }
 
-      card.appendChild(tags);
+    function appendAssistantCard(primary, baselineCompare = null, dualSavings = null) {
+      const stream = el("chat-messages");
+      const card = document.createElement("div");
+      card.className = "dual-card";
 
       if (baselineCompare) {
-        const foot = document.createElement("div");
-        foot.className = "baseline-foot";
-        const bTok = (baselineCompare.tokens?.prompt || 0) + (baselineCompare.tokens?.completion || 0);
-        const oTok = (primary.tokens?.prompt || 0) + (primary.tokens?.completion || 0);
-        foot.innerHTML = `
-          <span>Baseline: <span class="num">${Number(baselineCompare.latency_ms).toFixed(0)} ms · ${bTok} tok (vs ${oTok}) · <strong style="color:var(--amber);">${fmtMicro(baselineCompare.total_turn_cost_inr)}</strong></span></span>
-          <span class="num" style="color:var(--emerald);font-weight:600;">Saved ${fmtMicro(dualSavings.delta_inr)} (${Number(dualSavings.savings_pct).toFixed(1)}%)</span>
+        const grid = document.createElement("div");
+        grid.className = "dual-compare-grid";
+
+        // Left Column: UNOPTIMIZED BASELINE
+        const baseCol = document.createElement("div");
+        baseCol.className = "dual-col dual-col-baseline";
+        const bPrompt = baselineCompare.tokens?.prompt || 0;
+        const bTotalTok = bPrompt + (baselineCompare.tokens?.completion || 0);
+        baseCol.innerHTML = `
+          <div class="dual-col-head">
+            <span class="tag amber" style="font-weight:600;">UNOPTIMIZED BASELINE</span>
+            <span class="tag">${escapeHtml(baselineCompare.model_used)}</span>
+          </div>
+          <div class="dual-col-stats num">
+            <span><strong>${fmtMicro(baselineCompare.total_turn_cost_inr)}</strong></span>
+            <span>${Number(baselineCompare.latency_ms).toFixed(0)} ms</span>
+            <span>${bPrompt} prompt / ${bTotalTok} total tok</span>
+          </div>
         `;
-        card.appendChild(foot);
+        const baseAns = document.createElement("div");
+        baseAns.className = "dual-answer";
+        baseAns.innerHTML = renderMarkdown(baselineCompare.answer);
+        baseCol.appendChild(baseAns);
+        grid.appendChild(baseCol);
+
+        // Right Column: RECKON OPTIMIZED
+        const optCol = document.createElement("div");
+        optCol.className = "dual-col dual-col-optimized";
+        const oPrompt = primary.tokens?.prompt || 0;
+        const oTotalTok = oPrompt + (primary.tokens?.completion || 0);
+        const cachePill = primary.cache_hit
+          ? `<span class="tag emerald" style="font-weight:600;">CACHE HIT ₹0</span>`
+          : "";
+        optCol.innerHTML = `
+          <div class="dual-col-head">
+            <span class="tag emerald" style="font-weight:600;">RECKON OPTIMIZED</span>
+            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+              ${cachePill}
+              <span class="tag">${escapeHtml(primary.model_used)}</span>
+            </div>
+          </div>
+          <div class="dual-col-stats num">
+            <span style="color:var(--emerald);"><strong>${fmtMicro(primary.total_turn_cost_inr)}</strong></span>
+            <span>${Number(primary.latency_ms).toFixed(0)} ms</span>
+            <span>${oPrompt} prompt / ${oTotalTok} total tok</span>
+          </div>
+        `;
+        const optAns = document.createElement("div");
+        optAns.className = "dual-answer";
+        optAns.innerHTML = renderMarkdown(primary.answer);
+        optCol.appendChild(optAns);
+        if ((primary.citations || []).length > 0) {
+          optCol.appendChild(buildCitationTags(primary.citations));
+        }
+        grid.appendChild(optCol);
+        card.appendChild(grid);
+
+        const savingsBar = document.createElement("div");
+        savingsBar.className = "dual-savings-bar";
+        savingsBar.innerHTML = `
+          <span class="num">Saved ${fmtMicro(dualSavings.delta_inr)} (${Number(dualSavings.savings_pct).toFixed(1)}% cheaper)</span>
+          <span class="num">Prompt tokens: ${bPrompt} → ${oPrompt}</span>
+        `;
+        card.appendChild(savingsBar);
+      } else {
+        const isBase = primary.mode === "baseline";
+        const singleCol = document.createElement("div");
+        singleCol.className = `dual-col ${isBase ? "dual-col-baseline" : "dual-col-optimized"}`;
+        const sPrompt = primary.tokens?.prompt || 0;
+        const sTotalTok = sPrompt + (primary.tokens?.completion || 0);
+        const cachePill = primary.cache_hit ? `<span class="tag emerald">CACHE HIT ₹0</span>` : "";
+        singleCol.innerHTML = `
+          <div class="dual-col-head">
+            <span class="tag ${isBase ? "amber" : "emerald"}" style="font-weight:600;">${isBase ? "UNOPTIMIZED BASELINE" : "RECKON OPTIMIZED"}</span>
+            <div style="display:flex;gap:4px;align-items:center;">
+              ${cachePill}
+              <span class="tag">${escapeHtml(primary.model_used)}</span>
+              <span class="tag num">${Number(primary.latency_ms).toFixed(0)} ms</span>
+              <span class="tag num"><strong>${fmtMicro(primary.total_turn_cost_inr)}</strong></span>
+              <span class="tag num">${sPrompt} / ${sTotalTok} tok</span>
+            </div>
+          </div>
+        `;
+        const ans = document.createElement("div");
+        ans.className = "dual-answer";
+        ans.innerHTML = renderMarkdown(primary.answer);
+        singleCol.appendChild(ans);
+        if ((primary.citations || []).length > 0) {
+          singleCol.appendChild(buildCitationTags(primary.citations));
+        }
+        card.appendChild(singleCol);
       }
 
       stream.appendChild(card);
-      stream.scrollTop = stream.scrollHeight;
+      scrollChatToBottom();
     }
 
     async function refreshLedger() {
       try {
-        const res = await fetch("/api/ledger?limit=16");
-        if (!res.ok) return;
-        const data = await res.json();
-        const ds = data.dual_summary;
-        const s = data.summary;
+        const data = await fetchJson("/api/ledger?limit=16");
+        const ds = data.dual_summary || {};
+        const baseL = ds.baseline_ledger || {};
+        const optL = ds.optimized_ledger || {};
+        const s = data.summary || {};
         cumulativeData = ds;
 
-        el("kpi-base-spend").textContent = fmtMicro(ds.baseline_ledger.total_cost_inr);
-        el("kpi-opt-spend").textContent = fmtMicro(ds.optimized_ledger.total_cost_inr);
+        el("kpi-base-spend").textContent = fmtMicro(baseL.total_cost_inr);
+        el("kpi-opt-spend").textContent = fmtMicro(optL.total_cost_inr);
         el("kpi-net-saved").textContent = fmtMicro(ds.net_saved_inr);
-        el("kpi-reduction").textContent = `${Number(ds.overall_savings_pct || 0).toFixed(1)}%`;
-        el("header-cache-pill").textContent = `Cache Hit Rate: ${Number(s.cache_hit_rate_pct || 0).toFixed(1)}%`;
-        el("turns-count").textContent = `${ds.baseline_ledger.turn_count}B / ${ds.optimized_ledger.turn_count}O`;
+        el("kpi-reduction").textContent = `${safeNum(ds.overall_savings_pct).toFixed(1)}%`;
+        el("header-cache-pill").textContent = `Cache Hit Rate: ${safeNum(s.cache_hit_rate_pct).toFixed(1)}%`;
+        el("turns-count").textContent = `${safeNum(baseL.turn_count)}B / ${safeNum(optL.turn_count)}O`;
 
         const historyBody = el("history-body");
-        if (!data.recent_turns.length) {
+        const turns = Array.isArray(data.recent_turns) ? data.recent_turns : [];
+        if (!turns.length) {
           historyBody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted); text-align: center;">No turns recorded yet.</td></tr>';
         } else {
           historyBody.innerHTML = "";
-          for (const row of data.recent_turns) {
+          for (const row of turns) {
             const tr = document.createElement("tr");
             const modeTag = row.mode === "baseline" ? "BASE" : "OPT";
-            const modelLabel = row.cache_hit ? "CACHE HIT" : row.model_used;
-            const shortQ = row.query_text.length > 26 ? row.query_text.slice(0, 26) + "…" : row.query_text;
+            const modelLabel = row.cache_hit ? "CACHE HIT" : (row.model_used || "—");
+            const fullQ = String(row.query_text || "");
+            const shortQ = fullQ.length > 26 ? fullQ.slice(0, 26) + "…" : fullQ;
             tr.innerHTML = `
               <td><span class="tag ${row.mode === "baseline" ? "amber" : "emerald"}">${modeTag}</span></td>
-              <td title="${row.query_text}">${shortQ}</td>
-              <td>${modelLabel}</td>
+              <td title="${escapeHtml(fullQ)}">${escapeHtml(shortQ)}</td>
+              <td>${escapeHtml(modelLabel)}</td>
               <td class="num">${fmtMicro(row.total_cost_inr)}</td>
-              <td class="num">${Number(row.latency_ms).toFixed(0)} ms</td>
+              <td class="num">${safeNum(row.latency_ms).toFixed(0)} ms</td>
             `;
             historyBody.appendChild(tr);
           }
         }
         renderDualStageTable();
       } catch (err) {
-        console.error("Failed to refresh ledger:", err);
+        showError(`Ledger refresh failed: ${err.message}`);
       }
+    }
+
+    function showLoadingCard() {
+      const stream = el("chat-messages");
+      const elLoad = document.createElement("div");
+      elLoad.id = "loading-indicator";
+      elLoad.className = "loading-card";
+      const label =
+        currentMode === "dual"
+          ? "Running Unoptimized Baseline and RECKON Optimized concurrently…"
+          : `Running ${currentMode === "baseline" ? "Unoptimized Baseline" : "RECKON Optimized"}…`;
+      elLoad.innerHTML = `<span class="spinner-dot"></span><span>${label}</span>`;
+      stream.appendChild(elLoad);
+      scrollChatToBottom();
+    }
+
+    function removeLoadingCard() {
+      const elLoad = el("loading-indicator");
+      if (elLoad) elLoad.remove();
+    }
+
+    function setControlsDisabled(disabled) {
+      el("btn-send").disabled = disabled;
+      el("btn-send").textContent = disabled ? "Running…" : "Send";
+      el("btn-clear-chat").disabled = disabled;
+      el("btn-reset-all").disabled = disabled;
     }
 
     async function sendQuery(queryText) {
-      const clean = queryText.trim();
+      const clean = String(queryText || "").trim();
       if (!clean || isSending) return;
       isSending = true;
       showError("");
-      el("btn-send").disabled = true;
+      setControlsDisabled(true);
       appendUserMessage(clean);
+      showLoadingCard();
 
       try {
-        const res = await fetch("/api/chat/dual", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: SESSION_ID, query: clean }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showError(data.detail || `Request failed (${res.status})`);
-          return;
+        if (currentMode === "dual") {
+          const data = await fetchJson("/api/chat/dual", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: SESSION_ID, query: clean }),
+          });
+          removeLoadingCard();
+          appendAssistantCard(data.optimized, data.baseline, {
+            delta_inr: data.delta_inr,
+            savings_pct: data.savings_pct,
+          });
+          updateStatePills(data.optimized?.state);
+          activeTurnData = {
+            baselineStages: data.baseline?.cost_breakdown_inr || {},
+            optimizedStages: data.optimized?.cost_breakdown_inr || {},
+            baseTotal: safeNum(data.baseline?.total_turn_cost_inr),
+            optTotal: safeNum(data.optimized?.total_turn_cost_inr),
+          };
+        } else {
+          const data = await fetchJson("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: SESSION_ID, query: clean, mode: currentMode }),
+          });
+          removeLoadingCard();
+          appendAssistantCard(data);
+          updateStatePills(data.state);
+          activeTurnData =
+            currentMode === "baseline"
+              ? {
+                  baselineStages: data.cost_breakdown_inr || {},
+                  optimizedStages: {},
+                  baseTotal: safeNum(data.total_turn_cost_inr),
+                  optTotal: 0,
+                }
+              : {
+                  baselineStages: {},
+                  optimizedStages: data.cost_breakdown_inr || {},
+                  baseTotal: safeNum(data.baseline_equivalent_cost_inr),
+                  optTotal: safeNum(data.total_turn_cost_inr),
+                };
         }
-        appendAssistantCard(data.optimized, data.baseline, {
-          delta_inr: data.delta_inr,
-          savings_pct: data.savings_pct,
-        });
-        updateStatePills(data.optimized.state);
-        activeTurnData = {
-          baselineStages: data.baseline.cost_breakdown_inr,
-          optimizedStages: data.optimized.cost_breakdown_inr,
-          baseTotal: data.baseline.total_turn_cost_inr,
-          optTotal: data.optimized.total_turn_cost_inr,
-        };
         await refreshLedger();
       } catch (err) {
-        showError(`Network error: ${err.message}`);
+        removeLoadingCard();
+        showError(err.message || "Request failed.");
       } finally {
         isSending = false;
-        el("btn-send").disabled = false;
+        setControlsDisabled(false);
+        el("query-input").focus();
       }
     }
+
+    function setMode(mode, activeId, cls) {
+      if (isSending) return;
+      currentMode = mode;
+      ["mode-dual", "mode-optimized", "mode-baseline"].forEach((id) => {
+        el(id).classList.remove("active", "dual", "baseline");
+      });
+      el(activeId).classList.add("active");
+      if (cls) el(activeId).classList.add(cls);
+      const titles = {
+        dual: "Employee Chat · Live Dual Race",
+        optimized: "Employee Chat · RECKON Optimized",
+        baseline: "Employee Chat · Unoptimized Baseline",
+      };
+      el("chat-pane-title").textContent = titles[mode] || titles.dual;
+    }
+
+    el("mode-dual").addEventListener("click", () => setMode("dual", "mode-dual", "dual"));
+    el("mode-optimized").addEventListener("click", () => setMode("optimized", "mode-optimized", ""));
+    el("mode-baseline").addEventListener("click", () => setMode("baseline", "mode-baseline", "baseline"));
 
     el("scope-turn").addEventListener("click", () => {
       ledgerScope = "turn";
@@ -1028,24 +1351,32 @@
     });
 
     async function performReset(resetAll) {
+      if (isSending) return;
       showError("");
-      await fetch("/api/reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: SESSION_ID, reset_all: resetAll }),
-      });
-      updateStatePills(null);
-      if (resetAll) {
-        activeTurnData = null;
-        cumulativeData = null;
+      setControlsDisabled(true);
+      try {
+        await fetchJson("/api/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: SESSION_ID, reset_all: resetAll }),
+        });
+        updateStatePills(null);
+        if (resetAll) {
+          activeTurnData = null;
+          cumulativeData = null;
+        }
+        el("chat-messages").innerHTML = `
+          <div class="empty-state">
+            ${resetAll ? "All ledger telemetry, cache, and session state reset to zero." : "Chat and active session slots cleared."} Ask an HR reimbursement question below.
+          </div>
+        `;
+        await refreshLedger();
+      } catch (err) {
+        showError(`Reset failed: ${err.message}`);
+      } finally {
+        setControlsDisabled(false);
+        el("query-input").focus();
       }
-      el("chat-stream").innerHTML = `
-        <div class="empty-state">
-          ${resetAll ? "All ledger telemetry, cache, and session state reset to zero." : "Chat and active session slots cleared."} Ask an HR reimbursement question below.
-        </div>
-      `;
-      await refreshLedger();
-      el("query-input").focus();
     }
 
     el("btn-clear-chat").addEventListener("click", () => performReset(false));

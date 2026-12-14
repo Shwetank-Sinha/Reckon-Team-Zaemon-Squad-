@@ -7,7 +7,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -142,6 +142,12 @@ def _raise_http_for_engine_error(exc: Exception) -> None:
 def serve_index() -> FileResponse:
     """Serve the single-page RECKON UI."""
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    """Prevent browser 404 console noise for favicon requests."""
+    return Response(status_code=204)
 
 
 @app.post("/api/chat")

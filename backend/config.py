@@ -11,7 +11,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 STATIC_DIR = ROOT_DIR / "static"
 POLICIES_PATH = Path(os.getenv("RECKON_POLICIES_PATH", str(DATA_DIR / "policies.md")))
-DB_PATH = Path(os.getenv("RECKON_DB_PATH", str(DATA_DIR / "reckon.db")))
+_DEFAULT_DB_PATH = "/tmp/reckon.db" if os.getenv("VERCEL") else str(DATA_DIR / "reckon.db")
+DB_PATH = Path(os.getenv("RECKON_DB_PATH", _DEFAULT_DB_PATH))
 
 load_dotenv(ROOT_DIR / ".env")
 

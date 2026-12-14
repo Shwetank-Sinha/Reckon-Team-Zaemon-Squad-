@@ -34,8 +34,11 @@ def _env_str(name: str, default: str) -> str:
 # Models & Embeddings
 EMBEDDING_MODEL = _env_str("RECKON_EMBEDDING_MODEL", "gemini-embedding-001")
 EMBEDDING_DIM = _env_int("RECKON_EMBEDDING_DIM", 256)
-FAST_MODEL = _env_str("RECKON_FAST_MODEL", "gemini-3.5-flash-lite")
-REASONING_MODEL = _env_str("RECKON_REASONING_MODEL", "gemini-3.8-flash")
+LITE_MODEL = _env_str("RECKON_FAST_MODEL", "gemini-3.5-flash-lite")
+STRONG_MODEL = _env_str("RECKON_REASONING_MODEL", "gemini-3.8-flash")
+BASELINE_MODEL = _env_str("RECKON_BASELINE_MODEL", STRONG_MODEL)
+FAST_MODEL = LITE_MODEL
+REASONING_MODEL = STRONG_MODEL
 
 # Retrieval & Semantic Cache Thresholds
 RRF_K = _env_int("RECKON_RRF_K", 60)

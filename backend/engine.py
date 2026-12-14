@@ -25,15 +25,16 @@ try:
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
         BASELINE_INPUT_PER_1M,
+        BASELINE_MODEL,
         BASELINE_OUTPUT_PER_1M,
         BASELINE_PINECONE_PER_QUERY,
         BASELINE_TOP_K,
         CACHE_SIMILARITY_THRESHOLD,
         DB_PATH,
         FAST_INPUT_PER_1M,
-        FAST_MODEL,
         FAST_OUTPUT_PER_1M,
         INFRA_PER_TURN,
+        LITE_MODEL,
         LLM_BASE_DELAY_SEC,
         LLM_JITTER_MAX_SEC,
         LLM_MAX_RETRIES,
@@ -44,8 +45,8 @@ try:
         OPTIMIZED_REASONING_TOP_K,
         REASONING_INPUT_PER_1M,
         REASONING_MAX_RETRIES,
-        REASONING_MODEL,
         REASONING_OUTPUT_PER_1M,
+        STRONG_MODEL,
         TIER2_CITIES,
     )
     from backend.ingest import (
@@ -60,15 +61,16 @@ except ImportError:
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
         BASELINE_INPUT_PER_1M,
+        BASELINE_MODEL,
         BASELINE_OUTPUT_PER_1M,
         BASELINE_PINECONE_PER_QUERY,
         BASELINE_TOP_K,
         CACHE_SIMILARITY_THRESHOLD,
         DB_PATH,
         FAST_INPUT_PER_1M,
-        FAST_MODEL,
         FAST_OUTPUT_PER_1M,
         INFRA_PER_TURN,
+        LITE_MODEL,
         LLM_BASE_DELAY_SEC,
         LLM_JITTER_MAX_SEC,
         LLM_MAX_RETRIES,
@@ -79,8 +81,8 @@ except ImportError:
         OPTIMIZED_REASONING_TOP_K,
         REASONING_INPUT_PER_1M,
         REASONING_MAX_RETRIES,
-        REASONING_MODEL,
         REASONING_OUTPUT_PER_1M,
+        STRONG_MODEL,
         TIER2_CITIES,
     )
     from ingest import (
@@ -268,8 +270,8 @@ def _generate_with_retry_and_fallback(
 ) -> tuple[str, str, int, int, bool]:
     """Call Gemini with exponential backoff + jitter on 429/503 and fallback to FAST_MODEL."""
     models_to_try = [model]
-    if allow_fallback and model != FAST_MODEL:
-        models_to_try.append(FAST_MODEL)
+    if allow_fallback and model != LITE_MODEL:
+        models_to_try.append(LITE_MODEL)
 
     last_exc: Exception | None = None
     fallback_triggered = False
@@ -279,7 +281,7 @@ def _generate_with_retry_and_fallback(
             fallback_triggered = True
         model_retries = (
             min(max_retries, REASONING_MAX_RETRIES)
-            if target_model == REASONING_MODEL
+            if target_model == STRONG_MODEL
             else max_retries
         )
         for attempt in range(model_retries + 1):
@@ -410,35 +412,45 @@ def _update_slot_state(
 
 
 def classify_query_complexity(query: str) -> tuple[str, int, str]:
-    """Route single-rule lookups to FAST_MODEL and complex queries to REASONING_MODEL."""
+    """Route single-rule lookups to LITE_MODEL and multi-step/multi-domain queries to STRONG_MODEL."""
     lower = query.lower()
+    words = lower.split()
     matched_domains = [
         domain
         for domain, keywords in _DOMAIN_PATTERNS.items()
         if any(kw in lower for kw in keywords)
     ]
-    has_arithmetic = bool(
-        re.search(r"\b(\d+\s*(nights?|days?|months?|x|\*)|gst|tax|total|combined|altogether|plus|sum)\b", lower)
+    has_calc_kw = bool(
+        re.search(
+            r"\b(\d+\s*(nights?|days?|months?|x|\*)|total|nights?|days?|plus|combined|sum|calculate|how much altogether|altogether|gst|tax)\b",
+            lower,
+        )
         or "%" in lower
         or len(re.findall(r"(?:₹|rs\.?|inr)\s*[\d,]+", lower)) >= 2
+    )
+    has_second_condition = bool(
+        re.search(r"\b(and|plus|who approves|approves|approval|exceed|limit|meals?)\b", lower)
+    )
+    has_multi_clause_long = len(words) > 12 and bool(
+        re.search(r"\b(and|plus|if|whether|both|while)\b|[,;?]", lower)
     )
     has_multi_constraint = bool(
         re.search(r"\b(and also|both|combine|within|whether|exceed|remaining|split)\b", lower)
         or lower.count("?") >= 2
-        or (" if " in f" {lower} " and len(lower.split()) > 6)
+        or (" if " in f" {lower} " and len(words) > 6)
     )
 
     reasons: list[str] = []
     if len(matched_domains) >= 2:
         reasons.append(f"multi_domain({','.join(matched_domains)})")
-    if has_arithmetic:
-        reasons.append("multi_day_or_tax_arithmetic")
-    if has_multi_constraint:
+    if has_calc_kw and (has_second_condition or re.search(r"\b\d+\s*(nights?|days?|months?)\b", lower) or "gst" in lower or "tax" in lower or "%" in lower):
+        reasons.append("multi_step_arithmetic")
+    if has_multi_constraint or has_multi_clause_long:
         reasons.append("multiple_constraints")
 
     if reasons:
-        return REASONING_MODEL, OPTIMIZED_REASONING_TOP_K, "; ".join(reasons)
-    return FAST_MODEL, OPTIMIZED_FAST_TOP_K, "single_rule_lookup"
+        return STRONG_MODEL, OPTIMIZED_REASONING_TOP_K, "; ".join(reasons)
+    return LITE_MODEL, OPTIMIZED_FAST_TOP_K, "single_rule_lookup"
 
 
 def _load_current_policy_hashes(conn: sqlite3.Connection) -> dict[str, str]:
@@ -548,7 +560,7 @@ def _calculate_stage_costs(
     else:
         if cache_hit:
             llm_cost = 0.0
-        elif model_used == REASONING_MODEL:
+        elif model_used == STRONG_MODEL:
             llm_cost = round(
                 (prompt_tokens * REASONING_INPUT_PER_1M + completion_tokens * REASONING_OUTPUT_PER_1M)
                 / 1_000_000,
@@ -761,7 +773,7 @@ def answer_query(
         answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = (
             _generate_with_retry_and_fallback(
                 client,
-                REASONING_MODEL,
+                BASELINE_MODEL,
                 user_prompt,
                 sys_prompt,
                 sleep_fn=sleep_fn,
@@ -814,6 +826,7 @@ def answer_query(
             "query": clean_query,
             "answer": answer,
             "model_used": model_used,
+            "routed_model": BASELINE_MODEL,
             "fallback_triggered": fallback_triggered,
             "routing_reason": "baseline_full_replay",
             "cache_hit": False,
@@ -895,6 +908,7 @@ def answer_query(
             "query": clean_query,
             "answer": cached["answer"],
             "model_used": "semantic_cache",
+            "routed_model": "semantic_cache",
             "fallback_triggered": False,
             "routing_reason": "topic_gated_cache_hit",
             "cache_hit": True,
@@ -984,6 +998,7 @@ def answer_query(
         "query": clean_query,
         "answer": answer,
         "model_used": model_used,
+        "routed_model": routed_model,
         "fallback_triggered": fallback_triggered,
         "routing_reason": routing_reason,
         "cache_hit": False,

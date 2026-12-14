@@ -100,6 +100,7 @@ def _format_chat_response(result: dict[str, Any]) -> dict[str, Any]:
         "citations": citations,
         "state": result["session_state"],
         "model_used": result["model_used"],
+        "routed_model": result.get("routed_model", result["model_used"]),
         "cache_hit": result["cache_hit"],
         "latency_ms": result["latency_ms"],
         "cost_breakdown_inr": cost_breakdown,

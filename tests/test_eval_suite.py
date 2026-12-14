@@ -20,12 +20,13 @@ if str(ROOT_DIR) not in sys.path:
 
 from backend.config import (  # noqa: E402
     BASELINE_INPUT_PER_1M,
+    BASELINE_MODEL,
     BASELINE_OUTPUT_PER_1M,
-    FAST_MODEL,
+    LITE_MODEL,
     POLICIES_PATH,
-    REASONING_MODEL,
+    STRONG_MODEL,
 )
-from backend.engine import answer_query  # noqa: E402
+from backend.engine import answer_query, classify_query_complexity  # noqa: E402
 from backend.ingest import ingest_policies  # noqa: E402
 
 
@@ -170,7 +171,7 @@ GOLDEN_BENCHMARK: list[dict[str, Any]] = [
         "query": "For 3 nights in Bengaluru hotel plus daily meals, what is the total and who approves?",
         "expected_topic": "Domestic Travel & Stay",
         "must_contain": ["23,100", "finance"],
-        "expect_model": REASONING_MODEL,
+        "expect_model": STRONG_MODEL,
     },
 ]
 
@@ -198,6 +199,26 @@ class ReckonEvalTests(unittest.TestCase):
         self.assertIn("6,500", t1["answer"])
         self.assertIn("1,200", t2["answer"])
         self.assertIn("manager", t3["answer"].lower())
+
+    def test_complexity_router_escalation(self) -> None:
+        for simple_q in (
+            "Bengaluru hotel limit?",
+            "And meals?",
+            "Who approves ₹12,000?",
+            "Tier-2 hotel limit?",
+        ):
+            model, top_k, _ = classify_query_complexity(simple_q)
+            self.assertEqual(model, LITE_MODEL, msg=f"Expected LITE_MODEL for: {simple_q}")
+            self.assertEqual(top_k, 3)
+
+        complex_q = "For 3 nights in Bengaluru hotel plus daily meals, what is the total and who approves?"
+        model, top_k, reason = classify_query_complexity(complex_q)
+        self.assertEqual(model, STRONG_MODEL, msg=f"Expected STRONG_MODEL, got {model} ({reason})")
+        self.assertEqual(top_k, 4)
+
+        res = answer_query(complex_q, session_id="router_test", db_path=self.db_path, client=self.client)
+        self.assertEqual(res["model_used"], STRONG_MODEL)
+        self.assertEqual(res["routed_model"], STRONG_MODEL)
 
     def test_cache_numeric_city_tier_and_negation_guard(self) -> None:
         first = answer_query("Bengaluru hotel limit?", session_id="guard", db_path=self.db_path, client=self.client)
@@ -252,7 +273,7 @@ class ReckonEvalTests(unittest.TestCase):
 
         class FlakyModels(PolicyAwareMockModels):
             def generate_content(self, model: str, contents: str, config: Any = None) -> Any:
-                if model == REASONING_MODEL:
+                if model == BASELINE_MODEL:
                     raise genai_errors.ServerError(
                         503,
                         {"error": {"code": 503, "message": "UNAVAILABLE", "status": "UNAVAILABLE"}},
@@ -269,7 +290,8 @@ class ReckonEvalTests(unittest.TestCase):
             sleep_fn=sleeps.append,
         )
         self.assertTrue(res["fallback_triggered"])
-        self.assertEqual(res["model_used"], FAST_MODEL)
+        self.assertEqual(res["model_used"], LITE_MODEL)
+        self.assertEqual(res["routed_model"], BASELINE_MODEL)
         self.assertEqual(len(sleeps), 1)
         expected_llm = round(
             (res["tokens"]["prompt"] * BASELINE_INPUT_PER_1M + res["tokens"]["completion"] * BASELINE_OUTPUT_PER_1M)

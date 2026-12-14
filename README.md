@@ -1,3 +1,7 @@
+- **Live App:** https://reckon-hr-mvp.vercel.app/
+- **Demo Video:** https://drive.google.com/file/d/1xjVnua_Z-y5McOu6fhrAF6nCD44p_-fb/view?usp=sharing
+- **Presentation (PPT):** https://drive.google.com/file/d/1esrQSekekEcCOhwCuin8vaLwPniPA3RK/view?usp=sharing
+
 # RECKON
 
 ## 1. Quickstart (Clone & Run)

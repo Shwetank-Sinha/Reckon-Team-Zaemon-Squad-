@@ -78,6 +78,13 @@ REASONING_OUTPUT_PER_1M = _env_float("RECKON_REASONING_OUTPUT_PER_1M", 348.53)
 OPTIMIZED_EMBED_PER_1M = _env_float("RECKON_OPTIMIZED_EMBED_PER_1M", 1.86)
 INFRA_PER_TURN = _env_float("RECKON_INFRA_PER_TURN", 0.02231)
 
+# Amortized Stage 01 (KB Ingestion) & Stage 06 (Context State/Assembly) rates (INR)
+KB_EST_TOKENS = _env_int("RECKON_KB_EST_TOKENS", 1200)
+KB_AMORTIZED_MONTHLY_QUERIES = _env_int("RECKON_KB_AMORTIZED_MONTHLY_QUERIES", 10_000)
+STAGE_04_LOCAL_RETRIEVAL_PER_QUERY = _env_float("RECKON_LOCAL_RETRIEVAL_PER_QUERY", 0.00012)
+BASELINE_CONTEXT_PER_1K_TOKENS = _env_float("RECKON_BASELINE_CONTEXT_PER_1K_TOKENS", 0.0035)
+OPTIMIZED_CONTEXT_PER_1K_TOKENS = _env_float("RECKON_OPTIMIZED_CONTEXT_PER_1K_TOKENS", 0.0008)
+
 # Policy City-Tier Vocabulary (mirrors data/policies.md Metro cities)
 METRO_CITIES: tuple[str, ...] = ("bengaluru", "bangalore", "mumbai", "delhi", "new delhi", "ncr")
 TIER2_CITIES: tuple[str, ...] = (

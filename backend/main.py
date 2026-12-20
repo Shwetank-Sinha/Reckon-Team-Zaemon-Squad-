@@ -13,23 +13,25 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:
-    from backend.config import DB_PATH, STATIC_DIR
+    from backend.config import DB_PATH, POLICIES_PATH, STATIC_DIR
     from backend.engine import (
         answer_query,
         init_engine_tables,
+        invalidate_stale_cache,
         reset_session_or_all,
         run_dual_chat,
     )
-    from backend.ingest import get_connection, ingest_policies
+    from backend.ingest import get_connection, ingest_policies, parse_policy_sections
 except ImportError:
-    from config import DB_PATH, STATIC_DIR
+    from config import DB_PATH, POLICIES_PATH, STATIC_DIR
     from engine import (
         answer_query,
         init_engine_tables,
+        invalidate_stale_cache,
         reset_session_or_all,
         run_dual_chat,
     )
-    from ingest import get_connection, ingest_policies
+    from ingest import get_connection, ingest_policies, parse_policy_sections
 
 logger = logging.getLogger("reckon")
 
@@ -82,6 +84,11 @@ class ResetRequest(BaseModel):
     session_id: str = Field(default="chiru_demo", min_length=1)
     reset_all: bool = False
     clear_cache: bool = False
+
+
+class PolicyUploadRequest(BaseModel):
+    content: str = Field(min_length=1)
+    filename: str = Field(default="policies.md", min_length=1)
 
 
 def _format_chat_response(result: dict[str, Any]) -> dict[str, Any]:
@@ -321,3 +328,33 @@ def reset_session(req: ResetRequest) -> dict[str, Any]:
         reset_all=req.reset_all,
         clear_cache=req.clear_cache,
     )
+
+
+@app.post("/api/policies/upload")
+def upload_policies(req: PolicyUploadRequest) -> dict[str, Any]:
+    """Upload updated markdown policies, delta-re-embed changed sections, and evict stale cache."""
+    markdown_text = req.content.strip()
+    if not markdown_text:
+        raise HTTPException(status_code=400, detail="Policy markdown content must not be empty.")
+    sections = parse_policy_sections(markdown_text)
+    if not sections:
+        raise HTTPException(
+            status_code=400,
+            detail="Policy markdown must contain at least one '## <Section Title>' heading.",
+        )
+
+    try:
+        POLICIES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        POLICIES_PATH.write_text(markdown_text + "\n", encoding="utf-8")
+        summary = ingest_policies(policies_path=POLICIES_PATH, db_path=DB_PATH)
+        evicted = invalidate_stale_cache(db_path=DB_PATH)
+    except Exception as exc:  # noqa: BLE001
+        _raise_http_for_engine_error(exc)
+        raise
+
+    return {
+        "status": "updated",
+        "filename": req.filename,
+        "ingestion": summary,
+        "stale_cache_evicted": evicted,
+    }

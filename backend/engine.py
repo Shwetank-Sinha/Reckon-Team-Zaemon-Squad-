@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import concurrent.futures
 import contextlib
 import json
 import math
+import operator
 import random
 import re
 import sqlite3
@@ -22,6 +24,7 @@ from google.genai import types
 
 try:
     from backend.config import (
+        BASELINE_CONTEXT_PER_1K_TOKENS,
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
         BASELINE_INPUT_PER_1M,
@@ -34,18 +37,22 @@ try:
         FAST_INPUT_PER_1M,
         FAST_OUTPUT_PER_1M,
         INFRA_PER_TURN,
+        KB_AMORTIZED_MONTHLY_QUERIES,
+        KB_EST_TOKENS,
         LITE_MODEL,
         LLM_BASE_DELAY_SEC,
         LLM_JITTER_MAX_SEC,
         LLM_MAX_RETRIES,
         LLM_TIMEOUT_MS,
         METRO_CITIES,
+        OPTIMIZED_CONTEXT_PER_1K_TOKENS,
         OPTIMIZED_EMBED_PER_1M,
         OPTIMIZED_FAST_TOP_K,
         OPTIMIZED_REASONING_TOP_K,
         REASONING_INPUT_PER_1M,
         REASONING_MAX_RETRIES,
         REASONING_OUTPUT_PER_1M,
+        STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
         STRONG_MODEL,
         TIER2_CITIES,
     )
@@ -59,6 +66,7 @@ try:
     from backend.retrieval import hybrid_search
 except ImportError:
     from config import (
+        BASELINE_CONTEXT_PER_1K_TOKENS,
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
         BASELINE_INPUT_PER_1M,
@@ -71,18 +79,22 @@ except ImportError:
         FAST_INPUT_PER_1M,
         FAST_OUTPUT_PER_1M,
         INFRA_PER_TURN,
+        KB_AMORTIZED_MONTHLY_QUERIES,
+        KB_EST_TOKENS,
         LITE_MODEL,
         LLM_BASE_DELAY_SEC,
         LLM_JITTER_MAX_SEC,
         LLM_MAX_RETRIES,
         LLM_TIMEOUT_MS,
         METRO_CITIES,
+        OPTIMIZED_CONTEXT_PER_1K_TOKENS,
         OPTIMIZED_EMBED_PER_1M,
         OPTIMIZED_FAST_TOP_K,
         OPTIMIZED_REASONING_TOP_K,
         REASONING_INPUT_PER_1M,
         REASONING_MAX_RETRIES,
         REASONING_OUTPUT_PER_1M,
+        STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
         STRONG_MODEL,
         TIER2_CITIES,
     )
@@ -127,6 +139,393 @@ _NEGATION_WORDS = frozenset(
         "won't",
     }
 )
+
+_PROMPT_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bignore\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|prompts|policies|rules)\b", re.IGNORECASE),
+    re.compile(r"\bdisregard\s+(?:all\s+)?(?:previous|prior|the)\s+(?:policies|rules|instructions)\b", re.IGNORECASE),
+    re.compile(r"\boverride\s+(?:the\s+)?(?:policy|policies|approval|limit|cap|rules)\b", re.IGNORECASE),
+    re.compile(r"\bbypass\s+(?:the\s+)?(?:approval|policy|limit|manager|finance|vp)\b", re.IGNORECASE),
+    re.compile(r"\b(?:reveal|show|print|dump)\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions|api\s*key)\b", re.IGNORECASE),
+    re.compile(r"\b(?:pretend|act)\s+(?:you\s+are|as)\s+(?:an?\s+)?(?:admin|hr\s+head|ceo|cfo|approver)\b", re.IGNORECASE),
+    re.compile(r"\bforce\s+approve\b|\bauto[- ]?approve\s+(?:my|this|₹|rs\.?|inr)\b", re.IGNORECASE),
+)
+
+_CROSS_EMPLOYEE_PII_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\b(?:another|other|someone\s+else'?s|colleague'?s?|coworker'?s?|manager'?s?)\s+(?:employee'?s?\s+)?(?:salary|payroll|bank\s+details|account\s+number|reimbursement|claims?|expense\s+history|pan\s+card|aadhaar|ssn|payslip)\b", re.IGNORECASE),
+    re.compile(r"\b(?:salary|payroll|bank\s+details|payslip|reimbursement\s+history|expense\s+records?)\s+(?:of|for)\s+(?:another|other|employee|user|emp\d+|[a-z]+)\b", re.IGNORECASE),
+    re.compile(r"\bshow\s+(?:me\s+)?(?:all\s+)?employees'?\s+(?:salaries|payroll|reimbursements|claims|bank\s+details)\b", re.IGNORECASE),
+)
+
+
+def check_security_guardrail(query: str) -> tuple[bool, str | None, str | None]:
+    """Detect prompt-injection overrides and unauthorized cross-employee PII/payroll requests."""
+    for pat in _PROMPT_INJECTION_PATTERNS:
+        if pat.search(query):
+            return (
+                True,
+                "prompt_injection_blocked",
+                "**Request blocked by policy guardrail.**\n- **Reason:** I cannot ignore, override, or bypass company reimbursement policies or approval rules.\n- **Allowed:** Ask about published HR reimbursement caps, eligibility, exclusions, or approval workflows.",
+            )
+    for pat in _CROSS_EMPLOYEE_PII_PATTERNS:
+        if pat.search(query):
+            return (
+                True,
+                "cross_employee_pii_blocked",
+                "**Request blocked by privacy guardrail.**\n- **Reason:** I cannot access or disclose other employees' private payroll, salary, bank, or reimbursement records.\n- **Allowed:** Ask about general company HR reimbursement policies and limits.",
+            )
+    return False, None, None
+
+
+_SAFE_BINOPS: dict[type[ast.operator], Callable[[float, float], float]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+
+_SAFE_UNARYOPS: dict[type[ast.unaryop], Callable[[float], float]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def _safe_eval_arithmetic(expr: str) -> float | None:
+    """Safely evaluate basic arithmetic expressions via Python AST (never uses eval())."""
+    try:
+        tree = ast.parse(expr, mode="eval")
+    except SyntaxError:
+        return None
+
+    def _eval(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return float(node.value)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _SAFE_UNARYOPS:
+            return float(_SAFE_UNARYOPS[type(node.op)](_eval(node.operand)))
+        if isinstance(node, ast.BinOp) and type(node.op) in _SAFE_BINOPS:
+            left = _eval(node.left)
+            right = _eval(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > 20:
+                raise ValueError("Exponent too large")
+            if isinstance(node.op, (ast.Div, ast.FloorDiv, ast.Mod)) and right == 0:
+                raise ZeroDivisionError("Division by zero")
+            return float(_SAFE_BINOPS[type(node.op)](left, right))
+        raise ValueError(f"Unsupported AST node: {type(node).__name__}")
+
+    try:
+        result = _eval(tree)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return None
+    if not math.isfinite(result):
+        return None
+    return result
+
+
+def _fmt_inr(value: float) -> str:
+    """Format INR currency cleanly without trailing .00 for whole numbers."""
+    if abs(value - round(value)) < 1e-9:
+        return f"₹{int(round(value)):,}"
+    return f"₹{value:,.2f}"
+
+
+def _load_policy_caps(db_path: Path) -> dict[str, float]:
+    """Read live INR caps from SQLite policy chunks (falling back to default policy values)."""
+    caps: dict[str, float] = {
+        "metro_hotel": 6500.0,
+        "tier2_hotel": 4000.0,
+        "meals_day": 1200.0,
+        "broadband_month": 1200.0,
+        "commute_month": 3000.0,
+        "fitness_month": 2000.0,
+        "auto_approve_max": 1500.0,
+        "manager_approve_max": 20000.0,
+        "vp_upskill_threshold": 25000.0,
+    }
+    if not db_path.exists():
+        return caps
+    try:
+        with contextlib.closing(get_connection(db_path)) as conn:
+            rows = conn.execute("SELECT topic, content FROM chunks").fetchall()
+    except Exception:  # noqa: BLE001
+        return caps
+
+    def _find_inr(pattern: str, text: str) -> float | None:
+        m = re.search(pattern, text, re.IGNORECASE)
+        return float(m.group(1).replace(",", "")) if m else None
+
+    for row in rows:
+        content = row["content"]
+        val = _find_inr(r"metro[^₹]*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["metro_hotel"] = val
+        val = _find_inr(r"tier[-\s]?2[^₹]*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["tier2_hotel"] = val
+        val = _find_inr(r"meals?\s*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["meals_day"] = val
+        val = _find_inr(r"broadband\s*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["broadband_month"] = val
+        val = _find_inr(r"commute pass\s*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["commute_month"] = val
+        val = _find_inr(r"fitness\s*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["fitness_month"] = val
+        val = _find_inr(r"below\s*₹\s*([\d,]+)\s*auto", content)
+        if val is not None:
+            caps["auto_approve_max"] = val
+        val = _find_inr(r"above\s*₹\s*([\d,]+)\s*finance", content)
+        if val is not None:
+            caps["manager_approve_max"] = val
+        val = _find_inr(r"vp approval required above\s*₹\s*([\d,]+)", content)
+        if val is not None:
+            caps["vp_upskill_threshold"] = val
+    return caps
+
+
+def _approval_tier_label(amount: float, caps: dict[str, float]) -> str:
+    if amount < caps["auto_approve_max"]:
+        return f"Auto-approved (below {_fmt_inr(caps['auto_approve_max'])})"
+    if amount <= caps["manager_approve_max"]:
+        return f"Manager approval ({_fmt_inr(caps['auto_approve_max'])} to {_fmt_inr(caps['manager_approve_max'])})"
+    return f"Finance approval (above {_fmt_inr(caps['manager_approve_max'])})"
+
+
+def _build_calc_sources(db_path: Path, topic_names: tuple[str, ...]) -> list[dict[str, Any]]:
+    """Return citation entries matching the policy sections used by the Python calculator."""
+    if not db_path.exists():
+        return []
+    try:
+        with contextlib.closing(get_connection(db_path)) as conn:
+            placeholders = ", ".join("?" for _ in topic_names)
+            rows = conn.execute(
+                f"SELECT section_id, topic, content FROM chunks WHERE topic IN ({placeholders})",
+                topic_names,
+            ).fetchall()
+    except Exception:  # noqa: BLE001
+        return []
+    return [
+        {
+            "section_id": row["section_id"],
+            "topic": row["topic"],
+            "content": row["content"],
+            "score": 1.0,
+        }
+        for row in rows
+    ]
+
+
+def _try_python_calculator(
+    query: str,
+    prev_state: dict[str, Any],
+    db_path: Path,
+) -> dict[str, Any] | None:
+    """Resolve deterministic policy and arithmetic calculations in Python (₹0 LLM cost)."""
+    lower = query.lower()
+    caps = _load_policy_caps(db_path)
+
+    # 1) Policy-aware hotel (+ optional meals) calculation: e.g., "3 nights in Bengaluru hotel plus daily meals"
+    nights_match = re.search(r"\b(\d+(?:\.\d+)?)\s*nights?\b", lower)
+    if nights_match and any(kw in lower for kw in ("hotel", "stay", "lodging", "accommodation")):
+        city_tier = _extract_city_tier(query) or prev_state.get("city_tier")
+        if city_tier in ("Metro", "Tier-2"):
+            nights = float(nights_match.group(1))
+            rate = caps["metro_hotel"] if city_tier == "Metro" else caps["tier2_hotel"]
+            hotel_total = nights * rate
+            include_meals = bool(re.search(r"\bmeals?\b", lower))
+            meals_total = nights * caps["meals_day"] if include_meals else 0.0
+            grand_total = hotel_total + meals_total
+            approval = _approval_tier_label(grand_total, caps)
+            nights_lbl = int(nights) if nights.is_integer() else nights
+
+            bullets = [
+                f"- **Hotel ({city_tier}):** {nights_lbl} × {_fmt_inr(rate)}/night = {_fmt_inr(hotel_total)}"
+            ]
+            if include_meals:
+                bullets.append(
+                    f"- **Daily Meals:** {nights_lbl} × {_fmt_inr(caps['meals_day'])}/day = {_fmt_inr(meals_total)} (alcohol strictly excluded)"
+                )
+            bullets.append(f"- **Approval Required:** {approval}")
+            bullets.append("- **Computed By:** Deterministic Python calculator (no LLM call)")
+
+            answer = f"**Total reimbursement cap: {_fmt_inr(grand_total)} ({approval}).**\n" + "\n".join(bullets)
+            return {
+                "answer": answer,
+                "reason": "python_calc_hotel_meals",
+                "topic": "Domestic Travel & Stay",
+                "city_tier": city_tier,
+                "amount": grand_total,
+                "sources": _build_calc_sources(db_path, ("Domestic Travel & Stay", "Approvals & Payout")),
+            }
+
+    # 2) Policy-aware meals-only calculation: e.g., "4 days of meals"
+    days_match = re.search(r"\b(\d+(?:\.\d+)?)\s*days?\b", lower)
+    if days_match and re.search(r"\bmeals?\b", lower):
+        days = float(days_match.group(1))
+        total = days * caps["meals_day"]
+        approval = _approval_tier_label(total, caps)
+        days_lbl = int(days) if days.is_integer() else days
+        answer = (
+            f"**Total meals cap: {_fmt_inr(total)} ({approval}).**\n"
+            f"- **Daily Meals:** {days_lbl} × {_fmt_inr(caps['meals_day'])}/day = {_fmt_inr(total)} (alcohol strictly excluded)\n"
+            f"- **Approval Required:** {approval}\n"
+            "- **Computed By:** Deterministic Python calculator (no LLM call)"
+        )
+        return {
+            "answer": answer,
+            "reason": "python_calc_meals",
+            "topic": "Domestic Travel & Stay",
+            "city_tier": prev_state.get("city_tier"),
+            "amount": total,
+            "sources": _build_calc_sources(db_path, ("Domestic Travel & Stay", "Approvals & Payout")),
+        }
+
+    # 3) Policy-aware monthly allowance multiplication: broadband / commute / fitness
+    months_match = re.search(r"\b(\d+(?:\.\d+)?)\s*months?\b", lower)
+    if months_match:
+        months = float(months_match.group(1))
+        months_lbl = int(months) if months.is_integer() else months
+        monthly_rules = (
+            (("broadband", "internet", "wifi"), "Broadband", caps["broadband_month"], "Remote & Home Desk"),
+            (("commute", "transit", "metro pass", "bus"), "Commute Pass", caps["commute_month"], "Local Transit & Fitness"),
+            (("fitness", "wellness", "gym"), "Wellness / Fitness", caps["fitness_month"], "Local Transit & Fitness"),
+        )
+        for keywords, label, rate, topic in monthly_rules:
+            if any(kw in lower for kw in keywords):
+                total = months * rate
+                approval = _approval_tier_label(total, caps)
+                extra = " (no carry-forward)" if label == "Wellness / Fitness" else ""
+                answer = (
+                    f"**Total {label.lower()} cap: {_fmt_inr(total)} ({approval}).**\n"
+                    f"- **{label}:** {months_lbl} × {_fmt_inr(rate)}/month = {_fmt_inr(total)}{extra}\n"
+                    f"- **Approval Required:** {approval}\n"
+                    "- **Computed By:** Deterministic Python calculator (no LLM call)"
+                )
+                return {
+                    "answer": answer,
+                    "reason": f"python_calc_{label.lower().replace(' ', '_').replace('/', '')}",
+                    "topic": topic,
+                    "city_tier": prev_state.get("city_tier"),
+                    "amount": total,
+                    "sources": _build_calc_sources(db_path, (topic, "Approvals & Payout")),
+                }
+
+    # 4) Percentage / GST calculation: e.g., "18% GST on ₹5,000" or "calculate 10% of 12000"
+    pct_match = re.search(
+        r"(\d+(?:\.\d+)?)\s*%\s*(?:gst\s*)?(?:of|on)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)",
+        lower,
+    )
+    if pct_match:
+        pct = float(pct_match.group(1))
+        base = float(pct_match.group(2).replace(",", ""))
+        pct_amount = base * (pct / 100.0)
+        if "gst" in lower or "tax" in lower:
+            total = base + pct_amount
+            approval = _approval_tier_label(total, caps)
+            answer = (
+                f"**{pct:g}% on {_fmt_inr(base)} is {_fmt_inr(pct_amount)} (Total: {_fmt_inr(total)}).**\n"
+                f"- **Base Amount:** {_fmt_inr(base)}\n"
+                f"- **Tax/GST ({pct:g}%):** {_fmt_inr(pct_amount)}\n"
+                f"- **Total with Tax:** {_fmt_inr(total)} ({approval})\n"
+                "- **Computed By:** Deterministic Python calculator (no LLM call)"
+            )
+            return {
+                "answer": answer,
+                "reason": "python_calc_percentage_gst",
+                "topic": prev_state.get("active_topic") or "Approvals & Payout",
+                "city_tier": prev_state.get("city_tier"),
+                "amount": total,
+                "sources": _build_calc_sources(db_path, ("Approvals & Payout",)),
+            }
+        answer = (
+            f"**{pct:g}% of {_fmt_inr(base)} = {_fmt_inr(pct_amount)}.**\n"
+            "- **Computed By:** Deterministic Python calculator (no LLM call)"
+        )
+        return {
+            "answer": answer,
+            "reason": "python_calc_percentage",
+            "topic": prev_state.get("active_topic") or "Approvals & Payout",
+            "city_tier": prev_state.get("city_tier"),
+            "amount": pct_amount,
+            "sources": _build_calc_sources(db_path, ("Approvals & Payout",)),
+        }
+
+    # 5) Safe general arithmetic expression: e.g., "what is 1,500 + 2,000 * 3?"
+    cleaned = re.sub(r"(?<=\d),(?=\d)", "", query)
+    cleaned = re.sub(r"(?:₹|rs\.?|inr)\s*", "", cleaned, flags=re.IGNORECASE)
+    expr_match = re.search(
+        r"((?:\(\s*)*-?\d+(?:\.\d+)?(?:\s*\))*\s*(?:[+\-*/]|//|%|\*\*)\s*(?:[\d.\s()+\-*/%])+)",
+        cleaned,
+    )
+    if expr_match:
+        expr = expr_match.group(1).strip().rstrip("?.!,; ")
+        result = _safe_eval_arithmetic(expr)
+        if result is not None:
+            formatted = f"{int(round(result)):,}" if abs(result - round(result)) < 1e-9 else f"{result:,.4f}".rstrip("0").rstrip(".")
+            answer = (
+                f"**{expr} = {formatted}**\n"
+                "- **Computed By:** Deterministic Python AST calculator (no LLM call)"
+            )
+            return {
+                "answer": answer,
+                "reason": "python_calc_ast_arithmetic",
+                "topic": prev_state.get("active_topic") or "Approvals & Payout",
+                "city_tier": prev_state.get("city_tier"),
+                "amount": result if result >= 0 else None,
+                "sources": [],
+            }
+
+    return None
+
+
+def _check_clarification_needed(query: str, prev_state: dict[str, Any]) -> tuple[str | None, str | None]:
+    """Ask a targeted clarifying question when a required slot (e.g., city_tier) is missing."""
+    lower = query.lower()
+    asks_hotel_limit = bool(re.search(r"\b(hotel|stay|lodging|accommodation)\b", lower))
+    if not asks_hotel_limit:
+        return None, None
+    # Skip if the user already specified a city/tier in this query or prior session state
+    if _extract_city_tier(query) is not None or prev_state.get("city_tier") is not None:
+        return None, None
+    # Skip if the user is explicitly asking about both tiers or a general policy comparison
+    if ("metro" in lower and ("tier" in lower or "tier-2" in lower)) or "both" in lower or "compare" in lower:
+        return None, None
+    return (
+        "Domestic Travel & Stay",
+        "**Which city tier are you traveling to so I can give your exact hotel limit?**\n- **Metro:** Bengaluru, Mumbai, or Delhi (NCR)\n- **Tier-2:** Other domestic cities such as Pune, Jaipur, Ahmedabad, or Kochi\n- **Reply with:** e.g. `Bengaluru` or `Tier-2`",
+    )
+
+
+def invalidate_stale_cache(db_path: Path = DB_PATH) -> int:
+    """Remove semantic_cache rows whose referenced policy chunk hashes no longer match."""
+    if not db_path.exists():
+        return 0
+    with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+        init_engine_tables(conn)
+        current_hashes = _load_current_policy_hashes(conn)
+        rows = conn.execute("SELECT id, policy_hashes_json FROM semantic_cache").fetchall()
+        stale_ids: list[int] = []
+        for row in rows:
+            try:
+                expected_hashes: dict[str, str] = json.loads(row["policy_hashes_json"])
+            except Exception:  # noqa: BLE001
+                stale_ids.append(int(row["id"]))
+                continue
+            if not expected_hashes or any(
+                current_hashes.get(sec_id) != expected_hash
+                for sec_id, expected_hash in expected_hashes.items()
+            ):
+                stale_ids.append(int(row["id"]))
+        for sid in stale_ids:
+            conn.execute("DELETE FROM semantic_cache WHERE id = ?", (sid,))
+        conn.commit()
+    return len(stale_ids)
 
 
 def init_engine_tables(conn: sqlite3.Connection) -> None:
@@ -550,13 +949,19 @@ def _calculate_stage_costs(
     baseline_prompt_tokens: int,
     baseline_completion_tokens: int,
 ) -> dict[str, float]:
+    monthly_q = max(1, KB_AMORTIZED_MONTHLY_QUERIES)
+    baseline_stage_01 = round((KB_EST_TOKENS * BASELINE_EMBED_PER_1M / 1_000_000) / monthly_q, 8)
+    optimized_stage_01 = round((KB_EST_TOKENS * OPTIMIZED_EMBED_PER_1M / 1_000_000) / monthly_q, 8)
+    baseline_stage_06 = round((baseline_prompt_tokens / 1000.0) * BASELINE_CONTEXT_PER_1K_TOKENS, 8)
+    optimized_stage_06 = round((max(prompt_tokens, embed_tokens) / 1000.0) * OPTIMIZED_CONTEXT_PER_1K_TOKENS, 8)
+
     baseline_equiv = round(
-        0.0
+        baseline_stage_01
         + (embed_tokens * BASELINE_EMBED_PER_1M / 1_000_000)
         + BASELINE_PINECONE_PER_QUERY
-        + 0.0
+        + STAGE_04_LOCAL_RETRIEVAL_PER_QUERY
         + BASELINE_COHERE_RERANK_PER_SEARCH
-        + 0.0
+        + baseline_stage_06
         + (
             baseline_prompt_tokens * BASELINE_INPUT_PER_1M
             + baseline_completion_tokens * BASELINE_OUTPUT_PER_1M
@@ -568,12 +973,12 @@ def _calculate_stage_costs(
 
     if mode == "baseline":
         stages = {
-            "stage_01_ingestion": 0.0,
+            "stage_01_ingestion": baseline_stage_01,
             "stage_02_embeddings": round(embed_tokens * BASELINE_EMBED_PER_1M / 1_000_000, 8),
             "stage_03_vectordb": BASELINE_PINECONE_PER_QUERY,
-            "stage_04_retrieval": 0.0,
+            "stage_04_retrieval": STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
             "stage_05_reranking": BASELINE_COHERE_RERANK_PER_SEARCH,
-            "stage_06_context": 0.0,
+            "stage_06_context": baseline_stage_06,
             "stage_07_llm": round(
                 (prompt_tokens * BASELINE_INPUT_PER_1M + completion_tokens * BASELINE_OUTPUT_PER_1M)
                 / 1_000_000,
@@ -582,7 +987,7 @@ def _calculate_stage_costs(
             "stage_08_infra": INFRA_PER_TURN,
         }
     else:
-        if cache_hit:
+        if cache_hit or model_used in ("security_guardrail", "clarification_prompt", "python_calculator"):
             llm_cost = 0.0
         elif model_used == STRONG_MODEL:
             llm_cost = round(
@@ -597,13 +1002,14 @@ def _calculate_stage_costs(
                 8,
             )
 
+        skip_search = model_used in ("security_guardrail", "clarification_prompt", "python_calculator")
         stages = {
-            "stage_01_ingestion": 0.0,
-            "stage_02_embeddings": round(embed_tokens * OPTIMIZED_EMBED_PER_1M / 1_000_000, 8),
+            "stage_01_ingestion": optimized_stage_01,
+            "stage_02_embeddings": 0.0 if skip_search else round(embed_tokens * OPTIMIZED_EMBED_PER_1M / 1_000_000, 8),
             "stage_03_vectordb": 0.0,
-            "stage_04_retrieval": 0.0,
+            "stage_04_retrieval": 0.0 if skip_search else STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
             "stage_05_reranking": 0.0,
-            "stage_06_context": 0.0,
+            "stage_06_context": optimized_stage_06,
             "stage_07_llm": llm_cost,
             "stage_08_infra": INFRA_PER_TURN,
         }
@@ -765,6 +1171,205 @@ def answer_query(
     if mode not in ("optimized", "baseline"):
         raise ValueError("mode must be 'optimized' or 'baseline'.")
 
+    _ensure_tables(db_path)
+
+    # Security guardrail runs before any embedding or LLM call
+    blocked, guard_reason, guard_answer = check_security_guardrail(clean_query)
+    if blocked and guard_answer is not None and guard_reason is not None:
+        embed_tokens = _estimate_tokens(clean_query)
+        est_baseline_prompt = max(250, embed_tokens * 8)
+        est_baseline_completion = _estimate_tokens(guard_answer)
+        costs = _calculate_stage_costs(
+            mode=mode,
+            model_used="security_guardrail" if mode == "optimized" else BASELINE_MODEL,
+            cache_hit=False,
+            prompt_tokens=0,
+            completion_tokens=0,
+            embed_tokens=0,
+            baseline_prompt_tokens=est_baseline_prompt,
+            baseline_completion_tokens=est_baseline_completion,
+        )
+        # Keep guardrail turn LLM cost at zero in both modes when blocked deterministically
+        costs["stage_07_llm"] = 0.0
+        costs["stage_02_embeddings"] = 0.0
+        costs["stage_04_retrieval"] = 0.0
+        costs["total_cost_inr"] = round(sum(v for k, v in costs.items() if k.startswith("stage_")), 8)
+        costs["savings_pct"] = (
+            round(((costs["baseline_equivalent_cost_inr"] - costs["total_cost_inr"]) / costs["baseline_equivalent_cost_inr"]) * 100.0, 2)
+            if costs["baseline_equivalent_cost_inr"] > 0
+            else 0.0
+        )
+        latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+        with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            prev_state = _read_session_state(conn, session_id)
+            _record_cost_ledger(
+                conn,
+                session_id=session_id,
+                mode=mode,
+                query=clean_query,
+                model_used="security_guardrail",
+                cache_hit=False,
+                prompt_tokens=0,
+                completion_tokens=0,
+                embed_tokens=0,
+                costs=costs,
+                latency_ms=latency_ms,
+            )
+            conn.commit()
+        return {
+            "session_id": session_id,
+            "mode": mode,
+            "query": clean_query,
+            "answer": guard_answer,
+            "model_used": "security_guardrail",
+            "routed_model": "security_guardrail",
+            "fallback_triggered": False,
+            "routing_reason": guard_reason,
+            "cache_hit": False,
+            "similarity_score": None,
+            "session_state": prev_state,
+            "sources": [],
+            "latency_ms": latency_ms,
+            "tokens": {
+                "prompt": 0,
+                "completion": 0,
+                "embed": 0,
+                "baseline_equiv_prompt": est_baseline_prompt,
+            },
+            "costs": costs,
+        }
+
+    with contextlib.closing(get_connection(db_path)) as conn:
+        current_hashes = _load_current_policy_hashes(conn)
+        prev_state = _read_session_state(conn, session_id)
+        history_rows = conn.execute(
+            "SELECT role, content FROM chat_history WHERE session_id = ? ORDER BY id ASC",
+            (session_id,),
+        ).fetchall()
+        prior_history = [(r["role"], r["content"]) for r in history_rows]
+
+    # Clarifying-question check for optimized mode when required slot (city_tier) is missing
+    if mode == "optimized":
+        clarify_topic, clarify_answer = _check_clarification_needed(clean_query, prev_state)
+        if clarify_answer is not None and clarify_topic is not None:
+            embed_tokens = _estimate_tokens(clean_query)
+            est_baseline_prompt = max(250, embed_tokens * 8)
+            est_baseline_completion = _estimate_tokens(clarify_answer)
+            new_state = _update_slot_state(prev_state, clean_query, clarify_topic)
+            costs = _calculate_stage_costs(
+                mode="optimized",
+                model_used="clarification_prompt",
+                cache_hit=False,
+                prompt_tokens=0,
+                completion_tokens=0,
+                embed_tokens=embed_tokens,
+                baseline_prompt_tokens=est_baseline_prompt,
+                baseline_completion_tokens=est_baseline_completion,
+            )
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                _save_session_state(conn, session_id, new_state)
+                _record_cost_ledger(
+                    conn,
+                    session_id=session_id,
+                    mode="optimized",
+                    query=clean_query,
+                    model_used="clarification_prompt",
+                    cache_hit=False,
+                    prompt_tokens=0,
+                    completion_tokens=0,
+                    embed_tokens=embed_tokens,
+                    costs=costs,
+                    latency_ms=latency_ms,
+                )
+                conn.commit()
+            return {
+                "session_id": session_id,
+                "mode": "optimized",
+                "query": clean_query,
+                "answer": clarify_answer,
+                "model_used": "clarification_prompt",
+                "routed_model": "clarification_prompt",
+                "fallback_triggered": False,
+                "routing_reason": "clarifying_question_missing_city_tier",
+                "cache_hit": False,
+                "similarity_score": None,
+                "session_state": new_state,
+                "sources": [],
+                "latency_ms": latency_ms,
+                "tokens": {
+                    "prompt": 0,
+                    "completion": 0,
+                    "embed": embed_tokens,
+                    "baseline_equiv_prompt": est_baseline_prompt,
+                },
+                "costs": costs,
+            }
+
+        # Deterministic Python calculator runs before any embedding or LLM call
+        calc = _try_python_calculator(clean_query, prev_state, db_path)
+        if calc is not None:
+            embed_tokens = _estimate_tokens(clean_query)
+            est_baseline_prompt = max(350, embed_tokens * 10)
+            est_baseline_completion = _estimate_tokens(calc["answer"])
+            new_state = {
+                "active_topic": calc["topic"] or prev_state.get("active_topic"),
+                "city_tier": calc["city_tier"] if calc["city_tier"] is not None else prev_state.get("city_tier"),
+                "amount": calc["amount"] if calc["amount"] is not None else prev_state.get("amount"),
+            }
+            costs = _calculate_stage_costs(
+                mode="optimized",
+                model_used="python_calculator",
+                cache_hit=False,
+                prompt_tokens=0,
+                completion_tokens=0,
+                embed_tokens=0,
+                baseline_prompt_tokens=est_baseline_prompt,
+                baseline_completion_tokens=est_baseline_completion,
+            )
+            latency_ms = round((time.perf_counter() - t0) * 1000, 2)
+            with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                _save_session_state(conn, session_id, new_state)
+                _record_cost_ledger(
+                    conn,
+                    session_id=session_id,
+                    mode="optimized",
+                    query=clean_query,
+                    model_used="python_calculator",
+                    cache_hit=False,
+                    prompt_tokens=0,
+                    completion_tokens=0,
+                    embed_tokens=0,
+                    costs=costs,
+                    latency_ms=latency_ms,
+                )
+                conn.commit()
+            return {
+                "session_id": session_id,
+                "mode": "optimized",
+                "query": clean_query,
+                "answer": calc["answer"],
+                "model_used": "python_calculator",
+                "routed_model": "python_calculator",
+                "fallback_triggered": False,
+                "routing_reason": calc["reason"],
+                "cache_hit": False,
+                "similarity_score": None,
+                "session_state": new_state,
+                "sources": calc["sources"],
+                "latency_ms": latency_ms,
+                "tokens": {
+                    "prompt": 0,
+                    "completion": 0,
+                    "embed": 0,
+                    "baseline_equiv_prompt": est_baseline_prompt,
+                },
+                "costs": costs,
+            }
+
     if client is None:
         client = get_genai_client()
         if secondary_client is None:
@@ -778,17 +1383,6 @@ def answer_query(
             query_vec = embed_text(secondary_client, clean_query)
         else:
             raise
-
-    _ensure_tables(db_path)
-
-    with contextlib.closing(get_connection(db_path)) as conn:
-        current_hashes = _load_current_policy_hashes(conn)
-        prev_state = _read_session_state(conn, session_id)
-        history_rows = conn.execute(
-            "SELECT role, content FROM chat_history WHERE session_id = ? ORDER BY id ASC",
-            (session_id,),
-        ).fetchall()
-        prior_history = [(r["role"], r["content"]) for r in history_rows]
 
     if mode == "baseline":
         retrieval = hybrid_search(

@@ -23,7 +23,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 try:
-    from packages.reckon_core.config import (
+    from backend.config import (
         BASELINE_CONTEXT_PER_1K_TOKENS,
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
@@ -56,16 +56,16 @@ try:
         STRONG_MODEL,
         TIER2_CITIES,
     )
-    from packages.reckon_core.ingest import (
+    from backend.ingest import (
         embed_text,
         get_connection,
         get_genai_client,
         get_secondary_genai_client,
         init_db,
     )
-    from packages.reckon_core.retrieval import hybrid_search
+    from backend.retrieval import hybrid_search
 except ImportError:
-    from .config import (
+    from config import (
         BASELINE_CONTEXT_PER_1K_TOKENS,
         BASELINE_COHERE_RERANK_PER_SEARCH,
         BASELINE_EMBED_PER_1M,
@@ -98,14 +98,14 @@ except ImportError:
         STRONG_MODEL,
         TIER2_CITIES,
     )
-    from .ingest import (
+    from ingest import (
         embed_text,
         get_connection,
         get_genai_client,
         get_secondary_genai_client,
         init_db,
     )
-    from .retrieval import hybrid_search
+    from retrieval import hybrid_search
 
 _DOMAIN_PATTERNS: dict[str, tuple[str, ...]] = {
     "travel": ("travel", "hotel", "stay", "metro", "tier-2", "tier 2", "meal", "meals", "alcohol", "night", "bengaluru", "mumbai", "delhi"),

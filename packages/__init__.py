@@ -1,1 +1,0 @@
-"""RECKON shared monorepo packages."""

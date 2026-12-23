@@ -1,1 +1,0 @@
-"""RECKON FastAPI backend service."""

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import sys
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Response
@@ -14,19 +12,26 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-_ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-if str(_ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(_ROOT_DIR))
-
-from packages.reckon_core.config import DB_PATH, POLICIES_PATH, STATIC_DIR
-from packages.reckon_core.engine import (
-    answer_query,
-    init_engine_tables,
-    invalidate_stale_cache,
-    reset_session_or_all,
-    run_dual_chat,
-)
-from packages.reckon_core.ingest import get_connection, ingest_policies, parse_policy_sections
+try:
+    from backend.config import DB_PATH, POLICIES_PATH, STATIC_DIR
+    from backend.engine import (
+        answer_query,
+        init_engine_tables,
+        invalidate_stale_cache,
+        reset_session_or_all,
+        run_dual_chat,
+    )
+    from backend.ingest import get_connection, ingest_policies, parse_policy_sections
+except ImportError:
+    from config import DB_PATH, POLICIES_PATH, STATIC_DIR
+    from engine import (
+        answer_query,
+        init_engine_tables,
+        invalidate_stale_cache,
+        reset_session_or_all,
+        run_dual_chat,
+    )
+    from ingest import get_connection, ingest_policies, parse_policy_sections
 
 logger = logging.getLogger("reckon")
 

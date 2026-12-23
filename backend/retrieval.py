@@ -13,25 +13,25 @@ import numpy as np
 from google import genai
 
 try:
-    from packages.reckon_core.config import (
+    from backend.config import (
         DB_PATH,
         EMBEDDING_DIM,
         RRF_K,
         TOPIC_CONTINUITY_BOOST,
     )
-    from packages.reckon_core.ingest import (
+    from backend.ingest import (
         embed_text,
         get_connection,
         get_genai_client,
     )
 except ImportError:
-    from .config import (
+    from config import (
         DB_PATH,
         EMBEDDING_DIM,
         RRF_K,
         TOPIC_CONTINUITY_BOOST,
     )
-    from .ingest import (
+    from ingest import (
         embed_text,
         get_connection,
         get_genai_client,

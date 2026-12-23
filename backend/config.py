@@ -7,9 +7,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
-STATIC_DIR = ROOT_DIR / "apps" / "web"
+STATIC_DIR = ROOT_DIR / "static"
 POLICIES_PATH = Path(os.getenv("RECKON_POLICIES_PATH", str(DATA_DIR / "policies.md")))
 _DEFAULT_DB_PATH = "/tmp/reckon.db" if os.getenv("VERCEL") else str(DATA_DIR / "reckon.db")
 DB_PATH = Path(os.getenv("RECKON_DB_PATH", _DEFAULT_DB_PATH))
@@ -42,8 +42,6 @@ EMBEDDING_DIM = _env_int("RECKON_EMBEDDING_DIM", 256)
 LITE_MODEL = _env_str("RECKON_FAST_MODEL", "gemini-3.5-flash-lite")
 STRONG_MODEL = _env_str("RECKON_REASONING_MODEL", "gemini-3.8-flash")
 BASELINE_MODEL = _env_str("RECKON_BASELINE_MODEL", STRONG_MODEL)
-FAST_MODEL = LITE_MODEL
-REASONING_MODEL = STRONG_MODEL
 
 # Retrieval & Semantic Cache Thresholds
 RRF_K = _env_int("RECKON_RRF_K", 60)

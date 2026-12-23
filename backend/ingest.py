@@ -16,7 +16,7 @@ from google import genai
 from google.genai import types
 
 try:
-    from packages.reckon_core.config import (
+    from backend.config import (
         DB_PATH,
         EMBEDDING_DIM,
         EMBEDDING_MODEL,
@@ -25,7 +25,7 @@ try:
         ROOT_DIR,
     )
 except ImportError:
-    from .config import (
+    from config import (
         DB_PATH,
         EMBEDDING_DIM,
         EMBEDDING_MODEL,

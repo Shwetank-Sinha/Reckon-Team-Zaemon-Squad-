@@ -33,9 +33,6 @@ Thumbs.db
 *.log
 *.csv
 
-# Internal scratch / design notes (keep local only)
-CODEBASE_CONTEXT.md
-
 # Local deployment artifacts (never push)
 .vercel/
 vercel.json

@@ -106,7 +106,7 @@ Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000
 
 ## Engineering Decisions
 
-See [`DECISIONS.md`](DECISIONS.md) for the full architecture trade-offs, chronological UI bug-fix screenshots, and benchmark metrics.
+See [`temp/DECISIONS.md`](temp/DECISIONS.md) for the full architecture trade-offs, chronological UI bug-fix screenshots, and benchmark metrics.
 
 ---
 
@@ -125,10 +125,12 @@ See [`DECISIONS.md`](DECISIONS.md) for the full architecture trade-offs, chronol
 │   └── assets/          # Screenshots embedded in DECISIONS.md
 ├── static/
 │   └── index.html       # Single-page Dual-Race web UI
+├── temp/
+│   ├── CODEBASE_CONTEXT.md  # Full codebase context reference
+│   └── DECISIONS.md         # Engineering decision log & build journal
 ├── tests/
 │   ├── test_eval_suite.py  # 11 unit tests + 10-query accuracy-vs-cost benchmark
 │   └── load_test.py        # 100-query concurrent SQLite WAL load test
-├── DECISIONS.md         # Engineering decision log & build journal
 ├── requirements.txt     # Python dependencies
 └── .env.example         # Environment variable template (copy to .env)
 ```

@@ -12,5 +12,5 @@ This file is excluded from Git via `.git/info/exclude` and `.gitignore` for loca
 - `data/policies.md` — 5 HR reimbursement policy sections (`Domestic Travel & Stay`, `Remote & Home Desk`, `Upskilling & Exams`, `Local Transit & Fitness`, `Approvals & Payout`).
 - `tests/test_eval_suite.py` — 11 deterministic unit tests + 10-query Accuracy-vs-Cost benchmark runner (`--live` optional).
 - `tests/load_test.py` — 100-query concurrent SQLite WAL scalability load test.
-- `DECISIONS.md` — Architecture decision log and visual build journal (`docs/assets/`).
+- `temp/DECISIONS.md` — Architecture decision log and visual build journal (`temp/assets/`).
 - `README.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `LICENSE`.

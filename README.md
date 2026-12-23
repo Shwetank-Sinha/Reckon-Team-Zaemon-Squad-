@@ -121,11 +121,10 @@ See [`temp/DECISIONS.md`](temp/DECISIONS.md) for the full architecture trade-off
 │   └── main.py          # FastAPI server & API routes
 ├── data/
 │   └── policies.md      # HR reimbursement policies (5 sections)
-├── docs/
-│   └── assets/          # Screenshots embedded in DECISIONS.md
 ├── static/
 │   └── index.html       # Single-page Dual-Race web UI
 ├── temp/
+│   ├── assets/              # Screenshots embedded in DECISIONS.md
 │   ├── CODEBASE_CONTEXT.md  # Full codebase context reference
 │   └── DECISIONS.md         # Engineering decision log & build journal
 ├── tests/

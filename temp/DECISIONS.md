@@ -51,7 +51,7 @@ Under **Galent AI PS 01**, *cost optimization with accuracy* is the primary KPI:
 
 ### Step 1 — v1 Single-Card UI & Raw Markdown Output
 
-![v1 Single-Card UI](../docs/assets/01-v1-single-card-raw-markdown.png)
+![v1 Single-Card UI](assets/01-v1-single-card-raw-markdown.png)
 
 - **What happened:** In the first Dual-Race MVP build ([`../static/index.html`](../static/index.html)), only RECKON's answer text rendered prominently while Unoptimized Baseline's actual answer was hidden inside a single-line footer summary. Raw Markdown asterisks (`**The hotel cap for Bengaluru is ₹6,500 per night.**`) printed unformatted, `01. KB Ingestion` and `06. Context State` displayed `₹0.0000`, and the Baseline badge showed `gemini-3.5-flash-lite` while still taking `11669 ms`.
 - **What we changed:**
@@ -62,7 +62,7 @@ Under **Galent AI PS 01**, *cost optimization with accuracy* is the primary KPI:
 
 ### Step 2 — v2 Side-by-Side Dual Race: Greeting Hallucination, Latency & Fallback Edge Cases
 
-![v2 Dual Race Greeting Issue](../docs/assets/02-v2-dual-race-greeting-and-fallback.png)
+![v2 Dual Race Greeting Issue](assets/02-v2-dual-race-greeting-and-fallback.png)
 
 - **What happened:** Testing a plain greeting (`"hello there"`) exposed three clear behavioral gaps in the live Dual Race UI:
   1. **False Topic Attribution:** RAG still executed on non-policy chitchat, setting `active_topic: Remote & Home Desk` and attaching 3 unrelated citations (`Remote & Home Desk`, `Upskilling & Exams`, `Approvals & Payout`), causing `gemini-3.5-flash-lite` to reply `"Please provide your reimbursement query regarding the Remote & Home Desk policy."`

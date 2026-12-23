@@ -18,7 +18,7 @@ ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.config import (  # noqa: E402
+from packages.reckon_core.config import (  # noqa: E402
     BASELINE_INPUT_PER_1M,
     BASELINE_MODEL,
     BASELINE_OUTPUT_PER_1M,
@@ -26,8 +26,8 @@ from backend.config import (  # noqa: E402
     POLICIES_PATH,
     STRONG_MODEL,
 )
-from backend.engine import answer_query, classify_query_complexity  # noqa: E402
-from backend.ingest import ingest_policies  # noqa: E402
+from packages.reckon_core.engine import answer_query, classify_query_complexity  # noqa: E402
+from packages.reckon_core.ingest import ingest_policies  # noqa: E402
 
 
 class PolicyAwareMockModels:
@@ -414,7 +414,7 @@ class ReckonEvalTests(unittest.TestCase):
         self.assertGreater(res_base["costs"]["stage_06_context"], res_opt["costs"]["stage_06_context"])
 
     def test_invalidate_stale_cache_helper(self) -> None:
-        from backend.engine import invalidate_stale_cache
+        from packages.reckon_core.engine import invalidate_stale_cache
 
         policies_copy = pathlib.Path(self.tmp.name) / "policies_upload.md"
         policies_copy.write_text(POLICIES_PATH.read_text(encoding="utf-8"), encoding="utf-8")

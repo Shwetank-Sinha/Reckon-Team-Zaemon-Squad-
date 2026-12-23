@@ -15,9 +15,9 @@ ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.config import POLICIES_PATH  # noqa: E402
-from backend.engine import answer_query  # noqa: E402
-from backend.ingest import ingest_policies  # noqa: E402
+from packages.reckon_core.config import POLICIES_PATH  # noqa: E402
+from packages.reckon_core.engine import answer_query  # noqa: E402
+from packages.reckon_core.ingest import ingest_policies  # noqa: E402
 from tests.test_eval_suite import PolicyAwareMockModels  # noqa: E402
 
 SAMPLE_QUERIES: tuple[str, ...] = (

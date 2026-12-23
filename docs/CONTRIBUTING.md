@@ -3,7 +3,7 @@
 ## Branch Rules
 - **Never push directly to `main`.** `main` is our stable, demo-ready branch.
 - **Branch off `develop`.** Pull the latest `develop` (or check out your assigned `feat/*` branch below) before starting work.
-- **Open a PR into `develop`.** Once verified, open a Pull Request targeting `develop` using [`.github/pull_request_template.md`](.github/pull_request_template.md).
+- **Open a PR into `develop`.** Once verified, open a Pull Request targeting `develop` using [`../.github/pull_request_template.md`](../.github/pull_request_template.md).
 
 ## Conventional Commits
 Prefix every commit message with one of:
@@ -25,8 +25,8 @@ python tests/test_eval_suite.py
 
 | Branch | Owned Files | Scope |
 | --- | --- | --- |
-| `feat/rag-retrieval` | `backend/ingest.py`, `backend/retrieval.py`, `data/policies.md` | Chunking, 256-dim embeddings, FTS5 BM25 + RRF retrieval, policy docs |
-| `feat/engine-routing-guardrails` | `backend/engine.py`, `backend/config.py` | Guardrails, calculator, slot state, semantic cache, router, 8-stage costing |
-| `feat/api-endpoints` | `backend/main.py` | FastAPI routes, request/response schemas, policy upload endpoint |
-| `feat/dashboard-ui` | `static/index.html` | Single-page UI, Dual Race cards, 8-stage FinOps ledger view |
+| `feat/rag-retrieval` | `packages/reckon_core/ingest.py`, `packages/reckon_core/retrieval.py`, `data/policies.md` | Chunking, 256-dim embeddings, FTS5 BM25 + RRF retrieval, policy docs |
+| `feat/engine-routing-guardrails` | `packages/reckon_core/engine.py`, `packages/reckon_core/config.py` | Guardrails, calculator, slot state, semantic cache, router, 8-stage costing |
+| `feat/api-endpoints` | `apps/api/main.py` | FastAPI routes, request/response schemas, policy upload endpoint |
+| `feat/dashboard-ui` | `apps/web/index.html` | Single-page UI, Dual Race cards, 8-stage FinOps ledger view |
 | `feat/tests-benchmarks` | `tests/test_eval_suite.py`, `tests/load_test.py` | Unit tests, 10-query accuracy-vs-cost benchmark, 100-query load test |

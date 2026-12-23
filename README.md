@@ -107,7 +107,7 @@ Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000
 ## Documentation & Architecture
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — Engineering decision log, trade-offs, and chronological visual build journal
-- [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — Sprint branch ownership and PR verification workflow
+- [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — Monorepo directory ownership and verification workflow
 
 ---
 

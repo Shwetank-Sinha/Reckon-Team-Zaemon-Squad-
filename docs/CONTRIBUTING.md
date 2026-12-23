@@ -1,9 +1,8 @@
-# Contributing to RECKON (24-Hour Sprint Workflow)
+# Contributing to RECKON
 
-## Branch Rules
-- **Never push directly to `main`.** `main` is our stable, demo-ready branch.
-- **Branch off `develop`.** Pull the latest `develop` (or check out your assigned `feat/*` branch below) before starting work.
-- **Open a PR into `develop`.** Once verified, open a Pull Request targeting `develop` using [`../.github/pull_request_template.md`](../.github/pull_request_template.md).
+## Workflow
+- **`main` is the single source of truth.** Pull the latest `main` before starting edits and open changes against `main` using [`../.github/pull_request_template.md`](../.github/pull_request_template.md) (or commit cleanly if working directly).
+- Keep every change scoped cleanly to its monorepo folder below.
 
 ## Conventional Commits
 Prefix every commit message with one of:
@@ -11,22 +10,23 @@ Prefix every commit message with one of:
 - `fix:` — bug fix
 - `refactor:` — code restructuring without behavior change
 - `test:` — unit tests or load/eval benchmarks
-- `docs:` — README, comments, or contributor docs
+- `docs:` — README, architecture notes, or contributor docs
 - `chore:` — tooling, config, or repository maintenance
 
-## Verification Gate Before PR
-Before opening or merging a PR into `develop`, run the evaluation suite and confirm all `11/11` tests pass:
+## Verification Gate
+Before pushing or merging into `main`, run the evaluation suite and confirm all `11/11` tests pass:
 
 ```bash
 python tests/test_eval_suite.py
 ```
 
-## Parallel Sprint Branch Ownership
+## Monorepo Directory Layout
 
-| Branch | Owned Files | Scope |
+| Folder | Key Files | Scope |
 | --- | --- | --- |
-| `feat/rag-retrieval` | `packages/reckon_core/ingest.py`, `packages/reckon_core/retrieval.py`, `data/policies.md` | Chunking, 256-dim embeddings, FTS5 BM25 + RRF retrieval, policy docs |
-| `feat/engine-routing-guardrails` | `packages/reckon_core/engine.py`, `packages/reckon_core/config.py` | Guardrails, calculator, slot state, semantic cache, router, 8-stage costing |
-| `feat/api-endpoints` | `apps/api/main.py` | FastAPI routes, request/response schemas, policy upload endpoint |
-| `feat/dashboard-ui` | `apps/web/index.html` | Single-page UI, Dual Race cards, 8-stage FinOps ledger view |
-| `feat/tests-benchmarks` | `tests/test_eval_suite.py`, `tests/load_test.py` | Unit tests, 10-query accuracy-vs-cost benchmark, 100-query load test |
+| `packages/reckon_core/` | `config.py`, `ingest.py`, `retrieval.py`, `engine.py` | Hybrid RAG, guardrails, AST calculator, slot state, cache, router, 8-stage costing |
+| `apps/api/` | `main.py` | FastAPI HTTP routes, request/response schemas, policy upload endpoint |
+| `apps/web/` | `index.html` | Single-page UI, Dual Race cards, 8-stage FinOps ledger view |
+| `data/` | `policies.md` | Assumed HR reimbursement policy sections |
+| `docs/` | `DECISIONS.md`, `CONTRIBUTING.md`, `assets/` | Engineering decision log, contributor guide, visual issue captures |
+| `tests/` | `test_eval_suite.py`, `load_test.py` | Unit tests, 10-query accuracy-vs-cost benchmark, 100-query load test |

@@ -108,6 +108,8 @@ Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000
 
 See [`temp/DECISIONS.md`](temp/DECISIONS.md) for the full architecture trade-offs, chronological UI bug-fix screenshots, and benchmark metrics.
 
+See the [engineering and product audit](temp/RECKON-audit-809d156.md) for reproduced findings, proposed policy changes, and the [24-hour implementation roadmap](temp/RECKON-audit-809d156.md#6-prioritized-24-hour-sprint). The roadmap records pending work.
+
 ---
 
 ## Project Structure

@@ -24,6 +24,7 @@ try:
         get_connection,
         get_genai_client,
     )
+    from backend.policy import section_number
 except ImportError:
     from config import (
         DB_PATH,
@@ -36,6 +37,7 @@ except ImportError:
         get_connection,
         get_genai_client,
     )
+    from policy import section_number
 
 
 def _sanitize_fts_query(query: str) -> str:
@@ -96,6 +98,7 @@ def hybrid_search(
     db_path: Path = DB_PATH,
     client: genai.Client | None = None,
     query_vec: np.ndarray | None = None,
+    section_hints: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Run dense + FTS5 BM25 hybrid retrieval with RRF and active-topic continuity boost."""
     start = time.perf_counter()
@@ -159,7 +162,10 @@ def hybrid_search(
             if normalized_active and topic.strip().lower() == normalized_active
             else 0.0
         )
-        final_score = rrf_score + applied_boost
+        # A single expense can depend on multiple subsections (e.g. city +
+        # tariff + approval). Rank these ahead of incidental lexical matches.
+        rule_boost = 2.0 / (rrf_k + 1) if section_number(row["content"]) in section_hints else 0.0
+        final_score = rrf_score + applied_boost + rule_boost
 
         scored_results.append(
             {
@@ -173,6 +179,7 @@ def hybrid_search(
                 "bm25_score": round(bm25_score, 6) if bm25_score is not None else None,
                 "bm25_rank": bm25_rank,
                 "continuity_boost": applied_boost,
+                "rule_boost": rule_boost,
             }
         )
 

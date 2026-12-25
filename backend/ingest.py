@@ -121,44 +121,64 @@ def _slugify_topic(topic: str) -> str:
 
 
 def parse_policy_sections(markdown_text: str) -> list[dict[str, str]]:
-    """Split markdown text by ## section headers into hashed chunks."""
+    """Split markdown text by ## domain headers and ### subsection headers into hashed chunks."""
     sections: list[dict[str, str]] = []
     seen_ids: dict[str, int] = {}
-    current_topic: str | None = None
+    current_h2: str | None = None
+    current_h3: str | None = None
     current_lines: list[str] = []
 
-    def flush_section() -> None:
-        if current_topic is None:
+    def flush_chunk() -> None:
+        if current_h2 is None:
             return
         body = "\n".join(current_lines).strip()
-        prefix = f"[Policy Section: {current_topic}]"
+        if not body and current_h3 is None:
+            return
+
+        if current_h3 is not None:
+            prefix = f"[Policy Section: {current_h2} | {current_h3}]"
+            base_id = f"{_slugify_topic(current_h2)}__{_slugify_topic(current_h3)}"
+        else:
+            prefix = f"[Policy Section: {current_h2}]"
+            base_id = _slugify_topic(current_h2)
+
         content = f"{prefix}\n{body}" if body else prefix
-        base_id = _slugify_topic(current_topic)
         count = seen_ids.get(base_id, 0) + 1
         seen_ids[base_id] = count
         section_id = base_id if count == 1 else f"{base_id}_{count}"
         sha256_hash = hashlib.sha256(
-            f"{current_topic}\n{content}".encode("utf-8")
+            f"{current_h2}\n{current_h3 or ''}\n{content}".encode("utf-8")
         ).hexdigest()
         sections.append(
             {
                 "section_id": section_id,
-                "topic": current_topic,
+                "topic": current_h2,
+                "subtopic": current_h3 or current_h2,
                 "content": content,
                 "sha256_hash": sha256_hash,
             }
         )
 
     for line in markdown_text.splitlines():
-        header_match = re.match(r"^##\s+(.+?)\s*$", line)
-        if header_match:
-            flush_section()
-            current_topic = header_match.group(1).strip()
+        h2_match = re.match(r"^##\s+(.+?)\s*$", line)
+        if h2_match:
+            flush_chunk()
+            current_h2 = h2_match.group(1).strip()
+            current_h3 = None
             current_lines = []
-        elif current_topic is not None:
+            continue
+
+        h3_match = re.match(r"^###\s+(.+?)\s*$", line)
+        if h3_match and current_h2 is not None:
+            flush_chunk()
+            current_h3 = h3_match.group(1).strip()
+            current_lines = []
+            continue
+
+        if current_h2 is not None:
             current_lines.append(line)
 
-    flush_section()
+    flush_chunk()
     return sections
 
 

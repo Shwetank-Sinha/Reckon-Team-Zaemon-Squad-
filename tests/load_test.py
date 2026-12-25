@@ -22,15 +22,15 @@ from tests.test_eval_suite import PolicyAwareMockModels  # noqa: E402
 
 SAMPLE_QUERIES: tuple[str, ...] = (
     "Bengaluru hotel limit?",
-    "Tier-2 hotel limit?",
+    "Is Kolkata a Metro/Tier-1 city and what is its hotel limit?",
+    "Jaipur hotel limit?",
     "Daily meals cap?",
+    "Singapore hotel and meals cap?",
+    "Dubai hotel and meals cap?",
+    "Kenya hotel and meals cap?",
     "Who approves ₹12,000?",
-    "Who approves ₹25,000?",
-    "What is the ergonomic home-desk setup cap?",
-    "What is our monthly broadband reimbursement limit?",
-    "What is the annual learning budget?",
-    "What is the commute pass limit?",
-    "Does the ₹2,000 wellness fitness allowance carry forward?",
+    "Who approves ₹35,000?",
+    "When is an itemized GST receipt required and what is the payout SLA?",
 )
 
 

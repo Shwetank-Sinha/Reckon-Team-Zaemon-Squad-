@@ -1086,14 +1086,18 @@
       if (payload.cache_hit) {
         return `<span class="tag emerald" style="font-weight:600;">CACHE HIT ₹0</span><span class="tag">semantic_cache</span>`;
       }
-      const actualModel = payload.model_used || payload.routed_model || defaultModel;
-      const routedModel = payload.routed_model || actualModel;
-      if (payload.fallback_triggered && routedModel && routedModel !== actualModel) {
-        const tooltip = `Escalated to ${routedModel}; fell back to ${actualModel}`;
-        return `<span class="tag" title="${escapeHtml(tooltip)}">${escapeHtml(actualModel)}</span><span class="tag amber" title="${escapeHtml(tooltip)}">fallback from ${escapeHtml(formatShortModel(routedModel))}</span>`;
-      }
+      const actualModel = payload.model_used || defaultModel;
+      const requestedModel = payload.requested_model || payload.routed_model;
       if (payload.fallback_triggered) {
-        return `<span class="tag">${escapeHtml(actualModel)}</span><span class="tag amber">fallback</span>`;
+        const fromLabel =
+          requestedModel && requestedModel !== actualModel
+            ? `fallback from ${formatShortModel(requestedModel)}`
+            : "fallback";
+        const tooltip =
+          requestedModel && requestedModel !== actualModel
+            ? `Requested ${requestedModel}; executed on ${actualModel}`
+            : `Fallback executed on ${actualModel}`;
+        return `<span class="tag" title="${escapeHtml(tooltip)}">${escapeHtml(actualModel)}</span><span class="tag amber" title="${escapeHtml(tooltip)}">${escapeHtml(fromLabel)}</span>`;
       }
       return `<span class="tag">${escapeHtml(actualModel)}</span>`;
     }

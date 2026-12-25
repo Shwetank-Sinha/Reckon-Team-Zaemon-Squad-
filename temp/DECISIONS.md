@@ -91,12 +91,12 @@ The evaluation changed before the supporting documents caught up, leaving confli
 
 ### Replace the 11 tests and 10-query benchmark with one evaluation workload
 
-The previous keyword checks could accept a correct number next to the wrong approver. They also made it hard to tell whether a bad answer came from retrieval, generation or stale session state. The [new Python spec](../tests/test_eval_suite.py) defines **40 cases across seven categories, with 76 turns per mode** (including a 3-day China hotel budget lookup in `T06` verifying single-domain duration queries stay on `gemini-3.5-flash-lite` rather than escalating on bare `days`/`limit`). Each case uses isolated temporary databases. Boundary probes start fresh sessions, while follow-ups share state and cache entries.
+The previous keyword checks could accept a correct number next to the wrong approver. They also made it hard to tell whether a bad answer came from retrieval, generation or stale session state. The [new Python spec](../tests/test_eval_suite.py) defines **40 cases across seven categories, with 77 turns per mode** (including a 3-day China hotel budget lookup and a 5-day Bengaluru + Sydney multi-leg trip in `T06`). Each case uses isolated temporary databases. Boundary probes start fresh sessions, while follow-ups share state and cache entries.
 
-### Tighten complexity routing and clarify UI fallback badges
+### Tighten complexity routing, clarify fallback badges, and handle multi-leg trips
 
-- **Complexity router ([`../backend/engine.py`](../backend/engine.py)):** `classify_query_complexity()` now requires a genuine second condition or explicit arithmetic trigger (`total`, `calculate`, `gst`, `tax`, `%`, `overrun`, `partial`, multi-amount, or explicit `nights`) rather than escalating single-domain hotel/meal cap lookups simply because they mention a trip duration (`3 days`) or conversational filler (`and i want to know`).
-- **UI fallback badge ([`../static/index.html`](../static/index.html)):** `renderModelPills()` now renders the actual executed model (`model_used`, e.g. `gemini-3.5-flash-lite`) alongside an explicit `fallback from <routed>` badge (e.g. `fallback from 3.8-flash`) whenever `fallback_triggered` is `true`, replacing the prior display that showed only `gemini-3.8-flash` + `fallback`.
+- **Complexity router & multi-leg calculator ([`../backend/engine.py`](../backend/engine.py), [`../backend/policy.py`](../backend/policy.py)):** `classify_query_complexity()` keeps single-domain cap/duration lookups on `gemini-3.5-flash-lite` instead of escalating on bare `days`/`limit` or conversational filler, while `_try_python_calculator()` now handles multi-leg `<N> in <City>` itineraries (`python_calc_multi_leg_trip`, e.g., 2 days in Bengaluru + 3 in Sydney = `₹13,000` Metro hotel + `$660` Sydney Band A hotel, clearing mixed-band `city_tier` to `None`).
+- **Explicit fallback metadata & browser cache control ([`../backend/engine.py`](../backend/engine.py), [`../backend/main.py`](../backend/main.py), [`../static/index.html`](../static/index.html)):** `answer_query()` and `POST /api/chat` / `POST /api/chat/dual` return `requested_model` alongside `model_used` when a fallback occurs, `GET /` sends `Cache-Control: no-store, max-age=0`, and `renderModelPills()` displays the executed model (`gemini-3.5-flash-lite`) plus `fallback from 3.8-flash`.
 
 | Cases | What changed | Why it matters |
 | --- | --- | --- |
@@ -122,15 +122,15 @@ For each turn, the runner checks the route, provider calls, cache status and all
 
 | Metric | Baseline | RECKON optimized |
 | --- | ---: | ---: |
-| Turns | 76 | 76 |
-| Answer assertions passed | 69.74% | 100% |
-| Retrieval recall | 93.78% at 5 | 100% at 3 and 100% at 4 |
-| Citation precision | 32.31% | 100% |
-| Mean prompt tokens per turn | 1,173.68 | 435.32 |
-| Mean estimated cost per turn | ₹0.4686 | ₹0.0390 |
-| Estimated cost for all 76 turns | ₹35.6141 | ₹2.9643 |
+| Turns | 77 | 77 |
+| Answer assertions passed | 68.83% | 100% |
+| Retrieval recall | 92.94% at 5 | 100% at 3 and 100% at 4 |
+| Citation precision | 32.42% | 100% |
+| Mean prompt tokens per turn | 1,177.57 | 429.66 |
+| Mean estimated cost per turn | ₹0.4699 | ₹0.0388 |
+| Estimated cost for all 77 turns | ₹36.1826 | ₹2.9866 |
 
-The optimized workload cost **91.68% less** in this simulation. Only one of its 76 turns intentionally reuses a cached answer. The separate [concurrent load test](../tests/load_test.py) repeats queries to measure reuse under load. All 100 requests completed with zero errors, a 90% cache hit rate, 213.51 ms median latency and 339.76 ms p95 latency.
+The optimized workload cost **91.75% less** in this simulation. Only one of its 77 turns intentionally reuses a cached answer. The separate [concurrent load test](../tests/load_test.py) repeats queries to measure reuse under load. All 100 requests completed with zero errors, a 90% cache hit rate, 213.51 ms median latency and 339.76 ms p95 latency.
 
 ### Reproduce the checks from the repository root
 

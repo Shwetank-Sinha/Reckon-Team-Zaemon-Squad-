@@ -4,7 +4,7 @@
 
 [Supplied brief](HACKATHON_REQUIREMENTS.txt) · [Requirement coverage](#requirement-coverage) · [Conversation costs](#six-scripted-conversations) · [Reproduced failures](#failures-outside-the-suite) · [Work before judging](#work-before-judging) · [Reproduce the evidence](#reproduce-the-evidence)
 
-**RECKON demonstrates the mandatory RAG and multi-turn workflow locally. The main submission gap is proof of lower cost at preserved quality.** The default benchmark estimates 91.68% lower spend with 53/76 Baseline and 76/76 optimized answer checks passing. Using common local prices on the same traces reduces that estimate to 63.99%. Neither percentage establishes what an employee conversation costs with live models.
+**RECKON demonstrates the mandatory RAG and multi-turn workflow locally. The main submission gap is proof of lower cost at preserved quality.** After adding `requested_model` fallback metadata, `Cache-Control: no-store` on `GET /`, and multi-leg trip support in `_try_python_calculator` (`python_calc_multi_leg_trip`), the default 40-case / 77-turn benchmark estimates 91.75% lower spend with 53/77 Baseline and 77/77 optimized answer checks passing (all 503/429 retry probes also verify `requested_model`). Using common local prices on the prior `47f9f7e` 76-turn trace reduced that estimate to 63.99%. Neither percentage establishes what an employee conversation costs with live models.
 
 **Most urgent fix.** “3 nights in Mumbai hotel without meals” currently returns ₹23,100 and Finance Head approval. The correct full-cap estimate is ₹19,500 and Manager approval. That failure occurs in the local calculator, so changing the LLM cannot fix it.
 

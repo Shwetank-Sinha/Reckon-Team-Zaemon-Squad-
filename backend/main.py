@@ -108,6 +108,7 @@ def _format_chat_response(result: dict[str, Any]) -> dict[str, Any]:
         "state": result["session_state"],
         "model_used": result["model_used"],
         "routed_model": result.get("routed_model", result["model_used"]),
+        "requested_model": result.get("requested_model"),
         "cache_hit": result["cache_hit"],
         "latency_ms": result["latency_ms"],
         "cost_breakdown_inr": cost_breakdown,
@@ -149,7 +150,10 @@ def _raise_http_for_engine_error(exc: Exception) -> None:
 @app.get("/")
 def serve_index() -> FileResponse:
     """Serve the single-page RECKON UI."""
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(
+        STATIC_DIR / "index.html",
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
 
 
 @app.get("/favicon.ico", include_in_schema=False)

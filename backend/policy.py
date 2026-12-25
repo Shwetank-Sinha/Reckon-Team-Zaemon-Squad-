@@ -59,6 +59,8 @@ def policy_sections(query: str, tier: str | None) -> tuple[str, ...]:
         sections.append("2.3")
     if has("overrun|partial|over cap|above cap|exceeded|excess gst|minibar|inclusive of"):
         sections.append("2.4")
+    if not sections and has("trip|itinerary|budget"):
+        return ("1.1", "1.2", "1.6", "2.1")
     return tuple(sections)
 
 

@@ -479,6 +479,87 @@ def _try_python_calculator(
 
     caps = _load_policy_caps(db_path)
 
+    # 0) Multi-leg itinerary calculation: e.g., "5 day trip 2 days in bengaluru and 3 in sydney"
+    leg_matches = re.findall(
+        r"\b(\d+(?:\.\d+)?)\s*(?:(?:business\s+)?(?:days?|nights?)\s+)?(?:in|at)\s+([a-z][a-z\s.-]{1,30}?)(?=\s*(?:,|;|\band\b|\bplus\b|\bfor\b|\bwith\b|\?|$))",
+        lower,
+    )
+    if len(leg_matches) >= 2:
+        legs: list[tuple[float, str, str]] = []
+        for raw_qty, raw_loc in leg_matches:
+            leg_tier = _extract_city_tier(raw_loc)
+            if not leg_tier:
+                legs = []
+                break
+            loc_name = (_extract_location_token(raw_loc) or raw_loc.strip()).title()
+            legs.append((float(raw_qty), leg_tier, loc_name))
+        if legs:
+            total_inr_hotel = 0.0
+            total_inr_all = 0.0
+            leg_bullets: list[str] = []
+            used_sections: set[str] = {"2.1"}
+            has_intl = False
+            has_dom = False
+            for qty, leg_tier, loc_name in legs:
+                qty_lbl = int(qty) if qty.is_integer() else qty
+                if leg_tier in ("Metro", "Tier-2"):
+                    has_dom = True
+                    used_sections.update({"1.1", "1.2", "1.3"})
+                    h_rate = caps["metro_hotel"] if leg_tier == "Metro" else caps["tier2_hotel"]
+                    m_rate = caps["metro_meals"] if leg_tier == "Metro" else caps["tier2_meals"]
+                    h_tot = qty * h_rate
+                    m_tot = qty * m_rate
+                    total_inr_hotel += h_tot
+                    total_inr_all += h_tot + m_tot
+                    leg_bullets.append(
+                        f"- **{loc_name} ({leg_tier} · {qty_lbl} nights/days):** Hotel {qty_lbl} × {_fmt_inr(h_rate)}/night = {_fmt_inr(h_tot)}; Daily Meals {qty_lbl} × {_fmt_inr(m_rate)}/day = {_fmt_inr(m_tot)} (alcohol/tobacco excluded)"
+                    )
+                else:
+                    has_intl = True
+                    used_sections.add("1.6")
+                    h_usd, m_usd = {
+                        "Band A": (caps["band_a_hotel_usd"], caps["band_a_meals_usd"]),
+                        "Band B": (caps["band_b_hotel_usd"], caps["band_b_meals_usd"]),
+                        "Band C": (caps["band_c_hotel_usd"], caps["band_c_meals_usd"]),
+                    }[leg_tier]
+                    h_tot_usd = qty * h_usd
+                    m_tot_usd = qty * m_usd
+                    h_tot_inr = h_tot_usd * caps["usd_to_inr"]
+                    m_tot_inr = m_tot_usd * caps["usd_to_inr"]
+                    total_inr_hotel += h_tot_inr
+                    total_inr_all += h_tot_inr + m_tot_inr
+                    leg_bullets.append(
+                        f"- **{loc_name} ({leg_tier} · {qty_lbl} nights/days):** Hotel {qty_lbl} × {_fmt_usd(h_usd)}/night = {_fmt_usd(h_tot_usd)} (~{_fmt_inr(h_tot_inr)}); Meals/Per Diem {qty_lbl} × {_fmt_usd(m_usd)}/day = {_fmt_usd(m_tot_usd)} (~{_fmt_inr(m_tot_inr)})"
+                    )
+            approval = _approval_tier_label(total_inr_hotel, caps)
+            intl_note = (
+                "Mandatory written pre-trip Department Head + Finance approval for international legs (no retroactive approval), plus "
+                if has_intl
+                else ""
+            )
+            leg_bullets.append(f"- **Approval Required:** {intl_note}{approval} (evaluated on total combined claim)")
+            if has_intl:
+                leg_bullets.append(
+                    f"- **FX & Night Note:** Estimated at 1 USD = ₹{caps['usd_to_inr']:.2f} (settled at corporate card/bank statement rate); assumes 1 hotel night per stated day"
+                )
+            leg_bullets.append("- **Computed By:** Deterministic Python calculator (no LLM call)")
+            ordered_secs = tuple(s for s in ("1.1", "1.2", "1.3", "1.6", "2.1") if s in used_sections)
+            headline = (
+                f"**Multi-leg hotel cap: ~{_fmt_inr(total_inr_hotel)} (with meals: ~{_fmt_inr(total_inr_all)}; {approval}).**"
+                if has_intl and has_dom
+                else f"**Multi-leg hotel cap: {_fmt_inr(total_inr_hotel)} (with meals: {_fmt_inr(total_inr_all)}; {approval}).**"
+            )
+            distinct_tiers = {lt for _, lt, _ in legs}
+            return {
+                "answer": headline + "\n" + "\n".join(leg_bullets),
+                "reason": "python_calc_multi_leg_trip",
+                "topic": TOPIC_TRAVEL,
+                "city_tier": next(iter(distinct_tiers)) if len(distinct_tiers) == 1 else None,
+                "clear_city_tier": len(distinct_tiers) > 1,
+                "amount": round(total_inr_hotel, 2),
+                "sources": _build_calc_sources(db_path, ordered_secs),
+            }
+
     # 1) Policy-aware hotel (+ optional meals) calculation: domestic OR international bands
     nights_match = re.search(r"\b(\d+(?:\.\d+)?)\s*nights?\b", lower)
     if nights_match and any(kw in lower for kw in ("hotel", "stay", "lodging", "accommodation")):
@@ -956,6 +1037,9 @@ def _extract_city_tier(query: str) -> str | None:
     )
 
     if sum(bool(x) for x in (has_intl_band_a, has_intl_band_b, has_intl_band_c, has_metro, has_tier2)) > 1:
+        # Mixed domestic + international trip queries should not force a single tier slot
+        if (has_metro or has_tier2) and (has_intl_band_a or has_intl_band_b or has_intl_band_c):
+            return None
         # Prefer explicit Band A / Band B over generic "international" keywords when both appear
         if has_intl_band_a and not (has_intl_band_b or has_metro or has_tier2):
             return "Band A"
@@ -1468,7 +1552,7 @@ def _local_response(
     if calc:
         updated = {
             "active_topic": calc["topic"] or state["active_topic"],
-            "city_tier": calc["city_tier"] or state["city_tier"],
+            "city_tier": None if calc.get("clear_city_tier") else (calc["city_tier"] or state["city_tier"]),
             "amount": calc["amount"] if calc["amount"] is not None else state["amount"],
         }
         return "python_calculator", calc["reason"], calc["answer"], updated, calc["sources"]
@@ -1516,7 +1600,7 @@ def answer_query(
             )
         return {
             "session_id": session_id, "mode": mode, "query": clean_query, "answer": answer,
-            "model_used": model, "routed_model": model, "fallback_triggered": False,
+            "model_used": model, "routed_model": model, "requested_model": None, "fallback_triggered": False,
             "routing_reason": reason, "cache_hit": False, "similarity_score": None,
             "session_state": state, "sources": sources, "latency_ms": latency_ms,
             "tokens": {"prompt": 0, "completion": 0, "embed": 0, "baseline_equiv_prompt": context_tokens},
@@ -1626,6 +1710,7 @@ def answer_query(
             "answer": answer,
             "model_used": model_used,
             "routed_model": BASELINE_MODEL,
+            "requested_model": BASELINE_MODEL if fallback_triggered else None,
             "fallback_triggered": fallback_triggered,
             "routing_reason": "baseline_full_replay",
             "cache_hit": False,
@@ -1727,6 +1812,7 @@ def answer_query(
             "answer": cached["answer"],
             "model_used": "semantic_cache",
             "routed_model": "semantic_cache",
+            "requested_model": None,
             "fallback_triggered": False,
             "routing_reason": "topic_gated_cache_hit",
             "cache_hit": True,
@@ -1823,6 +1909,7 @@ def answer_query(
         "answer": answer,
         "model_used": model_used,
         "routed_model": routed_model,
+        "requested_model": routed_model if fallback_triggered else None,
         "fallback_triggered": fallback_triggered,
         "routing_reason": routing_reason,
         "cache_hit": False,

@@ -37,7 +37,7 @@ class Turn:
     expected_route: Route
     expected_topic: str | None
     expected_city_tier: str | None
-    expected_amount: int | None
+    expected_amount: int | float | None
     expected_sections: tuple[str, ...]
     must_include: tuple[str, ...]
     must_exclude: tuple[str, ...]
@@ -229,6 +229,10 @@ CASES = (
                   (r"\bBand C\b", r"\$120/night\b",
                    r"written pre.trip approval.{0,40}department head\s*(?:\+|and)\s*finance"),
                   (r"₹\d", r"\bTier-2\b"), "single_rule_lookup"),
+             Turn("5 day trip 2 days in bengaluru and 3 in sydney",
+                  "calculator", TRAVEL, None, 74340.4, ("1.1", "1.2", "1.3", "1.6", "2.1"),
+                  (money(13000), r"\$660\b", r"\$225\b", r"\bBand A\b", r"\bVP\s*(?:/|or)\s*CFO approval\b"),
+                  (r"\$440\b", AUTO, r"\bTier-2\b"), "python_calc_multi_leg_trip"),
          )),
 
     Case("A01", MATH, "Check one combined tier across three capped items and independently exercise AST precedence.",

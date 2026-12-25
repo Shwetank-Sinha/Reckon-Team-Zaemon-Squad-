@@ -300,6 +300,9 @@ def retry_probe(case, db, errors):
             errors.append("retry: wrong fallback decision")
         if result["routed_model"] != rates.BASELINE_MODEL or len(sleeps) != int(fallback):
             errors.append("retry: incorrect original route or backoff")
+        expected_requested = rates.BASELINE_MODEL if fallback else None
+        if result.get("requested_model") != expected_requested:
+            errors.append(f"retry: expected requested_model={expected_requested}, got {result.get('requested_model')}")
         if backup and backup.models[:1] != [rates.BASELINE_MODEL]:
             errors.append("retry: 429 did not try the secondary key first")
         with closing(ingest.get_connection(db)) as conn:

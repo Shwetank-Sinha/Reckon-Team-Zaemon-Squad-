@@ -77,7 +77,7 @@ Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000
 
 ## Policy evaluation
 
-[The executable spec](tests/test_eval_suite.py) contains **40 cases and 76 turns per mode**. Each case runs in isolated temporary SQLite databases. Boundary probes use fresh sessions. Follow-ups share state, including the two identical meal questions on opposite sides of a city switch.
+[The executable spec](tests/test_eval_suite.py) contains **40 cases and 77 turns per mode**. Each case runs in isolated temporary SQLite databases. Boundary probes use fresh sessions. Follow-ups share state, including the two identical meal questions on opposite sides of a city switch.
 
 | Category | Cases | What the checks distinguish |
 | --- | ---: | --- |

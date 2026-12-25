@@ -2,6 +2,12 @@
 
 This tracked reference describes the current working tree. See [engineering decisions](DECISIONS.md) for rationale and measured results, the [audit](RECKON-audit-809d156.md) for open findings and [AGENTS.md](../AGENTS.md) for when to update these records.
 
+## Hackathon scope and evidence
+
+The [supplied brief](HACKATHON_REQUIREMENTS.txt) requires policy RAG, stored multi-turn context, transparent accounting across eight cost stages and lower cost per conversation with quality preserved. Reimbursement is the demonstration domain. Live employee data and production HR or payroll integration are outside scope.
+
+The [current audit](RECKON-audit-809d156.md#requirement-coverage) maps the six requirements and four deliverables to code at `47f9f7e`. Its [priorities](RECKON-audit-809d156.md#work-before-judging) supersede the original sprint plan. The engine supports the local walkthrough. Additional probes identified calculator and clarification failures, and the dashboard still aggregates costs across sessions.
+
 ## Repository Layout
 - `backend/config.py` — Centralized env configuration, paths (`ROOT_DIR`, `DATA_DIR`, `STATIC_DIR`, `POLICIES_PATH`, `DB_PATH`), model constants (`EMBEDDING_MODEL`, `LITE_MODEL`, `STRONG_MODEL`, `BASELINE_MODEL`), thresholds (`RRF_K = 60`, `TOPIC_CONTINUITY_BOOST = 0.002`, `CACHE_SIMILARITY_THRESHOLD = 0.88`, `LLM_TIMEOUT_MS = 4500`), and INR rate card (`USD_TO_INR = 92.94`).
 - `backend/ingest.py` — `parse_policy_sections`, `ingest_policies` (256-dim embeddings + SHA-256 delta hashing + SQLite `chunks` & `chunks_fts`), `get_connection` (WAL + `busy_timeout=5000`), `get_genai_client`, `get_secondary_genai_client`.
@@ -15,9 +21,13 @@ This tracked reference describes the current working tree. See [engineering deci
 - `tests/eval_runner.py` — Replays cases in isolated SQLite databases, checks provider calls and ledger entries, and scores retrieval, citations and answers separately.
 - `tests/eval_models.py` — Local extractive model and simulated embeddings used by offline evaluation and load testing.
 - `tests/load_test.py` — 100-query concurrent SQLite WAL scalability load test.
+- [`temp/HACKATHON_REQUIREMENTS.txt`](HACKATHON_REQUIREMENTS.txt) — Original hackathon requirements, including the repeated success criteria in the supplied text.
+- [`temp/audit_replay.py`](audit_replay.py) — Offline analysis of the existing 76-turn workload, including the six multi-turn threads. Reprices both modes using common local rates and counts actual hybrid searches. Optional variants change one component at a time in memory.
 - `temp/assets/` — Historical UI screenshots referenced by the engineering journal.
 - `README.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `LICENSE`.
 
 ## Verification from the repository root
 
 Run `python tests/test_eval_suite.py` for the offline benchmark or `python -m unittest discover` for test discovery. Use `--spec` on the evaluation script to print the expanded JSON contract. The separate `--live` option sends prompts and policy text to Gemini and can incur charges. Run `python tests/load_test.py` for the concurrent workload.
+
+For the [audit tables](RECKON-audit-809d156.md#six-scripted-conversations), set `$env:PYTHONHASHSEED = "0"` in PowerShell and run `python temp/audit_replay.py --variants`. The script prints JSON using temporary databases and the local provider. The replay scores answer patterns across variants. Use the strict suite for routing, state, citation and ledger assertions.

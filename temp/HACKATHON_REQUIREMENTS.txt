@@ -1,0 +1,142 @@
+The objective
+
+The challenge.
+Organisations are increasingly adopting AI-powered chatbots to help employees access HR information relating to leave policies, payroll, employee benefits, insurance, reimbursements, onboarding and other HR processes. Retrieval-Augmented Generation (RAG) enables intelligent, context-aware responses, but the cost of operating these solutions becomes significant as employee adoption and query volumes grow. Design and develop a cost-efficient, scalable AI-powered HR Assistant that can handle a multi-step employee conversation at a very minimal targeted cost — including all associated costs such as LLM inference, embedding generation, vector database operations, document retrieval, reranking, context processing and an appropriate allocation of knowledge-base ingestion and infrastructure costs. For the college-level scope, first develop a reimbursement system with assumed policies: multi-turn conversation, context storing and RAG are mandatory, and cost optimization with accuracy is the KPI.
+
+Who it helps
+Enterprise AI and HR platform teams; developers building RAG assistants over policy documents; teams that must measure and reduce the operating cost of LLM applications.
+
+Your challenge
+A working prototype HR assistant for the reimbursement scenario with measurable cost savings against an unoptimised baseline, and a transparent, end-to-end cost breakdown.
+Required features
+01
+RAG over assumed HR policies
+Retrieve answers from your documented reimbursement policies using embeddings, a vector store, retrieval and reranking. RAG is mandatory — a prompt-only LLM without retrieval does not satisfy the brief.
+
+02
+Reimbursement system first
+Build the reimbursement scenario with assumed policies as the demonstration domain, covering eligibility, limits, process steps and employee queries.
+
+03
+Multi-turn conversation
+Handle multi-step employee conversations with context storing across turns — follow-ups, clarifying questions and continued threads must work.
+
+04
+Full cost accounting
+Instrument every stage: LLM inference, embedding generation, vector database operations, document retrieval, reranking and context processing, plus an allocation of knowledge-base ingestion and infrastructure costs.
+
+05
+Cost optimization
+Explore intelligent model selection, semantic caching, optimised retrieval, token consumption reduction and efficient infrastructure utilisation.
+
+06
+Quality maintained
+Maintain high response accuracy, reliability, data security and employee experience while cutting cost — savings that degrade quality do not count.
+Optional ideas
+Broader HR coverage
+Extend beyond reimbursement to leave, payroll, benefits or onboarding once the core system works.
+
+Live cost dashboard
+Show per-query cost accumulating in real time as conversations run.
+
+Security guardrails
+Data-security and privacy controls for sensitive employee information in the knowledge base.
+
+Typical workflow
+Document the assumed reimbursement policies → build the RAG assistant with multi-turn conversation and context storing → instrument per-stage costs → measure an unoptimised baseline → apply model selection, semantic caching, retrieval and token optimizations → verify accuracy holds → report measurable savings and the end-to-end cost breakdown.
+
+Demo & deliverables
+01
+Working prototype
+The reimbursement HR assistant demonstrated end to end with multi-turn RAG conversations.
+
+02
+Transparent cost breakdown
+A per-query, end-to-end cost breakdown covering inference, embeddings, vector database, retrieval, reranking, context processing, ingestion and infrastructure allocations.
+
+03
+Cost savings evidence
+Measured savings per conversation against the unoptimised baseline RAG stack.
+
+04
+Optimization writeup
+The techniques applied — model selection, caching, retrieval tuning, token reduction — and the measured impact of each.
+
+Success criteria
+01
+Working RAG assistant — gate
+Multi-turn conversation, context storing and RAG all function on the reimbursement scenario.
+
+02
+Cost efficiency — primary KPI
+Measurable, reproducible cost savings per conversation against the baseline.
+
+03
+Response accuracy
+Answers stay accurate and grounded in the assumed policies while costs drop.
+
+04
+Scalability
+The design handles increasing employee adoption and query volumes at controlled cost.
+
+05
+Transparency
+A clear, honest, end-to-end cost breakdown accompanies the demo.
+01
+Working RAG assistant — gate
+Multi-turn conversation, context storing and RAG all function on the reimbursement scenario.
+
+02
+Cost efficiency — primary KPI
+Measurable, reproducible cost savings per conversation against the baseline.
+
+03
+Response accuracy
+Answers stay accurate and grounded in the assumed policies while costs drop.
+
+04
+Scalability
+The design handles increasing employee adoption and query volumes at controlled cost.
+
+05
+Transparency
+A clear, honest, end-to-end cost breakdown accompanies the demo.
+01
+Working RAG assistant — gate
+Multi-turn conversation, context storing and RAG all function on the reimbursement scenario.
+
+02
+Cost efficiency — primary KPI
+Measurable, reproducible cost savings per conversation against the baseline.
+
+03
+Response accuracy
+Answers stay accurate and grounded in the assumed policies while costs drop.
+
+04
+Scalability
+The design handles increasing employee adoption and query volumes at controlled cost.
+
+05
+Transparency
+A clear, honest, end-to-end cost breakdown accompanies the demo.
+
+Scope & constraints
+in scope - cost efficient rag based HR assistant prototype for the reimbursement scenario with multi turn conversation , context storing,per stage cost accounting and optimisation
+Out of scope
+Integration with production HR or payroll systems and live employee data; training custom foundation models.
+KPI note
+Cost optimization with accuracy is the KPI — every claimed saving must be reported alongside the accuracy it preserves.
+
+Technical & safety requirements
+RAG mandatory
+Multi-turn conversation, context storing and RAG are must-haves; the KPI is cost optimization with accuracy.
+
+Assumed policies
+College teams write the reimbursement policies themselves; they must be documented, consistent and supplied with the submission.
+
+All-in cost model
+The cost accounting must include LLM inference, embeddings, vector database operations, retrieval, reranking, context processing, knowledge-base ingestion and infrastructure allocations — not just the LLM API bill.
+
+No quality trade-off
+Cost cuts that degrade response accuracy, reliability, data security or employee experience are not valid savings.

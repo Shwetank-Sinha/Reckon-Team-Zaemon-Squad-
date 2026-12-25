@@ -1,5 +1,150 @@
 # RECKON | Engineering and product audit
 
+## Hackathon readiness · 26 December 2026 · code at `47f9f7e`
+
+[Supplied brief](HACKATHON_REQUIREMENTS.txt) · [Requirement coverage](#requirement-coverage) · [Conversation costs](#six-scripted-conversations) · [Reproduced failures](#failures-outside-the-suite) · [Work before judging](#work-before-judging) · [Reproduce the evidence](#reproduce-the-evidence)
+
+**RECKON demonstrates the mandatory RAG and multi-turn workflow locally. The main submission gap is proof of lower cost at preserved quality.** The default benchmark estimates 91.68% lower spend with 53/76 Baseline and 76/76 optimized answer checks passing. Using common local prices on the same traces reduces that estimate to 63.99%. Neither percentage establishes what an employee conversation costs with live models.
+
+**Most urgent fix.** “3 nights in Mumbai hotel without meals” currently returns ₹23,100 and Finance Head approval. The correct full-cap estimate is ₹19,500 and Manager approval. That failure occurs in the local calculator, so changing the LLM cannot fix it.
+
+| Judging criterion | Verdict for this build |
+| --- | --- |
+| 01 · Working RAG gate | **Demonstrated locally.** A four-turn API walkthrough exercised clarification, retrieval, state and calculation. |
+| 02 · Cost efficiency | **Estimated.** Six paired scripts show lower modeled cost. Only one passed every answer check in both modes. |
+| 03 · Accuracy | **Partial.** The strict suite passes. Seven additional examples below need regression coverage. |
+| 04 · Scalability | **Limited evidence.** Ten workers completed a repeated local workload. Capacity under a cold cache and concurrent real conversations remains unknown. |
+| 05 · Transparency | **Partial.** All eight stages are visible. Separate measured operations, rate-card assumptions and allocated overhead in the dashboard. |
+
+This is the current assessment. The dated notes and original `809d156` audit below preserve earlier evidence. Use [the two adopted policy chapters](../data/policies.md) for answers. Earlier proposals about home-office benefits, tax-inclusive caps and city assignments are historical. The brief repeats the same five success criteria three times. They are assessed once here.
+
+### Requirement coverage
+
+| Required feature | Status and evidence | What remains |
+| --- | --- | --- |
+| 01 · Policy RAG | **Demonstrated locally.** [Ingestion](../backend/ingest.py#L123) builds 11 hashed subsections, 256-dimensional vectors and an FTS5 index. [Retrieval](../backend/retrieval.py#L92) combines cosine and BM25 ranks, then applies topic and subsection boosts. | Show a real retrieved clause and its role in the answer. Validate unseen questions against the live provider. |
+| 02 · Reimbursement first | **Implemented with policy gaps.** [Policies §§1.1–2.5](../data/policies.md) cover domestic and international travel, evidence, caps, filing, approvals, payout and fraud. | Document where to file, which fields to enter, how to correct a rejected submission and how to request a written VP exception. Specify whether and how fractional rupees are rounded at approval boundaries. |
+| 03 · Multi-turn state | **Demonstrated with failures.** [SQLite slots](../backend/engine.py#L1044) persist topic, city tier and amount. T01–T06 cover clarification, topic switches and amount carryover. | Preserve pending intent, nights and meal days through clarification. Separate browser sessions and make mode changes explicit. |
+| 04 · Full cost accounting | **Partial.** [All eight stages](../backend/engine.py#L1219) are recorded and [reconciled](../tests/eval_runner.py#L98). Stages 01 and 06 remain positive on local turns. | Separate observed usage, allocated costs and hypothetical prices. Count every search, retry and fallback. Pair each turn with its own comparator. |
+| 05 · Cost optimization | **Implemented and tested offline.** Compact slots, Lite/Strong routing, prompt pruning, local calculations, guarded cache and subsection selection are active. | Remove the redundant baseline-estimation search. Repeat the component comparisons on held-out conversations and record actual provider usage. |
+| 06 · Quality maintained | **Partial.** [40/40 cases](../tests/test_eval_suite.py) passed offline, including receipt boundaries, prompt overrides, privacy refusals and retry probes. Additional checks below found wrong totals and a false refusal. | Fix the reproduced errors, enforce session ownership, test partial failures and review both modes with a common answer rubric. |
+
+**Optional features and scope.** The [live dashboard](../static/index.html#L733) shows current and cumulative stage data. The fallback badge now distinguishes the requested and served models. Security filters run before engine inference. These controls need the scope and privacy fixes below. Defer unrelated HR modules. The brief excludes production HR/payroll integration, real employee data and custom foundation-model training. It sets no numerical INR ceiling or minimum savings percentage.
+
+### Four submission deliverables
+
+| Deliverable | Readiness | Evidence to show the judges |
+| --- | --- | --- |
+| Working prototype | **Ready for a controlled local walkthrough** | Show the four-turn example below, including which turns need retrieval and which are local. Rehearse it on the intended demo host. |
+| Transparent per-query costs | **Partial** | Show the eight stages for the same query in both modes, rate version, units, actual model and allocation assumptions. Label an unpaired request explicitly. |
+| Savings per conversation | **Offline estimate available** | Use the six-thread table below, then supply paired held-out results, completion counts, costs including failures and quality review. |
+| Optimization write-up | **Offline comparisons available** | Use the component table below with the [decision log](DECISIONS.md). Explain which change affected token count, calls or correctness. |
+
+### What worked in the rerun
+
+- The [strict suite](../tests/test_eval_suite.py) passed all 40 cases. Baseline Recall@5 was 93.78% and citation precision was 32.31%. Optimized Recall@3, Recall@4 and citation precision were each 100% on the labeled cases. The runner checks returned section identity, topic and text. These scores measure subsection selection. They cannot certify every sentence of a generated answer.
+- An in-process FastAPI run with temporary SQLite and the bundled provider returned HTTP 200 for the root page. Four requests through [dual chat](../backend/main.py#L182) produced eight ledger rows. The optimized thread went from “What's my hotel cap?” to a clarification, “Kolkata” to Metro at ₹6,500/night with two sources, “What if I stay 4 nights?” to ₹26,000 locally, and “Who approves that total?” to Finance Head after Manager sign-off.
+- Two separate sessions sharing one temporary database correctly distinguished Mumbai and Jaipur on “Hotel cap?” and ₹12,000 and ₹22,000 on “Who approves this?”. Each second context missed the cache. The earlier domestic three-night/four-meal-day error also cleared at ₹24,300. These are sequential checks. They leave concurrent writes and browser isolation unverified.
+- The [load runner](../tests/load_test.py#L45) completed 100/100 calls with 10 workers, zero exceptions, 90% cache hits, p50 210.73 ms and p95 325.52 ms. It cycles ten prompts and measures engine latency with a local provider. It does not score the answers or measure HTTP, external calls or peak production capacity.
+
+### Six scripted conversations
+
+The hackathon asks for **cost per conversation**. The 40 cases include independent probes and deliberate cache collisions. Only T01–T06 form the multi-turn slice below. Each entry pairs the same scripted turns in both modes. Costs use the common local rate assumptions described in the next section.
+
+| Thread | Turns | Baseline ₹ | RECKON ₹ | Answer checks passed, Baseline → RECKON |
+| --- | ---: | ---: | ---: | ---: |
+| T01 · Missing hotel city → Kolkata | 2 | 0.2355 | 0.0541 | 0/2 → 2/2 |
+| T02 · Bengaluru → four nights → approval | 3 | 0.3558 | 0.0830 | 1/3 → 3/3 |
+| T03 · Bengaluru meals → Jaipur meals | 4 | 0.5231 | 0.1233 | 2/4 → 4/4 |
+| T04 · Jaipur stay → payroll timing | 2 | 0.2561 | 0.0514 | 1/2 → 2/2 |
+| T05 · Lost receipt at ₹1,000 and ₹1,001 | 2 | 0.2437 | 0.0924 | 2/2 → 2/2 |
+| T06 · International bands and China lookup | 4 | 0.5255 | 0.2930 | 0/4 → 4/4 |
+| **Total** | **17** | **2.1397** | **0.6971** | **6/17 → 17/17** |
+
+Mean cost per **attempted** thread was ₹0.3566 versus ₹0.1162, a modeled 67.42% reduction. Only **1/6 versus 6/6** threads passed every answer check. T05 was the sole shared pass, with 2/2 answers on each side and 62.10% lower estimated cost. One shared pass is too little evidence for a general quality-preserving savings claim.
+
+**Why the quality gap needs independent review.** The [offline model](../tests/eval_models.py#L45) reads the optimized state and verified calculation fields. It does not reconstruct equivalent slots from the Baseline transcript. Some assertions also require particular phrasing. The suite enforces the optimized contract and reports Baseline answer failures separately. Run both providers on the same employee goals, allow necessary clarifications, and have a reviewer score amounts, eligibility, approval chain and source support without seeing the mode. Report total cost of all attempts divided by successfully resolved conversations, completion rate and critical errors together.
+
+### What the cost ledger measures
+
+The table sums the [eight configured stages](../backend/engine.py#L1219) for **76 turns per mode**. The default scenario passed **53/76 Baseline and 76/76 optimized** answer checks. Values are modeled INR from the local rerun, rounded for display.
+
+| Stage | Baseline ₹ | RECKON ₹ | Interpretation and next measurement |
+| --- | ---: | ---: | --- |
+| 01 · Ingestion | 0.00011020 | 0.00001672 | Uses 1,200 assumed tokens over 10,000 queries. Log actual changed tokens, rebuild frequency and storage. |
+| 02 · Embeddings | 0.00924120 | 0.00133362 | The same embedder gets two prices. Record provider usage or label the character estimate. |
+| 03 · Vector store | 0.09665500 | 0 | Both implementations use SQLite. The Baseline ledger adds a hypothetical Pinecone fee. |
+| 04 · Retrieval | 0.00780000 | 0.00708000 | The ledger charges 65 and 59 searches. Instrumentation counted 65 and 118 calls to hybrid search. |
+| 05 · Reranking | 12.08220000 | 0 | Both use local rank fusion. The Baseline ledger adds a hypothetical Cohere fee. |
+| 06 · Context | 0.31288250 | 0.02673920 | Uses distinct per-token assumptions. Measure context processing and avoid charging the same compute again in infrastructure. |
+| 07 · Generation | 21.40965840 | 1.23354409 | The Baseline uses a premium price even on fallback. Capture the served model, full billable usage, retries and unfinished requests per attempt. |
+| 08 · Infrastructure | 1.69556000 | 1.69556000 | Fixed ₹0.02231 per turn. State the host cost, utilization, monthly traffic and share assigned to this app. |
+| **Total** | **35.61410730** | **2.96427363** | **91.68% modeled reduction.** Two uncalled managed services explain ₹12.178855, or 37.30% of the difference. |
+
+**Common local pricing.** [The replay](audit_replay.py) uses the repository’s [optimized rate card](../backend/config.py#L61) for both modes. It prices input/output per million tokens at ₹13.94/₹55.76 for Lite and ₹69.71/₹348.53 for Strong. It uses ₹1.86 per million embedding tokens, ₹0.0008 per thousand context tokens, ₹0.00012 per observed hybrid search and the same ingestion and infrastructure assumptions. External database and reranker fees are zero in both modes. These are scenario assumptions. No vendor invoice or current market price was verified.
+
+That comparison yields **₹8.2510 versus ₹2.9714** across 76 turns, **63.99% lower** with **53/76 versus 76/76** answer checks. The Baseline repeats the current question in [history and the question field](../backend/engine.py#L1359). Removing that duplication in a separate run reduced its estimated prompt tokens from 89,200 to 88,351 and its cost to ₹8.1911. Against that cleaner Baseline the reduction was **63.72%**, with the same **53/76 versus 76/76** results.
+
+### Which optimizations made a difference
+
+Each row changes one component of the optimized run in memory. The other settings and test inputs stay fixed. Costs use common local prices. Only answer checks are comparable across these deliberately different routes. Effects overlap and cannot be summed.
+
+| Configuration | Prompt tokens | Estimated ₹ | Answer checks | What to take away |
+| --- | ---: | ---: | ---: | --- |
+| Current optimized | 33,084 | 2.9714 | 76/76 | 44 Lite, 14 Strong, 5 calculator, 1 cache hit and 12 other local turns. |
+| Strong for all 58 generations | 33,084 | 4.3857 | 76/76 | Routing has the largest modeled effect here. The mock ignores model identity, so validate quality on real models. |
+| Bypass cache reads | 33,683 | 2.9806 | 76/76 | One saved generation changed cost by ₹0.0093. Do not extrapolate the load test’s 90% hit rate to employees. |
+| Keep raw policy excerpts | 37,058 | 3.0861 | 75/76 | Pruning removed 3,974 prompt tokens. The transit answer also changed under the extractive mock. |
+| Remove subsection ranking boost | 36,335 | 3.0825 | 67/76 | Keep the boost and challenge it with unseen paraphrases. It can dominate rank fusion when an intent is misclassified. |
+| Bypass the local calculator | 36,197 | 3.2086 | 70/76 | Local math matters for totals and the follow-ups that depend on them. The separate domestic breakdown helper stays active. |
+
+An unseeded rerun of the no-boost variant passed 66/76 checks. The table uses the fixed Python hash seed below. Repeat sensitive variants across seeds and with live embeddings before drawing conclusions about ranking quality.
+
+**Efficiency opportunity.** [The optimized path](../backend/engine.py#L1644) searches once for the answer and once to estimate a hypothetical Baseline prompt. It does both before checking the cache. In dual mode one additional Baseline search runs. Use the actual paired result in dual mode and move hypothetical cost estimates out of ordinary chat. For this workload the target is 59 optimized searches instead of 118, with unchanged evidence, answers and state.
+
+### Failures outside the suite
+
+These results came from synthetic requests to the in-process FastAPI app with a temporary database and local provider. They are additional probes, excluded from the 76-turn accuracy denominator. The Jaipur follow-up used the local generation double. The remaining examples returned through local calculation, clarification or refusal.
+
+| Reproduction | What happened | Acceptance test for the fix |
+| --- | --- | --- |
+| “3 nights in Mumbai hotel without meals” | ₹23,100 and Finance Head. [The calculator](../backend/engine.py#L488) treats the word “meals” as inclusion. | ₹19,500 room ceiling, no meals, Manager if claimed in full. Repeat with “excluding meals” and “room only”. |
+| “Hotel cap for 3 nights?” → “Jaipur” | Clarifies the city, then returns ₹4,000/night and stores no total. | Save pending nights. Return ₹12,000 for three nights. “Who approves that?” must use ₹12,000. |
+| “2 nights in Mumbai hotel and 1 night in Jaipur hotel” | ₹13,000. The second leg disappears. | Show ₹13,000 + ₹4,000 = ₹17,000 or ask for clarification before computing. |
+| “2 nights in Singapore hotel with 3 days of meals” | $590. [International meal days](../backend/engine.py#L528) inherit the night count. | $440 hotel + $225 meals = $665 before conversion. Preserve the written pre-trip approval rule. |
+| “Is 2026-12-24 the claim deadline?” | Arithmetic subtraction returned 1,990 and populated the amount slot. | Treat the input as a date. Ask for trip completion if missing and leave the amount unchanged. |
+| “Can I send hotel receipts later?” | Asks which hotel tier applies. | Resolve the filing question under §2.3 and clarify any missing submission details. A city is unnecessary. |
+| “What is payroll for reimbursements?” | The privacy guard blocked a general process question. | Explain the payout rule or ask what process detail the employee needs. Keep the five private-record and override refusals intact. |
+
+### Work before judging
+
+| Priority | Work and code location | Exit condition |
+| --- | --- | --- |
+| P0 · Correct financial answers | Fix [calculation and clarification](../backend/engine.py#L443). Track pending intent, nights, meal days, eligible amount and separate trip legs. Restrict general arithmetic to clear math requests. | Add the seven probes above to regression coverage. Every critical total and required approver is correct or the system asks for a missing fact. |
+| P0 · Isolate the demo | [The UI](../static/index.html#L824) uses one demo ID. [The API](../backend/main.py#L239-L360) exposes a global ledger and accepts reset and policy changes without an application-level ownership check. Blocked text still reaches the ledger. | Bind conversations and ledger reads to their owner. Restrict administrative actions, redact private inputs and test two independent browsers. Until verified, use a controlled local demo and synthetic data. |
+| P0 · Make the comparison defensible | Give each conversation, matched turn and provider attempt an ID. [Ledger aggregation](../backend/main.py#L239) currently combines whole-mode totals and estimated equivalents. Single-mode turns can change the displayed comparison. | Pair only completed comparisons, mark missing arms unavailable, report actual demo spend separately and reconcile every stage. Label the README’s “exact cost” as a rate-card estimate. |
+| P0 · Show support and recover gracefully | [API formatting](../backend/main.py#L94) infers verification from source count. [Dual cards](../static/index.html#L1063) show only optimized citation tags. The cache badge says ₹0 although other stages remain. [Dual execution](../backend/engine.py#L1843) waits for both sides. | Display a short supporting clause and section for each arm, distinguish inference from total cost, keep a successful answer visible if its peer fails, and label the comparison incomplete. |
+| P1 · Reduce repeat work and measure scale | [Readiness checks](../backend/main.py#L50) recheck ingestion on chat. [Search](../backend/retrieval.py#L122) loads the vector rows each time. Cache lookup scans a topic. | Move sync to startup and validated updates. Measure cold and warm HTTP runs at 1, 5, 10 and 25 clients, including overlapping turns, restart and policy refresh. Record success, wrong hits, p95, throughput and cost per completion. |
+| P1 · Strengthen policy updates | [Upload](../backend/main.py#L333-L355) writes the policy before indexing succeeds. [Cap loading](../backend/engine.py#L319) has fallback values. K06 exercises a formatting change. | Validate a new snapshot and publish atomically. Test an actual cap change, deletion, missing rule and failed refresh. Preserve the prior usable version on failure. |
+| P1 · Submit independent evidence | Freeze the workload, policy hash, rates, model IDs and software versions. Hold out new conversations and separate cold and warm runs. | Include blinded answer review, no unresolved critical regressions, actual served-model usage and a limitations slide. Record a walkthrough on the submission build. |
+
+### Reproduce the evidence
+
+From the repository root in PowerShell with the project environment active, run the following commands. Python 3.11.9, NumPy 2.4.6 and the repository’s local model double were used for this review.
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+python tests/test_eval_suite.py
+python tests/load_test.py
+python temp/audit_replay.py --variants
+```
+
+After setting the seed, the first script runs the strict evaluation checks. The second measures concurrent local requests. The third prints per-stage costs, per-thread checks, route counts and comparison runs as JSON. It uses disposable SQLite files. The manual HTTP probes above can be repeated in separate fresh sessions using the listed inputs. The hosted app, linked slide deck and video, external deployment controls and paid Gemini performance were outside this repository review.
+
+**Suggested demo sequence.** Start with the tested Kolkata thread to show clarification, retrieval, calculation and approval. Open a new session for the ₹1,000 and ₹1,001 lost-receipt comparison, the only thread where both mock arms passed every turn. Show the specific receipt clause and both cost ledgers. Finish with the component table and disclose what remains unmeasured.
+
+---
+
 ## Follow-up · 26 December 2026
 
 This update covers the working tree after the evaluation overhaul. The original audit below remains a snapshot of commit `809d156`. Its policy proposals, line references, test counts and savings estimates describe the earlier build. See [current codebase context](CODEBASE_CONTEXT.md) and [verified offline results](DECISIONS.md#5-verified-offline-results--26-december-2026) for the latest evidence.

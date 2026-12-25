@@ -112,7 +112,7 @@ The previous keyword checks could accept a correct number next to the wrong appr
 
 The [evaluation runner](../tests/eval_runner.py) captures the actual ranked results before citation selection. Recall@k measures the fraction of required subsections retrieved. Citation precision measures the fraction of returned references that support the turn. The runner also checks section IDs, topics and text against the current Markdown. It scores answer assertions separately so a missing rule can be distinguished from a wrong answer with the right evidence.
 
-For each turn, the runner checks the route, provider calls, cache status and all eight charges against the SQLite ledger. The optimized total must be lower than the Baseline total for the same ordered turns within each case. During verification, deliberate changes to totals, approval tiers, citation text, context charges and cache guards triggered failures. Removing the hotel subsection reduced Recall@3 to 0.5 on a two-section question.
+For each turn, the runner checks the route, provider calls, cache status and all eight charges against the SQLite ledger. It checks that both modes covered the workload and that the optimized total is lower across the full suite. During verification, deliberate changes to totals, approval tiers, citation text, context charges and cache guards triggered failures. Removing the hotel subsection reduced Recall@3 to 0.5 on a two-section question.
 
 ---
 
@@ -142,3 +142,25 @@ python tests/load_test.py
 ```
 
 The first command prints the complete per-turn contract as JSON. For a separate live evaluation, `python tests/test_eval_suite.py --live` sends the policy and evaluation prompts to the configured Gemini provider and can incur API charges.
+
+---
+
+## 6. Hackathon requirements review · 26 December 2026
+
+The [original brief](HACKATHON_REQUIREMENTS.txt) makes cost per conversation with preserved quality the primary KPI. The [updated audit](RECKON-audit-809d156.md#requirement-coverage) reviews code at `47f9f7e`, maps all six required features and four deliverables, and keeps the original `809d156` findings for comparison. No application behavior or policy changed during this review.
+
+### Separate the enterprise scenario from locally executed work
+
+The repository’s Baseline assigns prices to hosted vector search and reranking even though both paths execute SQLite and local rank fusion. The [offline replay](audit_replay.py) preserves that scenario and calculates another estimate using common local rates, the model selected per turn and the observed number of hybrid searches. This exposed 118 optimized searches against 59 retrieval charges. The extra calls estimate a Baseline prompt before cache lookup.
+
+| Offline comparison | Baseline | RECKON | Answer checks, Baseline → RECKON |
+| --- | ---: | ---: | ---: |
+| Configured prices across 76 turns | ₹35.6141 | ₹2.9643 | 53/76 → 76/76 |
+| Common local prices across 76 turns | ₹8.2510 | ₹2.9714 | 53/76 → 76/76 |
+| Mean estimated cost per attempted T01–T06 thread | ₹0.3566 | ₹0.1162 | 6/17 → 17/17 |
+
+Only T05 passed every answer check in both modes. The offline model reads optimized state and calculation fields but does not recover equivalent context from the Baseline transcript. Preserve the [per-thread evidence](RECKON-audit-809d156.md#six-scripted-conversations) alongside the estimates. A quality-preserving savings claim still needs independent review of matched, completed conversations.
+
+### Prioritize correctness before expanding the demo
+
+Four dual-chat requests through the local FastAPI app demonstrated clarification, Kolkata lookup, a four-night calculation and approval carryover. Additional probes reproduced errors involving negated meals, multiple hotel cities, pending quantities, international meal days and dates. The [work list](RECKON-audit-809d156.md#work-before-judging) prioritizes those regressions, session isolation, paired accounting and support for displayed claims. The [component comparisons](RECKON-audit-809d156.md#which-optimizations-made-a-difference) identify routing as the largest modeled cost lever in this workload. Live model quality remains unmeasured.

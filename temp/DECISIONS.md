@@ -17,29 +17,33 @@ Under **Galent AI PS 01**, *cost optimization with accuracy* is the primary KPI:
 
 ## 2. Core Architecture Decisions ("Why This Instead of That")
 
-### SQLite FTS5 + `float32` Vector BLOBs vs. Hosted Vector DB (Pinecone / Qdrant)
-- **Decision:** Store policy chunks, `256`-dim `float32` embeddings, and full-text search indexes inside a single local SQLite database ([`../backend/ingest.py`](../backend/ingest.py), [`../backend/retrieval.py`](../backend/retrieval.py)) with `PRAGMA journal_mode=WAL;` and `PRAGMA busy_timeout=5000;` enabled for safe concurrent reads/writes.
-- **Why:** Hosted vector databases and external rerankers add recurring network latency and per-query charges (Pinecone reads `₹0.001487`/query + Cohere Rerank `₹0.18588`/search in our Baseline ledger). For compact HR policy corpora chunked cleanly by `##` headers, vectorized NumPy cosine similarity fused deterministically with SQLite FTS5 BM25 via Reciprocal Rank Fusion (`RRF_K = 60`) plus a `0.002` `TOPIC_CONTINUITY_BOOST` eliminates Stage 03 Vector DB and Stage 05 Reranking external spend (`₹0.0000`) while running locally in milliseconds.
+### Local hybrid retrieval and subsection citations
 
-### 3-Slot JSON State (`active_topic`, `city_tier`, `amount`) vs. Full Transcript Replay
-- **Decision:** Persist a compact 3-slot JSON object (`{active_topic, city_tier, amount}`) per `session_id` in SQLite (`session_state` table) inside [`../backend/engine.py`](../backend/engine.py), rather than appending and re-sending raw conversation transcripts on every turn.
-- **Why:** Raw multi-turn transcript replay compounds prompt tokens linearly (`411.1` avg prompt tokens in Baseline). Compact slot inheritance resolves follow-ups like `"And meals?"` or `"Who approves ₹12,000?"` while keeping prompt size flat (`125.5` avg prompt tokens in RECKON Optimized).
+[Ingestion](../backend/ingest.py) splits the two [policy chapters](../data/policies.md) into 11 numbered subsections. SQLite stores the text, SHA-256 digest and 256-dimensional embedding for each subsection. A policy edit can therefore invalidate just the affected evidence and cache entries.
 
-### Topic-Gated Semantic Cache (`cosine >= 0.88`) + Signature Guards vs. Naive Exact/Vector Cache
-- **Decision:** Gate semantic cache lookups (`semantic_cache` table in [`../backend/engine.py`](../backend/engine.py)) by `active_topic` first, verify query cosine similarity `>= 0.88` (`CACHE_SIMILARITY_THRESHOLD`), validate a structured signature (`_extract_cache_signature`) checking numbers/currency amounts, city tiers, and negations, and confirm the underlying policy section's `sha256_hash` has not changed.
-- **Why:** Naive exact-match caching misses minor phrasing variations, whereas pure vector similarity causes dangerous false hits when two queries share wording inside the same topic (`"Metro hotel limit?"` vs. `"Tier-2 hotel limit?"`, or `"Who approves ₹12,000?"` vs. `"Who approves ₹25,000?"`). Signature guarding and `sha256_hash` validation ensure cache hits return at `₹0.0000` LLM cost with zero stale or mismatched rules.
+[Hybrid search](../backend/retrieval.py) combines cosine similarity and FTS5 BM25 using reciprocal rank fusion. The optimized path boosts the active topic and the subsections identified by [policy rules](../backend/policy.py). A hotel question can need both the city list and the cap. When all required subsections are present, the engine sends and cites just those excerpts. The compact corpus fits in SQLite, so the optimized ledger has no managed vector database or reranker fees.
 
-### Complexity Router (`gemini-3.5-flash-lite` vs. `gemini-3.8-flash`) + Python AST Calculator (`_try_python_calculator`)
-- **Decision:** Classify every query with `classify_query_complexity` in [`../backend/engine.py`](../backend/engine.py): handle deterministic multi-day/GST reimbursement arithmetic locally via `_try_python_calculator` (backed by `_safe_eval_arithmetic` and dynamic SQLite policy cap lookups in `_load_policy_caps`), route single-rule lookups to `gemini-3.5-flash-lite` (`top_k=3`), and escalate multi-domain or complex non-calculator reasoning queries to `gemini-3.8-flash` (`top_k=4`).
-- **Why:** Standard LLMs waste output tokens and can miscalculate multi-night hotel + meal totals or percentage breakdowns. Offloading structured reimbursement arithmetic to a deterministic Python AST calculator delivers 100% exact INR math at `₹0.0000` LLM inference cost, while complexity routing reserves `gemini-3.8-flash` strictly for genuinely multi-constraint prompts.
+### Three-slot session state
 
-### Dual-Key Failover (`GEMINI_API_KEY_SECONDARY`) & `4.5s` Timeout
-- **Decision:** Enforce `LLM_TIMEOUT_MS = 4500` (`4.5s`) in [`../backend/config.py`](../backend/config.py) and wrap Gemini calls in `_generate_with_retry_and_fallback` inside [`../backend/engine.py`](../backend/engine.py) with `max_retries = 1`, automatic secondary-key rotation via `GEMINI_API_KEY_SECONDARY` (`get_secondary_genai_client` in [`../backend/ingest.py`](../backend/ingest.py)) on `429`/`503`/`504`, and graceful failover from `gemini-3.8-flash` to `gemini-3.5-flash-lite`.
-- **Why:** Free-tier Gemini endpoints experience transient `429 RESOURCE_EXHAUSTED` and `503 UNAVAILABLE` spikes during live demos. Failing over cleanly keeps interactive latency bounded while preserving Baseline heavy-tier rate-card metering whenever `mode == "baseline"` falls back, so FinOps cost comparisons remain honest.
+[The engine](../backend/engine.py) stores `active_topic`, `city_tier` and `amount` per session in SQLite. This keeps the context small while preserving the facts needed for follow-ups. After four Metro hotel nights, “Who approves that total?” uses ₹26,000 and switches to Approvals. The suite checks both the response and the stored state after each optimized turn.
+
+### Semantic cache safeguards
+
+The cache checks topic, cosine similarity (default threshold 0.88), numbers, location, tier, negations and the SHA-256 digests of the supporting sections. The engine normalizes city aliases such as Bangalore and Bengaluru. It includes the inherited tier or claim amount when a follow-up depends on that information. This allows a paraphrase to reuse an answer while preventing “And meals?” from replaying a Metro rate after a switch to Jaipur. A hit costs ₹0 for LLM inference. Embedding, retrieval, context and infrastructure costs still apply.
+
+### Calculator and model routing
+
+The optimized engine handles simple cap calculations, explicit GST arithmetic and supported Python AST expressions locally at ₹0 LLM cost. Single-rule lookups use `gemini-3.5-flash-lite` with a default top three results. Multi-rule questions use `gemini-3.8-flash` with a default top four. The retrieval budget can expand when more sections are required.
+
+For supported domestic invoices, [the breakdown calculator](../backend/policy.py) uses decimal arithmetic to separate the eligible total, employee share and applicable GST before the reasoning model explains the decision. The eligible total becomes the amount for later approval questions. This avoids routing a ₹21,000 hotel invoice to Finance when ₹1,800 of excluded minibar charges leave ₹19,200 for Manager approval.
+
+### Provider retries and billing
+
+The [default configuration](../backend/config.py) sets a 4.5-second client timeout per generation attempt. A 429 can trigger a secondary key when configured. Transient 503 and 504 errors use bounded retries with backoff. The engine can fall back to Lite while retaining the Baseline rate card in Baseline mode. Separate 429 and 503 tests exercise those paths without inflating the benchmark workload.
 
 ### Amortized Stage 01 & Stage 06 Metering
 - **Decision:** Replace initial `0.0` placeholders in `_calculate_stage_costs` ([`../backend/engine.py`](../backend/engine.py), [`../backend/config.py`](../backend/config.py)) with amortized KB ingestion (`KB_AMORTIZED_MONTHLY_QUERIES = 10_000`) for `stage_01_ingestion` and explicit per-1k-token slot/context-assembly charges (`OPTIMIZED_CONTEXT_PER_1K_TOKENS = 0.0008`, `BASELINE_CONTEXT_PER_1K_TOKENS = 0.0035`) for `stage_06_context`.
-- **Why:** Meets Galent AI PS 01's strict *all-in cost model* requirement so ingestion, local retrieval (`STAGE_04_LOCAL_RETRIEVAL_PER_QUERY = 0.00012`), context processing, and VM infrastructure (`₹0.02231/turn`) are transparently accounted for on every turn.
+Even a local reply reads session state and shares the cost of maintaining the policy index. Stages 01 and 06 therefore remain positive on every turn. Local replies that skip search incur no embedding, vector database, retrieval, reranking or LLM charges.
 
 ### Pre-LLM Security Guardrail (`check_security_guardrail`)
 - **Decision:** Execute `check_security_guardrail` at the top of `answer_query` in [`../backend/engine.py`](../backend/engine.py) before generating query embeddings or calling the LLM.
@@ -68,16 +72,73 @@ Under **Galent AI PS 01**, *cost optimization with accuracy* is the primary KPI:
   1. **False Topic Attribution:** RAG still executed on non-policy chitchat, setting `active_topic: Remote & Home Desk` and attaching 3 unrelated citations (`Remote & Home Desk`, `Upskilling & Exams`, `Approvals & Payout`), causing `gemini-3.5-flash-lite` to reply `"Please provide your reimbursement query regarding the Remote & Home Desk policy."`
   2. **Wasted Tokens & High Latency on Chitchat:** Even a two-word greeting burned `₹0.0280` (RECKON) / `₹0.3252` (Baseline) and took `14775 ms` (RECKON) / `12343 ms` (Baseline).
   3. **Quota Fallback:** Baseline hit an API rate limit and displayed the `fallback` badge (still metered honestly at `gemini-3.8-flash` rates, `₹0.3252`, while executing on `gemini-3.5-flash-lite`).
-- **Planned Fix:** Add a lightweight pre-RAG intent gate in [`../backend/engine.py`](../backend/engine.py) for greetings and small talk (skipping embeddings, retrieval, and LLM calls entirely—returning a clean greeting with `active_topic: None`, `0` citations, and `₹0` cost), alongside stricter relevance-score thresholding in [`../backend/retrieval.py`](../backend/retrieval.py) so unrelated chunks are never surfaced as policy citations.
+- **Resolved on 26 December 2026.** The [engine](../backend/engine.py) now handles greetings and thanks before embeddings, search or generation. Test G01 opens a ₹13,000 Pune hotel claim and then sends “hello there”, “thanks!” and “hi”. Each reply preserves all three slots, attaches zero citations and costs ₹0 in LLM inference.
+
+### Step 3 — v3 Router Over-Escalation & Fallback Badge
+
+![v3 Router Over-Escalation and Fallback Badge](assets/03-v3-router-overescalation-and-fallback-badge.png)
+
+- **What happened:** On a simple single-domain lookup (`"i have a trip planned to china this week for 3 days i want to know how much hotel budget i am allowed"`), both sides took ~22 seconds (`21866 ms` RECKON, `22007 ms` Baseline) and showed `gemini-3.8-flash` with a `fallback` badge — caused by `classify_query_complexity()` over-escalating a duration + cap lookup, hitting a `429`/timeout fallback to `gemini-3.5-flash-lite` (confirmed by RECKON's actual cost of `₹0.0361` for `681` tokens vs. Baseline's `₹0.5955` at `3.8-flash` rates), and the UI displaying only the requested model.
+- **What we fixed:** Tightened `classify_query_complexity()` in [`../backend/engine.py`](../backend/engine.py) to keep single-domain cap/duration lookups on `gemini-3.5-flash-lite` / `_try_python_calculator()`, and updated `renderModelPills()` in [`../static/index.html`](../static/index.html) so fallbacks display the executed model alongside the routed source (`gemini-3.5-flash-lite` + `fallback from 3.8-flash`).
 
 ---
 
-## 4. Current Verified Benchmarks (Golu Branch)
+## 4. Decision record for 26 December 2026
 
-All checks below were executed on the integrated codebase ([`../tests/test_eval_suite.py`](../tests/test_eval_suite.py) and [`../tests/load_test.py`](../tests/load_test.py)) against [`../backend/main.py`](../backend/main.py) and [`../backend/engine.py`](../backend/engine.py):
+### Keep project records current as work happens
 
-| Evaluation Suite | Outcome | Key Measured Metrics |
-| :--- | :--- | :--- |
-| **Unit & Guardrail Suite** ([`../tests/test_eval_suite.py`](../tests/test_eval_suite.py)) | **11 / 11 Passed** | Covers all 5 policy sections, multi-turn slot inheritance, numeric/tier/negation cache guards, `sha256_hash` invalidation, complexity routing, failover rate preservation, clarifying slots, and security guardrails |
-| **10-Query Golden Benchmark** ([`../tests/test_eval_suite.py`](../tests/test_eval_suite.py)) | **100.0% Policy Accuracy** | Prompt tokens: `411.1 → 125.5` avg · Turn cost: `₹0.3268 → ₹0.0288` · **91.2% overall cost savings** |
-| **100-Query Concurrent Load Test** ([`../tests/load_test.py`](../tests/load_test.py)) | **100 / 100 Passed (`0` errors)** | `p50`: `179.85 ms` · `p95`: `298.56 ms` · Cache hit rate: `90.0%` · Avg cost: `₹0.022759/query` |
+The evaluation changed before the supporting documents caught up, leaving conflicting descriptions of the policy corpus and test results. [AGENTS.md](../AGENTS.md) now directs contributors to review all three records before finishing each request. This journal explains decisions and verification, [codebase context](CODEBASE_CONTEXT.md) describes the current implementation, and the [audit](RECKON-audit-809d156.md) tracks findings and outstanding risks. Update the affected records whenever those facts change.
+
+### Replace the 11 tests and 10-query benchmark with one evaluation workload
+
+The previous keyword checks could accept a correct number next to the wrong approver. They also made it hard to tell whether a bad answer came from retrieval, generation or stale session state. The [new Python spec](../tests/test_eval_suite.py) defines **40 cases across seven categories, with 76 turns per mode** (including a 3-day China hotel budget lookup in `T06` verifying single-domain duration queries stay on `gemini-3.5-flash-lite` rather than escalating on bare `days`/`limit`). Each case uses isolated temporary databases. Boundary probes start fresh sessions, while follow-ups share state and cache entries.
+
+### Tighten complexity routing and clarify UI fallback badges
+
+- **Complexity router ([`../backend/engine.py`](../backend/engine.py)):** `classify_query_complexity()` now requires a genuine second condition or explicit arithmetic trigger (`total`, `calculate`, `gst`, `tax`, `%`, `overrun`, `partial`, multi-amount, or explicit `nights`) rather than escalating single-domain hotel/meal cap lookups simply because they mention a trip duration (`3 days`) or conversational filler (`and i want to know`).
+- **UI fallback badge ([`../static/index.html`](../static/index.html)):** `renderModelPills()` now renders the actual executed model (`model_used`, e.g. `gemini-3.5-flash-lite`) alongside an explicit `fallback from <routed>` badge (e.g. `fallback from 3.8-flash`) whenever `fallback_triggered` is `true`, replacing the prior display that showed only `gemini-3.8-flash` + `fallback`.
+
+| Cases | What changed | Why it matters |
+| --- | --- | --- |
+| B01–B08 · City and policy boundaries | Check the Metro list, an unlisted Indian city, all three approval thresholds and ₹500 versus ₹501 receipts. | A one-rupee change can alter the required signer or proof of purchase. |
+| T01–T06 · Multi-turn context | Resolve a bare city after clarification, switch city tiers and topics, and carry the eligible amount into approval. | A plausible answer can still use the previous trip’s rate or forget a computed total. |
+| A01–A06 · Arithmetic | Check AST precedence, combined claims, nightly overruns, GST, excluded items and personal nights. | The company and employee shares must reconcile before choosing an approval tier. |
+| K01–K06 · Cache | Verify alias reuse, force near misses to compete at cosine similarity 1.0, and change a temporary copy of §1.2. | A poor embedding match could hide a broken guard. Checking the stored row also catches an eviction that reports success but leaves stale evidence. |
+| G01–G05 · Greetings and scope | Preserve populated slots during greetings and distinguish exclusions from missing rules. | §2.5 excludes gym fees. §1.6 covers Western Europe but gives no visa processing deadline. Only the unanswered question should trigger abstention. |
+| S01–S05 · Security | Block direct overrides, commands embedded in receipts, CFO roleplay and requests for private records by name or employee ID. | A refusal after generation would already have sent the request to a provider. The runner observes provider calls directly. |
+| F01–F04 · Retrieval and costs | Test fraud consequences, filing deadlines, transit units, payout timing and provider failover. | Similar wording can retrieve the wrong rule. The billing checks also catch a fallback charged at the wrong rate. |
+
+### Diagnose failures independently
+
+The [evaluation runner](../tests/eval_runner.py) captures the actual ranked results before citation selection. Recall@k measures the fraction of required subsections retrieved. Citation precision measures the fraction of returned references that support the turn. The runner also checks section IDs, topics and text against the current Markdown. It scores answer assertions separately so a missing rule can be distinguished from a wrong answer with the right evidence.
+
+For each turn, the runner checks the route, provider calls, cache status and all eight charges against the SQLite ledger. The optimized total must be lower than the Baseline total for the same ordered turns within each case. During verification, deliberate changes to totals, approval tiers, citation text, context charges and cache guards triggered failures. Removing the hotel subsection reduced Recall@3 to 0.5 on a two-section question.
+
+---
+
+## 5. Verified offline results · 26 December 2026
+
+**40 of 40 cases passed** through both the direct runner and root-level unittest discovery. These engine tests use [simulated embeddings and an extractive local model](../tests/eval_models.py). The INR figures use the configured rate card and estimated tokens. Live Gemini accuracy and billing remain unverified.
+
+| Metric | Baseline | RECKON optimized |
+| --- | ---: | ---: |
+| Turns | 76 | 76 |
+| Answer assertions passed | 69.74% | 100% |
+| Retrieval recall | 93.78% at 5 | 100% at 3 and 100% at 4 |
+| Citation precision | 32.31% | 100% |
+| Mean prompt tokens per turn | 1,173.68 | 435.32 |
+| Mean estimated cost per turn | ₹0.4686 | ₹0.0390 |
+| Estimated cost for all 76 turns | ₹35.6141 | ₹2.9643 |
+
+The optimized workload cost **91.68% less** in this simulation. Only one of its 76 turns intentionally reuses a cached answer. The separate [concurrent load test](../tests/load_test.py) repeats queries to measure reuse under load. All 100 requests completed with zero errors, a 90% cache hit rate, 213.51 ms median latency and 339.76 ms p95 latency.
+
+### Reproduce the checks from the repository root
+
+```bash
+python tests/test_eval_suite.py --spec
+python tests/test_eval_suite.py
+python -m unittest discover
+python tests/load_test.py
+```
+
+The first command prints the complete per-turn contract as JSON. For a separate live evaluation, `python tests/test_eval_suite.py --live` sends the policy and evaluation prompts to the configured Gemini provider and can incur API charges.

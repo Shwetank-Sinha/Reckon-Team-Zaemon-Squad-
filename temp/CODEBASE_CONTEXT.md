@@ -1,16 +1,23 @@
-# RECKON Codebase Context (Local-Only Reference)
+# RECKON Codebase Context
 
-This file is excluded from Git via `.git/info/exclude` and `.gitignore` for local AI/LLM upload context only.
+This tracked reference describes the current working tree. See [engineering decisions](DECISIONS.md) for rationale and measured results, the [audit](RECKON-audit-809d156.md) for open findings and [AGENTS.md](../AGENTS.md) for when to update these records.
 
 ## Repository Layout
 - `backend/config.py` — Centralized env configuration, paths (`ROOT_DIR`, `DATA_DIR`, `STATIC_DIR`, `POLICIES_PATH`, `DB_PATH`), model constants (`EMBEDDING_MODEL`, `LITE_MODEL`, `STRONG_MODEL`, `BASELINE_MODEL`), thresholds (`RRF_K = 60`, `TOPIC_CONTINUITY_BOOST = 0.002`, `CACHE_SIMILARITY_THRESHOLD = 0.88`, `LLM_TIMEOUT_MS = 4500`), and INR rate card (`USD_TO_INR = 92.94`).
 - `backend/ingest.py` — `parse_policy_sections`, `ingest_policies` (256-dim embeddings + SHA-256 delta hashing + SQLite `chunks` & `chunks_fts`), `get_connection` (WAL + `busy_timeout=5000`), `get_genai_client`, `get_secondary_genai_client`.
-- `backend/retrieval.py` — `hybrid_search` combining NumPy cosine similarity and SQLite FTS5 BM25 via Reciprocal Rank Fusion (`RRF_K`) plus topic-continuity boost.
-- `backend/engine.py` — Pre-LLM `check_security_guardrail`, deterministic `_try_python_calculator` (`_safe_eval_arithmetic`, `_load_policy_caps`), `_check_clarification_needed`, 3-slot JSON session state (`{active_topic, city_tier, amount}`), topic-gated numeric/negation/SHA-256 guarded `semantic_cache`, `classify_query_complexity`, `_generate_with_retry_and_fallback`, 8-stage `_calculate_stage_costs`, `answer_query`, `run_dual_chat`, `reset_session_or_all`, and `invalidate_stale_cache`.
+- `backend/retrieval.py` — `hybrid_search` combines NumPy cosine similarity and SQLite FTS5 BM25 via reciprocal rank fusion. Optimized retrieval boosts topic continuity and relevant policy subsections.
+- `backend/policy.py` — Selects relevant subsections, recognizes specific unsupported questions and uses decimal arithmetic for supported domestic claim breakdowns.
+- `backend/engine.py` — `answer_query` handles security, greetings and known scope gaps before retrieval. Optimized mode also handles clarification and simple arithmetic locally. It retains `active_topic`, `city_tier` and `amount`, guards semantic cache reuse with context, numbers, negations and policy hashes, and routes generation to Lite or Strong. Both modes record eight cost stages in SQLite.
 - `backend/main.py` — FastAPI routes: `GET /`, `POST /api/chat`, `POST /api/chat/dual`, `GET /api/ledger`, `POST /api/reset`, `POST /api/policies/upload`.
-- `static/index.html` — Single-page Dual-Race FinOps dashboard with side-by-side Baseline vs. RECKON cards, XSS-safe Markdown rendering, 8-stage INR breakdown table, stacked cost bar, and recent telemetry.
-- `data/policies.md` — 5 HR reimbursement policy sections (`Domestic Travel & Stay`, `Remote & Home Desk`, `Upskilling & Exams`, `Local Transit & Fitness`, `Approvals & Payout`).
-- `tests/test_eval_suite.py` — 11 deterministic unit tests + 10-query Accuracy-vs-Cost benchmark runner (`--live` optional).
+- `static/index.html` — Single-page Dual-Race FinOps dashboard with side-by-side Baseline vs. RECKON cards, XSS-safe Markdown rendering, explicit `fallback from <routed>` model pills (`model_used` alongside routed model), 8-stage INR breakdown table, stacked cost bar, and recent telemetry.
+- `data/policies.md` — Two policy chapters with 11 subsections. Sections 1.1–1.6 cover domestic and international business travel. Sections 2.1–2.5 cover approvals, receipts, payouts, partial approvals, exclusions and fraud.
+- `tests/test_eval_suite.py` — Python spec for 40 cases and 76 turns per mode. Each turn defines the query, route, state, evidence and answer assertions.
+- `tests/eval_runner.py` — Replays cases in isolated SQLite databases, checks provider calls and ledger entries, and scores retrieval, citations and answers separately.
+- `tests/eval_models.py` — Local extractive model and simulated embeddings used by offline evaluation and load testing.
 - `tests/load_test.py` — 100-query concurrent SQLite WAL scalability load test.
-- `temp/DECISIONS.md` — Architecture decision log and visual build journal (`temp/assets/`).
+- `temp/assets/` — Historical UI screenshots referenced by the engineering journal.
 - `README.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `LICENSE`.
+
+## Verification from the repository root
+
+Run `python tests/test_eval_suite.py` for the offline benchmark or `python -m unittest discover` for test discovery. Use `--spec` on the evaluation script to print the expanded JSON contract. The separate `--live` option sends prompts and policy text to Gemini and can incur charges. Run `python tests/load_test.py` for the concurrent workload.

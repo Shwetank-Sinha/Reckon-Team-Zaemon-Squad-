@@ -1,5 +1,23 @@
 # RECKON | Engineering and product audit
 
+## Follow-up · 26 December 2026
+
+This update covers the working tree after the evaluation overhaul. The original audit below remains a snapshot of commit `809d156`. Its policy proposals, line references, test counts and savings estimates describe the earlier build. See [current codebase context](CODEBASE_CONTEXT.md) and [verified offline results](DECISIONS.md#5-verified-offline-results--26-december-2026) for the latest evidence.
+
+| Finding | Evidence since the audit | Remaining work |
+| --- | --- | --- |
+| Policy gaps and ambiguous scope | The [policy](../data/policies.md) now has two chapters and 11 subsections. Tests distinguish an explicit gym exclusion from an unspecified European visa processing deadline. | Keep the expected rules aligned with future policy revisions. |
+| Greetings and employee privacy | G01 verifies no search, citations or generation for greetings. S01–S05 exercise policy overrides, roleplay and private records by name and ID. | These checks do not establish authorization or session isolation for the HTTP endpoints. |
+| State and cache collisions | T01–T06 verify slot changes and K01–K06 check aliases, collisions at cosine similarity 1.0 and stale entry removal. | Recheck the original cross-session scenarios under concurrent HTTP use. |
+| Arithmetic and approvals | A01–A06 cover combined totals, GST, exclusions, excess and mixed trips. | The original “without meals” failure still needs a dedicated regression case. |
+| Evaluation, routing and cost evidence | The [new suite](../tests/test_eval_suite.py) passed 40 cases across 76 turns per mode (including `T06` verifying 3-day China hotel budget queries route to `Lite` rather than over-escalating to `3.8-flash`), and [static/index.html](../static/index.html) now renders both `model_used` and `fallback from <routed>` on quota fallbacks. | The 91.68% savings figure uses simulated providers and a modeled Baseline rate card. Live accuracy, paid usage and cost per resolved conversation remain unverified. |
+
+The [documentation workflow](../AGENTS.md) calls for a review after each request. Add dated updates when findings change and retain the evidence behind earlier conclusions.
+
+---
+
+## Original audit · 24 December 2026
+
 **Galent AI Problem Statement 01 · 24 December 2026 · main at `809d156`**
 
 [Sprint plan](#6-prioritized-24-hour-sprint) · [Cost evidence](#the-eight-stage-ledger-under-cross-examination) · [Policy decisions](#1-make-the-policy-authoritative) · [Routing and screenshots](#2-stop-wrong-answers-before-generation) · [Backend](#3-backend-retrieval-cache-and-finops) · [Test matrix](#cases-to-add-with-expected-outcomes) · [Industry comparison](#5-what-an-enterprise-stack-would-buy)

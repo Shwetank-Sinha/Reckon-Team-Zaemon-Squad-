@@ -1078,6 +1078,26 @@
       return wrap;
     }
 
+    function formatShortModel(name) {
+      return String(name || "").replace(/^gemini-/, "");
+    }
+
+    function renderModelPills(payload, defaultModel) {
+      if (payload.cache_hit) {
+        return `<span class="tag emerald" style="font-weight:600;">CACHE HIT ₹0</span><span class="tag">semantic_cache</span>`;
+      }
+      const actualModel = payload.model_used || payload.routed_model || defaultModel;
+      const routedModel = payload.routed_model || actualModel;
+      if (payload.fallback_triggered && routedModel && routedModel !== actualModel) {
+        const tooltip = `Escalated to ${routedModel}; fell back to ${actualModel}`;
+        return `<span class="tag" title="${escapeHtml(tooltip)}">${escapeHtml(actualModel)}</span><span class="tag amber" title="${escapeHtml(tooltip)}">fallback from ${escapeHtml(formatShortModel(routedModel))}</span>`;
+      }
+      if (payload.fallback_triggered) {
+        return `<span class="tag">${escapeHtml(actualModel)}</span><span class="tag amber">fallback</span>`;
+      }
+      return `<span class="tag">${escapeHtml(actualModel)}</span>`;
+    }
+
     function appendAssistantCard(primary, baselineCompare = null, dualSavings = null) {
       const stream = el("chat-messages");
       const card = document.createElement("div");
@@ -1092,16 +1112,11 @@
         baseCol.className = "dual-col dual-col-baseline";
         const bPrompt = baselineCompare.tokens?.prompt || 0;
         const bTotalTok = bPrompt + (baselineCompare.tokens?.completion || 0);
-        const bDisplayModel = baselineCompare.routed_model || "gemini-3.8-flash";
-        const bFallbackTag = baselineCompare.fallback_triggered
-          ? `<span class="tag amber" title="Quota fallback to ${escapeHtml(baselineCompare.model_used)}">fallback</span>`
-          : "";
         baseCol.innerHTML = `
           <div class="dual-col-head">
             <span class="tag amber" style="font-weight:600;">UNOPTIMIZED BASELINE</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-              <span class="tag">${escapeHtml(bDisplayModel)}</span>
-              ${bFallbackTag}
+              ${renderModelPills(baselineCompare, "gemini-3.8-flash")}
             </div>
           </div>
           <div class="dual-col-stats num">
@@ -1121,20 +1136,11 @@
         optCol.className = "dual-col dual-col-optimized";
         const oPrompt = primary.tokens?.prompt || 0;
         const oTotalTok = oPrompt + (primary.tokens?.completion || 0);
-        const oDisplayModel = primary.cache_hit ? "semantic_cache" : (primary.routed_model || primary.model_used);
-        const cachePill = primary.cache_hit
-          ? `<span class="tag emerald" style="font-weight:600;">CACHE HIT ₹0</span>`
-          : "";
-        const oFallbackTag = primary.fallback_triggered
-          ? `<span class="tag amber" title="Fallback to ${escapeHtml(primary.model_used)}">fallback</span>`
-          : "";
         optCol.innerHTML = `
           <div class="dual-col-head">
             <span class="tag emerald" style="font-weight:600;">RECKON OPTIMIZED</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-              ${cachePill}
-              <span class="tag">${escapeHtml(oDisplayModel)}</span>
-              ${oFallbackTag}
+              ${renderModelPills(primary, "gemini-3.5-flash-lite")}
             </div>
           </div>
           <div class="dual-col-stats num">
@@ -1166,16 +1172,11 @@
         singleCol.className = `dual-col ${isBase ? "dual-col-baseline" : "dual-col-optimized"}`;
         const sPrompt = primary.tokens?.prompt || 0;
         const sTotalTok = sPrompt + (primary.tokens?.completion || 0);
-        const cachePill = primary.cache_hit ? `<span class="tag emerald">CACHE HIT ₹0</span>` : "";
-        const sDisplayModel = isBase ? (primary.routed_model || "gemini-3.8-flash") : (primary.routed_model || primary.model_used);
-        const sFallbackTag = primary.fallback_triggered ? `<span class="tag amber">fallback</span>` : "";
         singleCol.innerHTML = `
           <div class="dual-col-head">
             <span class="tag ${isBase ? "amber" : "emerald"}" style="font-weight:600;">${isBase ? "UNOPTIMIZED BASELINE" : "RECKON OPTIMIZED"}</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-              ${cachePill}
-              <span class="tag">${escapeHtml(sDisplayModel)}</span>
-              ${sFallbackTag}
+              ${renderModelPills(primary, isBase ? "gemini-3.8-flash" : "gemini-3.5-flash-lite")}
               <span class="tag num">${Number(primary.latency_ms).toFixed(0)} ms</span>
               <span class="tag num"><strong>${fmtMicro(primary.total_turn_cost_inr)}</strong></span>
               <span class="tag num">${sPrompt} / ${sTotalTok} tok</span>

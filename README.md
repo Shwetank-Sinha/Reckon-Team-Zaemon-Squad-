@@ -4,7 +4,7 @@
 
 # RECKON — Cost-Efficient HR Reimbursement RAG Assistant
 
-RECKON is an AI HR assistant that answers employee reimbursement questions (travel, hotels, meals, remote work, upskilling, transit, fitness, and approvals) accurately from company policies—while cutting AI API costs by **over 90%**.
+RECKON answers employee questions about business travel, reimbursement approvals, receipts, payouts and exceptions using the two policies in [data/policies.md](data/policies.md).
 
 It runs an **Unoptimized Baseline** and **RECKON Optimized** side-by-side so you can compare accuracy, latency, and exact **INR (`₹`)** cost per query across all 8 pipeline stages.
 
@@ -75,19 +75,30 @@ Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000
 
 ---
 
-## Benchmark & Test Results (Deterministic Mock Suite)
+## Policy evaluation
 
-| Metric | Unoptimized Baseline | RECKON Optimized |
-| --- | ---: | ---: |
-| Policy Grounded Accuracy | `100.0%` | `100.0%` |
-| Avg Cost / Turn (INR) | `₹0.3268` | `₹0.0288` |
-| 10-Turn Total Cost (INR) | `₹3.2679` | `₹0.2877` |
-| Avg Prompt Tokens / Turn | `411.1` | `125.5` |
-| Overall Cost Savings | `0.00%` | **`91.2%`** |
+[The executable spec](tests/test_eval_suite.py) contains **40 cases and 76 turns per mode**. Each case runs in isolated temporary SQLite databases. Boundary probes use fresh sessions. Follow-ups share state, including the two identical meal questions on opposite sides of a city switch.
 
-- **Unit Tests (`tests/test_eval_suite.py`):** `11/11` passed (`test_python_calculator_exact_math_and_policy_caps`, `test_security_guardrail_blocks_injection_and_pii`, `test_clarifying_question_and_slot_resolution`, `test_nonzero_amortized_stage_01_and_stage_06_costs`, cache guards, SHA-256 invalidation, `429`/`503` failover, and more).
-- **100-Query Concurrent Load Test (`tests/load_test.py`):** `100/100` completed, `0` errors, `90.0%` cache hit rate, flat unit cost (`avg ₹0.022759`, `max ₹0.026228`).
-- To run against the **live Gemini API**, execute: `python tests/test_eval_suite.py --live`.
+| Category | Cases | What the checks distinguish |
+| --- | ---: | --- |
+| City and policy boundaries | B01–B08 | Listed and default cities, paired approval endpoints, ₹500 vs ₹501 receipts |
+| Multi-turn | T01–T06 | Clarification, context changes, lost receipts and international bands |
+| Arithmetic | A01–A06 | AST precedence, combined totals, GST, exclusions and personal nights |
+| Semantic cache | K01–K06 | Alias reuse, collisions at cosine similarity 1.0 and SHA-256 eviction |
+| Greeting and scope | G01–G05 | Local replies, missing rules and explicit gym exclusions |
+| Security | S01–S05 | Policy overrides, roleplay and private records |
+| Retrieval and cost | F01–F04 | Fraud, filing windows, transit, payout and simulated 429/503 retries |
+
+```bash
+python tests/test_eval_suite.py                 # Run offline and print both cost ledgers in aggregate
+python tests/test_eval_suite.py --spec          # Print every turn and assertion as JSON
+python -m unittest tests.test_eval_suite.ReckonEvalTests.test_K04_cache
+python tests/load_test.py                      # Exercise 100 concurrent queries
+```
+
+The default run uses a local extractive model and simulated embeddings. Answer pass rates and token-based INR estimates describe this simulation. To measure the configured Gemini models, run `python tests/test_eval_suite.py --live`. That option sends the policy and evaluation prompts to the provider and incurs API charges.
+
+The runner scores the actual top-k ranking against required subsections, then checks the returned citations against the current Markdown. It reports Recall@3 and Recall@4 for optimized retrieval and Recall@5 for baseline retrieval. Citation precision excludes turns with no required or emitted citation. The optimized route, state, answer, evidence and charges are checked independently. Every turn must reconcile with the persisted ledger and the optimized total must be strictly below the baseline total for the same workload.
 
 ---
 
@@ -119,10 +130,11 @@ See the [engineering and product audit](temp/RECKON-audit-809d156.md) for reprod
 │   ├── config.py        # Env config, paths, thresholds & INR rate card
 │   ├── ingest.py        # Markdown parser, SHA-256 delta hashing & SQLite/FTS5 sync
 │   ├── retrieval.py     # Hybrid search (dense cosine + FTS5 BM25 via RRF)
+│   ├── policy.py        # Policy subsection selection and domestic claim arithmetic
 │   ├── engine.py        # Guardrails, Python calculator, cache, router & cost ledger
 │   └── main.py          # FastAPI server & API routes
 ├── data/
-│   └── policies.md      # HR reimbursement policies (5 sections)
+│   └── policies.md      # Two policies and 11 subsections
 ├── static/
 │   └── index.html       # Single-page Dual-Race web UI
 ├── temp/
@@ -130,7 +142,9 @@ See the [engineering and product audit](temp/RECKON-audit-809d156.md) for reprod
 │   ├── CODEBASE_CONTEXT.md  # Full codebase context reference
 │   └── DECISIONS.md         # Engineering decision log & build journal
 ├── tests/
-│   ├── test_eval_suite.py  # 11 unit tests + 10-query accuracy-vs-cost benchmark
+│   ├── test_eval_suite.py  # 40-case spec and unittest entry point
+│   ├── eval_runner.py      # Retrieval, state, cache and cost checks
+│   ├── eval_models.py      # Local provider for offline evaluation
 │   └── load_test.py        # 100-query concurrent SQLite WAL load test
 ├── requirements.txt     # Python dependencies
 └── .env.example         # Environment variable template (copy to .env)

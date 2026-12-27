@@ -35,7 +35,7 @@ For the [audit tables](RECKON-audit-809d156.md#six-scripted-conversations), set 
 
 ### Archived local dashboard demo
 
-The attached 27 December 2026 dashboard finding is a known compound-itinerary gap: week quantities and mixed country legs are not fully parsed, and country-level India cannot safely select a domestic city tier. The intended fix is partial resolution with a focused city clarification, followed by a regression fixture before the demo video is refreshed.
+Screenshot 4 documents the original compound itinerary gap. Optimized chat now resolves supported hotel and meal rates per leg with a local SQLite policy lookup. Pending legs are saved in the nullable `session_state.pending_itinerary` column and cleared on reset or a topic switch. Compound itinerary turns bypass semantic caching. See `tests/test_itinerary.py` for offline chat coverage.
 
 The one-minute dashboard demo was archived outside this repository. It followed two turns in optimized mode; the prices shown in its ledger were estimates and provider behavior was simulated.
 

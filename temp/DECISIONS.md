@@ -206,3 +206,13 @@ Decision: fix this as a structured partial-resolution flow. Normalize week quant
 The user later confirmed the exported video was stored elsewhere. The local `video_reckon_architecture/` workspace, including MP4s, captures, renderers and soundtrack files, was deleted. The screenshot remains documented as a user-provided conversation asset because no local attachment file was available to copy into `temp/assets/`.
 
 Correction · The screenshot has since been added and renamed to [`temp/assets/04-compound-itinerary-dashboard.png`](assets/04-compound-itinerary-dashboard.png).
+
+### Compound itinerary resolution · 27 December 2026
+
+An offline replay of the original optimized path reached generation with §§1.1, 1.2, 1.6 and 2.1 after the calculator declined the week-based request. The offline provider returned Australia’s rules alone. Screenshot 4 records a separate live run that declined the whole request.
+
+The optimized engine now resolves supported lodging and meal caps per destination using an exact lookup of ingested policy sections. It keeps trip duration, hotel nights and eligible meal days distinct. It returns the supported rates and asks for the missing city or count. It applies the combined claim approval rule after identifying the costs that can be combined, keeping foreign and domestic caps in their own currencies until conversion. Pending legs live in SQLite session state and bypass the semantic cache. The ledger charges the exact local lookup at the configured retrieval rate.
+
+The T06 offline fixture previously expected itinerary days to count as both nights and meal days. It now expects supported rates with no invented quantities. The new itinerary suite covers the screenshot, a city-only reply, paraphrases, separate quantities, an unknown destination, conflicting durations, policy evidence loss, and session isolation.
+
+Verification passed offline in the focused itinerary suite (7 tests), the direct evaluation runner (40 cases), and root unittest discovery (47 tests). No live provider or billing measurements were made.

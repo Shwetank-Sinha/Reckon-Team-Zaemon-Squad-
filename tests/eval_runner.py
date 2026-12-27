@@ -112,7 +112,8 @@ def audit_costs(result, row, calls, errors):
                                     / rates.KB_AMORTIZED_MONTHLY_QUERIES, 8),
         "stage_02_embeddings": round(tokens["embed"] * embed_rate / 1_000_000, 8),
         "stage_03_vectordb": rates.BASELINE_PINECONE_PER_QUERY if baseline and tokens["embed"] else 0,
-        "stage_04_retrieval": rates.STAGE_04_LOCAL_RETRIEVAL_PER_QUERY if tokens["embed"] else 0,
+        "stage_04_retrieval": rates.STAGE_04_LOCAL_RETRIEVAL_PER_QUERY
+        if tokens["embed"] or result["routing_reason"] == "compound_itinerary" else 0,
         "stage_05_reranking": rates.BASELINE_COHERE_RERANK_PER_SEARCH if baseline and tokens["embed"] else 0,
         "stage_06_context": round(context_size / 1000 * context_rate, 8),
         "stage_08_infra": rates.INFRA_PER_TURN,
@@ -168,9 +169,12 @@ def check_route(turn, result, observed, errors):
     if result["cache_hit"] is not hit or (result["similarity_score"] is not None) != hit:
         errors.append(f"cache: expected hit={hit}, got {result['cache_hit']}")
     if not expected_calls and not hit:
+        search_stages = ("stage_02_embeddings", "stage_03_vectordb", "stage_05_reranking")
+        if turn.expected_reason != "compound_itinerary":
+            search_stages += ("stage_04_retrieval",)
         if (observed.embeddings or observed.searches or (result["sources"] and expected != "python_calculator")
-                or result["tokens"]["embed"] or any(result["costs"][stage] for stage in STAGES[1:5])):
-            errors.append("route: pre-RAG turn performed or billed a search")
+                or result["tokens"]["embed"] or any(result["costs"][stage] for stage in search_stages)):
+            errors.append("route: pre-RAG turn performed or billed unexpected search work")
     elif len(observed.embeddings) != 1 or result["costs"]["stage_04_retrieval"] <= 0:
         errors.append("route: retrieval path missing embedding or retrieval charge")
 

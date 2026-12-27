@@ -120,6 +120,116 @@ except ImportError:
 TOPIC_TRAVEL = "Domestic & International Business Travel & Stay Reimbursement"
 TOPIC_APPROVALS = "Approvals, Payouts, Receipts & Exceptions"
 
+_ITINERARY_STATE_KEY = "pending_itinerary"
+
+
+_TRIP_LOCATIONS = set(BAND_A_LOCATIONS + BAND_B_LOCATIONS + BAND_C_LOCATIONS
+                      + METRO_CITIES + TIER2_CITIES + ("india",))
+_TRIP_PLACE = "|".join(map(re.escape, sorted(_TRIP_LOCATIONS, key=lambda name: (-len(name), name))))
+_TRIP_WORD_NUMBERS = "one two three four five six seven eight nine ten eleven twelve".split()
+_TRIP_NUMBER = r"(?:\d{1,4}|" + "|".join(_TRIP_WORD_NUMBERS) + r")"
+_TRIP_COUNT = rf"({_TRIP_NUMBER})\s+(?:(hotel|meal|business|eligible)\s+)?(weeks?|days?|nights?)\b"
+_HOTEL_ONLY = r"\b(?:hotel(?:s)? only|only hotels?|without meals?|no meals?|exclude meals?)\b"
+_HOTEL_LOOKUP = r"\bhotel\s+(?:caps?|rates?|limits?)\b"
+
+
+def _trip_number(value: str) -> int:
+    return int(value) if value.isdigit() else _TRIP_WORD_NUMBERS.index(value) + 1
+
+
+def _parse_itinerary(query: str) -> dict[str, Any] | None:
+    """Bind quantities to destinations within travel clauses."""
+    text = re.sub(r"\baand\b", "and", query.lower())
+    text = re.sub(rf"\bmeals? for ({_TRIP_NUMBER}) days?\b", r"\1 meal days", text)
+    indian_cities = "|".join(map(re.escape, METRO_CITIES + TIER2_CITIES))
+    text = re.sub(rf"\b({indian_cities}),\s*india\b", r"\1", text)
+    if not re.search(r"\b(?:trip|travel|itinerary|stay\w*|spend|hotel|weeks?|days?|nights?)\b", text):
+        return None
+    legs: dict[str, dict[str, Any]] = {}
+
+    def get_leg(place: str) -> dict[str, Any]:
+        name = _extract_location_token(place) if place in _TRIP_LOCATIONS else None
+        name = name or place
+        return legs.setdefault(name, {"location": name, "counts": {}})
+
+    for place in re.finditer(rf"(?<![\w-])(?:{_TRIP_PLACE})(?![\w-])", text):
+        get_leg(place[0])
+
+    # A count group ends at its own destination. Multiple counts can precede it.
+    place_pattern = rf"(?:{_TRIP_PLACE})(?![\w-])|[a-z][a-z'-]*(?: [a-z][a-z'-]*){{0,2}}?(?=\s*(?:[,.;?!]|$|\band\b))"
+    for match in re.finditer(rf"\b(?:a few|several|some)\s+(?:days?|weeks?|nights?)\s+in\s+({place_pattern})", text):
+        get_leg(match[1])
+    group_pattern = (rf"(?<![\w.+-])(?P<counts>{_TRIP_COUNT}(?:\s*(?:,|and)\s*{_TRIP_COUNT})*)"
+                     rf"\s+(?:(?P<each>each)\s+)?(?:in|at)\s+(?P<place>{place_pattern})")
+    conflict = False
+    previous_unit = None
+    previous_end = None
+    for group in re.finditer(group_pattern, text):
+        if previous_end is not None and previous_unit:
+            # Ellipsis only inherits the unit in a directly coordinated clause.
+            between = text[previous_end:group.start()]
+            brief = re.match(rf"\s*(?:,|and)\s*({_TRIP_NUMBER})\s+in\s+({_TRIP_PLACE})(?![\w-])", between)
+            if brief:
+                get_leg(brief[2])["counts"].setdefault(previous_unit, _trip_number(brief[1]))
+        destinations = [group['place']]
+        if group['each']:
+            tail = text[group.end():]
+            while extra := re.match(rf"\s*(?:,\s*(?:and\s+)?|and\s+)({_TRIP_PLACE})(?![\w-])", tail):
+                destinations.append(extra[1])
+                tail = tail[extra.end():]
+        for destination in destinations:
+            counts = get_leg(destination)['counts']
+            for count, qualifier, unit in re.findall(_TRIP_COUNT, group['counts']):
+                unit = unit.rstrip('s')
+                key = 'meal_days' if unit == 'day' and qualifier in ('meal', 'eligible') else unit
+                value = _trip_number(count)
+                if key in counts and counts[key] != value:
+                    conflict = True
+                counts[key] = value
+                previous_unit = key
+        previous_end = group.end()
+    if previous_end is not None and previous_unit:
+        brief = re.match(rf"\s*(?:,|and)\s*({_TRIP_NUMBER})\s+in\s+({_TRIP_PLACE})(?![\w-])", text[previous_end:])
+        if brief:
+            get_leg(brief[2])["counts"].setdefault(previous_unit, _trip_number(brief[1]))
+
+    for match in re.finditer(rf"(?<![\w-])({_TRIP_PLACE})\s+for\s+{_TRIP_COUNT}", text):
+        place, count, qualifier, unit = match.groups()
+        unit = unit.rstrip("s")
+        key = "meal_days" if unit == "day" and qualifier in ("meal", "eligible") else unit
+        counts = get_leg(place)["counts"]
+        value = _trip_number(count)
+        conflict |= key in counts and counts[key] != value
+        counts[key] = value
+
+    # Preserve unknown destinations in a trip list for clarification.
+    trip_list = re.search(r"\b(?:trip|travel)\s+to\s+([^.!?;]+?)(?=\s*(?:,\s*i\b|\bfor\b|[.!?;]|$))", text)
+    if trip_list:
+        for name in re.split(r"\s*(?:,|\band\b)\s*", trip_list[1]):
+            name = name.strip()
+            if re.fullmatch(r"[a-z][a-z'-]*(?: [a-z][a-z'-]*){0,2}", name):
+                if name in _TRIP_LOCATIONS or not any(re.search(rf"\b{re.escape(loc)}\b", name) for loc in legs):
+                    get_leg(name)
+    if len(legs) < 2:
+        return None
+
+    total = re.search(rf"\b{_TRIP_NUMBER}\s+(?:weeks?|days?)\s+(?:total\b|trip\b)", text)
+    durations = [leg['counts'] for leg in legs.values()]
+    if total and all('week' in counts or 'day' in counts for counts in durations):
+        quantity, _, unit = re.match(_TRIP_COUNT, total[0]).groups()
+        conflict |= _trip_number(quantity) * (7 if unit.startswith('week') else 1) != sum(
+            counts.get('week', 0) * 7 + counts.get('day', 0) for counts in durations
+        )
+    return {"legs": list(legs.values()), "conflict": conflict,
+            "hotel_only": bool(re.search(_HOTEL_ONLY, text)
+                               or (re.search(_HOTEL_LOOKUP, text) and not re.search(r"\bmeals?\b", text))),
+            "meals_requested": bool(re.search(r"\b(?:meals?|per diem)\b", text)
+                                    and not re.search(r"\bmeal days?\b", text)),
+            "rates_only": bool(re.search(r"\b(?:rates?|limits?|per night|per day)\b", text))
+            and not bool(re.search(r"\b(?:total|calculate|estimate)\b", text)),
+            "wants_total": bool(re.search(r"\b(?:total|calculate|estimate|how much|budget)\b", text)),
+            "needs_review": bool(re.search(r"\b(?:personal|leave|overrun|spent|billed|partial|actual|inclusive)\b", text))}
+
 _DOMAIN_PATTERNS: dict[str, tuple[str, ...]] = {
     "travel": (
         "travel",
@@ -440,6 +550,125 @@ def _build_calc_sources(db_path: Path, sections: tuple[str, ...]) -> list[dict[s
     return sources
 
 
+def _itinerary_tier(place: str) -> str | None:
+    if place == "india" or place not in _TRIP_LOCATIONS:
+        return None
+    return _extract_city_tier(place)
+
+
+def _resolve_itinerary_reply(query: str, itinerary: dict[str, Any]) -> dict[str, Any] | None:
+    place = query.lower().strip(" .!?")
+    tier = _itinerary_tier(place)
+    if not tier:
+        return None
+    missing = [leg for leg in itinerary["legs"] if not _itinerary_tier(leg["location"])]
+    candidates = [leg for leg in missing
+                  if leg["location"] != "india" or tier in ("Metro", "Tier-2")]
+    if len(candidates) != 1 or len(missing) != 1:
+        return itinerary if candidates else None
+    return {**itinerary, "legs": [
+        {**leg, "location": _extract_location_token(place) or place} if leg is candidates[0] else leg
+        for leg in itinerary["legs"]
+    ]}
+
+
+def _answer_itinerary(itinerary: dict[str, Any], db_path: Path) -> tuple[str, list[dict[str, Any]], bool]:
+    legs = itinerary["legs"]
+    tiers = [_itinerary_tier(leg["location"]) for leg in legs]
+    wanted = set()
+    if any(tier and tier.startswith("Band ") for tier in tiers):
+        wanted.add("1.6")
+    if any(tier in ("Metro", "Tier-2") for tier in tiers) or any(leg["location"] == "india" for leg in legs):
+        wanted.update(("1.1", "1.2"))
+        if not itinerary["hotel_only"]:
+            wanted.add("1.3")
+    if not itinerary["rates_only"] and any(leg["counts"].get("night") for leg in legs):
+        wanted.add("2.1")
+    evidence = {section_number(source["content"]): source
+                for source in _build_calc_sources(db_path, tuple(sorted(wanted)))}
+    used = set()
+    lines = []
+    questions = []
+    subtotals: dict[str, float] = {}
+    incomplete = False
+    currency_format = {"$": _fmt_usd, "₹": _fmt_inr}
+
+    for leg, tier in zip(legs, tiers):
+        place = leg["location"].title()
+        counts = leg["counts"]
+        duration = next((f" · {counts[unit]} {unit}{'s' if counts[unit] != 1 else ''}"
+                         for unit in ("week", "day") if counts.get(unit)), "")
+        if tier is None:
+            if leg["location"] == "india":
+                if "1.1" in evidence:
+                    used.add("1.1")
+                lines.append(f"- **India{duration}:** Domestic caps depend on the city.")
+                questions.append("Which Indian city or cities will you stay in?")
+            else:
+                questions.append(f"Which city and country do you mean by {place}?")
+            incomplete = True
+            continue
+
+        intl = tier.startswith("Band ")
+        symbol = "$" if intl else "₹"
+        fmt = currency_format[symbol]
+        if not intl and "1.1" in evidence:
+            used.add("1.1")
+        label = "Metro / Tier-1" if tier == "Metro" else tier
+        details = []
+        benefits = [("Hotel", "night", "night", "1.2")]
+        if not itinerary["hotel_only"] and (not counts.get("night") or counts.get("meal_days")
+                                              or itinerary.get("meals_requested")):
+            benefits.append(("Meals", "day", "meal_days", "1.3"))
+        for benefit, unit, key, domestic_section in benefits:
+            code = "1.6" if intl else domestic_section
+            section = evidence.get(code)
+            match = re.search(rf"{re.escape(label)}\b[^\n]*?{re.escape(symbol)}([\d,]+(?:\.\d+)?)\s*/\s*{unit}\b",
+                              section["content"], re.I) if section else None
+            if not match:
+                details.append(f"{benefit.lower()} cap could not be verified against policy §{code}")
+                incomplete = True
+                continue
+            used.add(code)
+            rate = float(match[1].replace(",", ""))
+            detail = f"{benefit} cap {fmt(rate)}/{unit} (§{code})"
+            count = counts.get(key)
+            if count and not (itinerary["rates_only"] or itinerary["conflict"] or itinerary["needs_review"]):
+                amount = rate * count
+                detail += f" × {count} = {fmt(amount)}"
+                subtotals[symbol] = subtotals.get(symbol, 0) + amount
+            elif not itinerary["rates_only"]:
+                incomplete = True
+                if itinerary["wants_total"] or counts.get("night") or counts.get("meal_days"):
+                    what = "hotel nights" if key == "night" else "eligible meal days"
+                    questions.append(f"How many {what} should I use for {place}?")
+            details.append(detail)
+        lines.append(f"- **{place} ({tier}{duration}):** " + ". ".join(details) + ".")
+
+    international = evidence.get("1.6")
+    if international:
+        approval = re.search(r"Mandatory Pre-Trip Approval:\*{0,2}\s*([^\n]+)", international["content"])
+        if approval:
+            used.add("1.6")
+            lines.append(f"- **International pre-trip approval (§1.6):** {approval[1].replace('**', '')}")
+    if itinerary["conflict"]:
+        questions.insert(0, "The durations conflict. What is the correct duration for each destination?")
+    if itinerary["needs_review"]:
+        questions.append("Which nights and meal days are eligible for business reimbursement, and are you asking about a cap or an actual expense?")
+    if subtotals and not itinerary["conflict"]:
+        amounts = " and ".join(currency_format[symbol](value) for symbol, value in subtotals.items())
+        if incomplete:
+            lines.append(f"- **Subtotal for supplied counts:** {amounts}.")
+        else:
+            lines.append(f"- **Combined cap for requested items:** {amounts}.")
+            if "2.1" in evidence:
+                used.add("2.1")
+                lines.append("- Apply the approval matrix to the total eligible claim in INR (§2.1)."
+                             + (" Convert foreign receipts at the statement rate (§1.6)." if international else ""))
+    answer = "\n".join(lines + (["", *dict.fromkeys(questions)] if questions else []))
+    return answer.strip(), [source for code, source in evidence.items() if code in used], bool(questions)
+
+
 def _try_python_calculator(
     query: str,
     prev_state: dict[str, Any],
@@ -478,87 +707,6 @@ def _try_python_calculator(
         return None
 
     caps = _load_policy_caps(db_path)
-
-    # 0) Multi-leg itinerary calculation: e.g., "5 day trip 2 days in bengaluru and 3 in sydney"
-    leg_matches = re.findall(
-        r"\b(\d+(?:\.\d+)?)\s*(?:(?:business\s+)?(?:days?|nights?)\s+)?(?:in|at)\s+([a-z][a-z\s.-]{1,30}?)(?=\s*(?:,|;|\band\b|\bplus\b|\bfor\b|\bwith\b|\?|$))",
-        lower,
-    )
-    if len(leg_matches) >= 2:
-        legs: list[tuple[float, str, str]] = []
-        for raw_qty, raw_loc in leg_matches:
-            leg_tier = _extract_city_tier(raw_loc)
-            if not leg_tier:
-                legs = []
-                break
-            loc_name = (_extract_location_token(raw_loc) or raw_loc.strip()).title()
-            legs.append((float(raw_qty), leg_tier, loc_name))
-        if legs:
-            total_inr_hotel = 0.0
-            total_inr_all = 0.0
-            leg_bullets: list[str] = []
-            used_sections: set[str] = {"2.1"}
-            has_intl = False
-            has_dom = False
-            for qty, leg_tier, loc_name in legs:
-                qty_lbl = int(qty) if qty.is_integer() else qty
-                if leg_tier in ("Metro", "Tier-2"):
-                    has_dom = True
-                    used_sections.update({"1.1", "1.2", "1.3"})
-                    h_rate = caps["metro_hotel"] if leg_tier == "Metro" else caps["tier2_hotel"]
-                    m_rate = caps["metro_meals"] if leg_tier == "Metro" else caps["tier2_meals"]
-                    h_tot = qty * h_rate
-                    m_tot = qty * m_rate
-                    total_inr_hotel += h_tot
-                    total_inr_all += h_tot + m_tot
-                    leg_bullets.append(
-                        f"- **{loc_name} ({leg_tier} · {qty_lbl} nights/days):** Hotel {qty_lbl} × {_fmt_inr(h_rate)}/night = {_fmt_inr(h_tot)}; Daily Meals {qty_lbl} × {_fmt_inr(m_rate)}/day = {_fmt_inr(m_tot)} (alcohol/tobacco excluded)"
-                    )
-                else:
-                    has_intl = True
-                    used_sections.add("1.6")
-                    h_usd, m_usd = {
-                        "Band A": (caps["band_a_hotel_usd"], caps["band_a_meals_usd"]),
-                        "Band B": (caps["band_b_hotel_usd"], caps["band_b_meals_usd"]),
-                        "Band C": (caps["band_c_hotel_usd"], caps["band_c_meals_usd"]),
-                    }[leg_tier]
-                    h_tot_usd = qty * h_usd
-                    m_tot_usd = qty * m_usd
-                    h_tot_inr = h_tot_usd * caps["usd_to_inr"]
-                    m_tot_inr = m_tot_usd * caps["usd_to_inr"]
-                    total_inr_hotel += h_tot_inr
-                    total_inr_all += h_tot_inr + m_tot_inr
-                    leg_bullets.append(
-                        f"- **{loc_name} ({leg_tier} · {qty_lbl} nights/days):** Hotel {qty_lbl} × {_fmt_usd(h_usd)}/night = {_fmt_usd(h_tot_usd)} (~{_fmt_inr(h_tot_inr)}); Meals/Per Diem {qty_lbl} × {_fmt_usd(m_usd)}/day = {_fmt_usd(m_tot_usd)} (~{_fmt_inr(m_tot_inr)})"
-                    )
-            approval = _approval_tier_label(total_inr_hotel, caps)
-            intl_note = (
-                "Mandatory written pre-trip Department Head + Finance approval for international legs (no retroactive approval), plus "
-                if has_intl
-                else ""
-            )
-            leg_bullets.append(f"- **Approval Required:** {intl_note}{approval} (evaluated on total combined claim)")
-            if has_intl:
-                leg_bullets.append(
-                    f"- **FX & Night Note:** Estimated at 1 USD = ₹{caps['usd_to_inr']:.2f} (settled at corporate card/bank statement rate); assumes 1 hotel night per stated day"
-                )
-            leg_bullets.append("- **Computed By:** Deterministic Python calculator (no LLM call)")
-            ordered_secs = tuple(s for s in ("1.1", "1.2", "1.3", "1.6", "2.1") if s in used_sections)
-            headline = (
-                f"**Multi-leg hotel cap: ~{_fmt_inr(total_inr_hotel)} (with meals: ~{_fmt_inr(total_inr_all)}; {approval}).**"
-                if has_intl and has_dom
-                else f"**Multi-leg hotel cap: {_fmt_inr(total_inr_hotel)} (with meals: {_fmt_inr(total_inr_all)}; {approval}).**"
-            )
-            distinct_tiers = {lt for _, lt, _ in legs}
-            return {
-                "answer": headline + "\n" + "\n".join(leg_bullets),
-                "reason": "python_calc_multi_leg_trip",
-                "topic": TOPIC_TRAVEL,
-                "city_tier": next(iter(distinct_tiers)) if len(distinct_tiers) == 1 else None,
-                "clear_city_tier": len(distinct_tiers) > 1,
-                "amount": round(total_inr_hotel, 2),
-                "sources": _build_calc_sources(db_path, ordered_secs),
-            }
 
     # 1) Policy-aware hotel (+ optional meals) calculation: domestic OR international bands
     nights_match = re.search(r"\b(\d+(?:\.\d+)?)\s*nights?\b", lower)
@@ -810,10 +958,13 @@ def init_engine_tables(conn: sqlite3.Connection) -> None:
             active_topic TEXT,
             city_tier TEXT,
             amount REAL,
+            pending_itinerary TEXT,
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
         """
     )
+    if "pending_itinerary" not in {row[1] for row in conn.execute("PRAGMA table_info(session_state)")}:
+        conn.execute("ALTER TABLE session_state ADD COLUMN pending_itinerary TEXT")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS semantic_cache (
@@ -1127,16 +1278,19 @@ def _ensure_tables(db_path: Path) -> None:
 
 def _read_session_state(conn: sqlite3.Connection, session_id: str) -> dict[str, Any]:
     row = conn.execute(
-        "SELECT active_topic, city_tier, amount FROM session_state WHERE session_id = ?",
+        "SELECT * FROM session_state WHERE session_id = ?",
         (session_id,),
     ).fetchone()
     if not row:
         return {"active_topic": None, "city_tier": None, "amount": None}
-    return {
+    state = {
         "active_topic": row["active_topic"],
         "city_tier": row["city_tier"],
         "amount": row["amount"],
     }
+    if _ITINERARY_STATE_KEY in row.keys() and row[_ITINERARY_STATE_KEY]:
+        state[_ITINERARY_STATE_KEY] = json.loads(row[_ITINERARY_STATE_KEY])
+    return state
 
 
 def get_session_state(session_id: str, db_path: Path = DB_PATH) -> dict[str, Any]:
@@ -1157,15 +1311,17 @@ def _save_session_state(
 ) -> None:
     conn.execute(
         """
-        INSERT INTO session_state (session_id, active_topic, city_tier, amount, updated_at)
-        VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+        INSERT INTO session_state (session_id, active_topic, city_tier, amount, pending_itinerary, updated_at)
+        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
         ON CONFLICT(session_id) DO UPDATE SET
             active_topic = excluded.active_topic,
             city_tier = excluded.city_tier,
             amount = excluded.amount,
+            pending_itinerary = excluded.pending_itinerary,
             updated_at = CURRENT_TIMESTAMP
         """,
-        (session_id, state.get("active_topic"), state.get("city_tier"), state.get("amount")),
+        (session_id, state.get("active_topic"), state.get("city_tier"), state.get("amount"),
+         json.dumps(state[_ITINERARY_STATE_KEY]) if _ITINERARY_STATE_KEY in state else None),
     )
 
 
@@ -1310,6 +1466,7 @@ def _calculate_stage_costs(
     embed_tokens: int,
     baseline_prompt_tokens: int,
     baseline_completion_tokens: int,
+    policy_lookup: bool = False,
 ) -> dict[str, float]:
     monthly_q = max(1, KB_AMORTIZED_MONTHLY_QUERIES)
     baseline_stage_01 = round((KB_EST_TOKENS * BASELINE_EMBED_PER_1M / 1_000_000) / monthly_q, 8)
@@ -1373,7 +1530,7 @@ def _calculate_stage_costs(
             "stage_01_ingestion": optimized_stage_01,
             "stage_02_embeddings": 0.0 if skip_search else round(embed_tokens * OPTIMIZED_EMBED_PER_1M / 1_000_000, 8),
             "stage_03_vectordb": 0.0,
-            "stage_04_retrieval": 0.0 if skip_search else STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
+            "stage_04_retrieval": STAGE_04_LOCAL_RETRIEVAL_PER_QUERY if policy_lookup or not skip_search else 0.0,
             "stage_05_reranking": 0.0,
             "stage_06_context": optimized_stage_06,
             "stage_07_llm": llm_cost,
@@ -1539,8 +1696,24 @@ def _local_response(
     if re.fullmatch(r"(?:hi|hey|hello(?: there)?|thanks|thank you)[\s!.,?]*", query, re.I):
         reply = "You're welcome!" if query.lower().startswith("thank") else "Hello! How can I help with reimbursements?"
         return "greeting", "pre_rag_greeting", reply, state, []
-    if unsupported_question(query):
-        return "scope_guardrail", "out_of_scope", "The reimbursement policies do not specify this.", state, []
+    outside_policy = unsupported_question(query)
+    itinerary = None
+    if mode == "optimized":
+        itinerary = _parse_itinerary(query)
+        pending = state.get(_ITINERARY_STATE_KEY)
+        if itinerary is None and pending and not outside_policy:
+            itinerary = _resolve_itinerary_reply(query, pending)
+    if itinerary:
+        answer, sources, needs_reply = _answer_itinerary(itinerary, db_path)
+        if outside_policy:
+            answer += "\n\nThe policy does not specify the additional benefit or processing time requested."
+        updated = {"active_topic": TOPIC_TRAVEL, "city_tier": None, "amount": None}
+        if needs_reply:
+            updated[_ITINERARY_STATE_KEY] = itinerary
+        return "python_calculator", "compound_itinerary", answer, updated, sources
+    if outside_policy:
+        cleared = {key: value for key, value in state.items() if key != _ITINERARY_STATE_KEY}
+        return "scope_guardrail", "out_of_scope", "The reimbursement policies do not specify this.", cleared, []
     if mode != "optimized":
         return None
 
@@ -1587,6 +1760,7 @@ def answer_query(
             mode=mode, model_used=model, cache_hit=False, prompt_tokens=0, completion_tokens=0,
             embed_tokens=0, baseline_prompt_tokens=context_tokens,
             baseline_completion_tokens=_estimate_tokens(answer),
+            policy_lookup=reason == "compound_itinerary",
         )
         latency_ms = round((time.perf_counter() - t0) * 1000, 2)
         with _DB_WRITE_LOCK, contextlib.closing(get_connection(db_path)) as conn, conn:
@@ -1844,7 +2018,7 @@ def answer_query(
 
     if answer.strip("* .").casefold() == "the reimbursement policies do not specify this":
         chunks = []
-        new_state = prev_state
+        new_state = {key: value for key, value in prev_state.items() if key != _ITINERARY_STATE_KEY}
     elif calculation:
         answer = calculation + "\n" + answer
     policy_hashes = {

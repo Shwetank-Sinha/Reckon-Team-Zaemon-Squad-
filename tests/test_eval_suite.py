@@ -230,9 +230,9 @@ CASES = (
                    r"written pre.trip approval.{0,40}department head\s*(?:\+|and)\s*finance"),
                   (r"₹\d", r"\bTier-2\b"), "single_rule_lookup"),
              Turn("5 day trip 2 days in bengaluru and 3 in sydney",
-                  "calculator", TRAVEL, None, 74340.4, ("1.1", "1.2", "1.3", "1.6", "2.1"),
-                  (money(13000), r"\$660\b", r"\$225\b", r"\bBand A\b", r"\bVP\s*(?:/|or)\s*CFO approval\b"),
-                  (r"\$440\b", AUTO, r"\bTier-2\b"), "python_calc_multi_leg_trip"),
+                  "calculator", TRAVEL, None, None, ("1.1", "1.2", "1.3", "1.6"),
+                  (money(6500), r"\$220/night\b", r"\$75/day\b", r"\bBand A\b"),
+                  (r"\$440\b", AUTO, r"\bTier-2\b"), "compound_itinerary"),
          )),
 
     Case("A01", MATH, "Check one combined tier across three capped items and independently exercise AST precedence.",

@@ -470,3 +470,9 @@ The attached dashboard screenshot adds a product finding: a five-week Australia/
 The local video workspace was subsequently removed after the exported video was archived elsewhere. The screenshot could not be persisted under `temp/assets/` because the conversation attachment was not available as a filesystem file; no fabricated asset path is claimed.
 
 Correction · The screenshot is now persisted at `temp/assets/04-compound-itinerary-dashboard.png`.
+
+### Follow-up · 27 December 2026 · compound itinerary fix
+
+The committed engine’s offline replay returned only Band A even with domestic and international excerpts available. The optimized path now gives the Australia and Bangladesh caps, cites the international pre-trip rule, and asks which Indian city applies. The follow-up fixture supplies Mumbai and retains the two international legs. The earlier T06 fixture was corrected to avoid counting itinerary days as eligible hotel nights and meal days.
+
+The parser covers common itinerary phrasing and uses the repository’s destination vocabulary. Ambiguous destinations and material missing quantities require clarification. Offline runs use the local test provider and modeled costs. Live provider behavior and live billing were not measured in this follow-up.

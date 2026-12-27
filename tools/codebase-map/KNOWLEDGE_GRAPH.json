@@ -1,0 +1,4867 @@
+{
+  "nodes": [
+    {
+      "id": "backend/config.py",
+      "name": "config.py",
+      "kind": "File",
+      "path": "backend/config.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 8,
+      "group": 2
+    },
+    {
+      "id": "backend/engine.py",
+      "name": "engine.py",
+      "kind": "File",
+      "path": "backend/engine.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 50,
+      "group": 0
+    },
+    {
+      "id": "backend/ingest.py",
+      "name": "ingest.py",
+      "kind": "File",
+      "path": "backend/ingest.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 14,
+      "group": 2
+    },
+    {
+      "id": "backend/main.py",
+      "name": "main.py",
+      "kind": "File",
+      "path": "backend/main.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 19,
+      "group": 5
+    },
+    {
+      "id": "backend/policy.py",
+      "name": "policy.py",
+      "kind": "File",
+      "path": "backend/policy.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 7,
+      "group": 6
+    },
+    {
+      "id": "backend/retrieval.py",
+      "name": "retrieval.py",
+      "kind": "File",
+      "path": "backend/retrieval.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 8,
+      "group": 2
+    },
+    {
+      "id": "data/policies.md",
+      "name": "policies.md",
+      "kind": "File",
+      "path": "data/policies.md",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "static/index.html",
+      "name": "index.html",
+      "kind": "File",
+      "path": "static/index.html",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 25,
+      "group": 1
+    },
+    {
+      "id": "backend/config.py::_env_float",
+      "name": "_env_float",
+      "kind": "Function",
+      "path": "backend/config.py",
+      "start": 20,
+      "end": 22,
+      "doc": "",
+      "degree": 1,
+      "group": 2
+    },
+    {
+      "id": "backend/config.py::_env_int",
+      "name": "_env_int",
+      "kind": "Function",
+      "path": "backend/config.py",
+      "start": 25,
+      "end": 27,
+      "doc": "",
+      "degree": 1,
+      "group": 2
+    },
+    {
+      "id": "backend/config.py::_env_str",
+      "name": "_env_str",
+      "kind": "Function",
+      "path": "backend/config.py",
+      "start": 30,
+      "end": 32,
+      "doc": "",
+      "degree": 1,
+      "group": 2
+    },
+    {
+      "id": "backend/engine.py::_trip_number",
+      "name": "_trip_number",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 136,
+      "end": 137,
+      "doc": "",
+      "degree": 2,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_parse_itinerary",
+      "name": "_parse_itinerary",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 140,
+      "end": 231,
+      "doc": "Bind quantities to destinations within travel clauses.",
+      "degree": 4,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_parse_itinerary.get_leg",
+      "name": "_parse_itinerary.get_leg",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 150,
+      "end": 153,
+      "doc": "",
+      "degree": 2,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::check_security_guardrail",
+      "name": "check_security_guardrail",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 347,
+      "end": 363,
+      "doc": "Detect prompt-injection overrides and unauthorized cross-employee PII/payroll requests.",
+      "degree": 2,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_safe_eval_arithmetic",
+      "name": "_safe_eval_arithmetic",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 382,
+      "end": 412,
+      "doc": "Safely evaluate basic arithmetic expressions via Python AST (never uses eval()).",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_safe_eval_arithmetic._eval",
+      "name": "_safe_eval_arithmetic._eval",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 389,
+      "end": 404,
+      "doc": "",
+      "degree": 1,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_fmt_inr",
+      "name": "_fmt_inr",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 415,
+      "end": 419,
+      "doc": "Format INR currency cleanly without trailing .00 for whole numbers.",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_fmt_usd",
+      "name": "_fmt_usd",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 422,
+      "end": 426,
+      "doc": "Format USD currency cleanly without trailing .00 for whole numbers.",
+      "degree": 2,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_load_policy_caps",
+      "name": "_load_policy_caps",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 429,
+      "end": 514,
+      "doc": "Read live INR & international USD caps from SQLite policy chunks.",
+      "degree": 7,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_load_policy_caps._find_num",
+      "name": "_load_policy_caps._find_num",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 456,
+      "end": 458,
+      "doc": "",
+      "degree": 1,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_approval_tier_label",
+      "name": "_approval_tier_label",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 517,
+      "end": 524,
+      "doc": "",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_build_calc_sources",
+      "name": "_build_calc_sources",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 527,
+      "end": 550,
+      "doc": "Only cite the subsections actually used in the calculation.",
+      "degree": 6,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_itinerary_tier",
+      "name": "_itinerary_tier",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 553,
+      "end": 556,
+      "doc": "",
+      "degree": 4,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_resolve_itinerary_reply",
+      "name": "_resolve_itinerary_reply",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 559,
+      "end": 572,
+      "doc": "",
+      "degree": 4,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_answer_itinerary",
+      "name": "_answer_itinerary",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 575,
+      "end": 669,
+      "doc": "",
+      "degree": 5,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_try_python_calculator",
+      "name": "_try_python_calculator",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 672,
+      "end": 900,
+      "doc": "Resolve deterministic policy and arithmetic calculations in Python (₹0 LLM cost).",
+      "degree": 9,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_check_clarification_needed",
+      "name": "_check_clarification_needed",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 903,
+      "end": 922,
+      "doc": "Ask a targeted clarifying question when a required slot (city_tier / band) is missing.",
+      "degree": 3,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::invalidate_stale_cache",
+      "name": "invalidate_stale_cache",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 925,
+      "end": 948,
+      "doc": "Remove semantic_cache rows whose referenced policy chunk hashes no longer match.",
+      "degree": 6,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::init_engine_tables",
+      "name": "init_engine_tables",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 951,
+      "end": 1022,
+      "doc": "Create session_state, semantic_cache, chat_history, and cost_ledger tables.",
+      "degree": 12,
+      "group": 0
+    },
+    {
+      "id": "sqlite::session_state",
+      "name": "session_state",
+      "kind": "Table",
+      "path": "backend/engine.py",
+      "start": 955,
+      "end": 964,
+      "doc": "",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "sqlite::semantic_cache",
+      "name": "semantic_cache",
+      "kind": "Table",
+      "path": "backend/engine.py",
+      "start": 969,
+      "end": 981,
+      "doc": "",
+      "degree": 5,
+      "group": 0
+    },
+    {
+      "id": "sqlite::chat_history",
+      "name": "chat_history",
+      "kind": "Table",
+      "path": "backend/engine.py",
+      "start": 984,
+      "end": 992,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "sqlite::cost_ledger",
+      "name": "cost_ledger",
+      "kind": "Table",
+      "path": "backend/engine.py",
+      "start": 995,
+      "end": 1020,
+      "doc": "",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_estimate_tokens",
+      "name": "_estimate_tokens",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1025,
+      "end": 1026,
+      "doc": "",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_is_quota_429_error",
+      "name": "_is_quota_429_error",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1029,
+      "end": 1036,
+      "doc": "Return True specifically for HTTP 429 / RESOURCE_EXHAUSTED quota errors.",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_is_retryable_genai_error",
+      "name": "_is_retryable_genai_error",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1039,
+      "end": 1062,
+      "doc": "Return True for HTTP 429, 503 (UNAVAILABLE), 504 (DEADLINE_EXCEEDED), or timeouts.",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_call_generate_with_timeout",
+      "name": "_call_generate_with_timeout",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1065,
+      "end": 1088,
+      "doc": "Enforce exact client-side timeout while respecting Gemini's >=10s server deadline floor.",
+      "degree": 2,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_generate_with_retry_and_fallback",
+      "name": "_generate_with_retry_and_fallback",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1091,
+      "end": 1162,
+      "doc": "Call Gemini with secondary-key 429 retry, backoff on 503/504, and LITE_MODEL fallback.",
+      "degree": 6,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_match_word_list",
+      "name": "_match_word_list",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1165,
+      "end": 1170,
+      "doc": "Return the longest matching term using word boundaries to prevent substring false positives.",
+      "degree": 5,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_extract_city_tier",
+      "name": "_extract_city_tier",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1173,
+      "end": 1215,
+      "doc": "",
+      "degree": 8,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_extract_location_token",
+      "name": "_extract_location_token",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1218,
+      "end": 1225,
+      "doc": "Return canonical matched city or country name (if explicitly mentioned) for cache isolation.",
+      "degree": 6,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_embedding_query",
+      "name": "_embedding_query",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1228,
+      "end": 1243,
+      "doc": "Canonicalize simple city/rate paraphrases, keeping qualifiers and amounts intact.",
+      "degree": 4,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_extract_amount",
+      "name": "_extract_amount",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1246,
+      "end": 1255,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_extract_cache_signature",
+      "name": "_extract_cache_signature",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1258,
+      "end": 1268,
+      "doc": "Extract normalized numbers, city_tier/band, location entity, and negations to prevent cache collisions.",
+      "degree": 4,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::_ensure_tables",
+      "name": "_ensure_tables",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1274,
+      "end": 1276,
+      "doc": "",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_read_session_state",
+      "name": "_read_session_state",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1279,
+      "end": 1293,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::get_session_state",
+      "name": "get_session_state",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1296,
+      "end": 1306,
+      "doc": "Load compact JSON slot state for a session.",
+      "degree": 5,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_save_session_state",
+      "name": "_save_session_state",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1309,
+      "end": 1325,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_update_slot_state",
+      "name": "_update_slot_state",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1328,
+      "end": 1337,
+      "doc": "",
+      "degree": 5,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::classify_query_complexity",
+      "name": "classify_query_complexity",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1340,
+      "end": 1394,
+      "doc": "Route single-rule lookups to LITE_MODEL and multi-step/multi-domain queries to STRONG_MODEL.",
+      "degree": 2,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_load_current_policy_hashes",
+      "name": "_load_current_policy_hashes",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1397,
+      "end": 1401,
+      "doc": "",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_lookup_semantic_cache",
+      "name": "_lookup_semantic_cache",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1404,
+      "end": 1456,
+      "doc": "Filter cache by active_topic, cosine >= threshold, numeric/negation guard, and SHA-256 validity.",
+      "degree": 4,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_calculate_stage_costs",
+      "name": "_calculate_stage_costs",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1459,
+      "end": 1551,
+      "doc": "",
+      "degree": 2,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_prune_chunk_for_optimized",
+      "name": "_prune_chunk_for_optimized",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1554,
+      "end": 1560,
+      "doc": "Strip redundant markdown boilerplate while preserving exact rules, amounts, and exclusions.",
+      "degree": 2,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_build_optimized_prompt",
+      "name": "_build_optimized_prompt",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1571,
+      "end": 1597,
+      "doc": "",
+      "degree": 4,
+      "group": 4
+    },
+    {
+      "id": "backend/engine.py::_build_baseline_prompt",
+      "name": "_build_baseline_prompt",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1600,
+      "end": 1615,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "name": "_measure_baseline_prompt_tokens",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1618,
+      "end": 1636,
+      "doc": "Measure real baseline prompt tokens using top-5 unpruned chunks + transcript.",
+      "degree": 5,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_record_cost_ledger",
+      "name": "_record_cost_ledger",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1639,
+      "end": 1686,
+      "doc": "",
+      "degree": 3,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::_local_response",
+      "name": "_local_response",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1689,
+      "end": 1732,
+      "doc": "Make all pre-embedding decisions before starting a provider client.",
+      "degree": 10,
+      "group": 3
+    },
+    {
+      "id": "backend/engine.py::answer_query",
+      "name": "answer_query",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 1735,
+      "end": 2101,
+      "doc": "Execute either optimized RAG (state + guarded cache + routing) or baseline RAG.",
+      "degree": 34,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::run_dual_chat",
+      "name": "run_dual_chat",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 2104,
+      "end": 2151,
+      "doc": "Run baseline and optimized pipelines concurrently in isolated session namespaces.",
+      "degree": 5,
+      "group": 0
+    },
+    {
+      "id": "backend/engine.py::reset_session_or_all",
+      "name": "reset_session_or_all",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 2154,
+      "end": 2192,
+      "doc": "Reset session namespaces or wipe all telemetry/cache tables while preserving KB chunks.",
+      "degree": 9,
+      "group": 0
+    },
+    {
+      "id": "backend/ingest.py::get_genai_client",
+      "name": "get_genai_client",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 38,
+      "end": 46,
+      "doc": "Load .env and return an authenticated primary Google GenAI client.",
+      "degree": 4,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::get_secondary_genai_client",
+      "name": "get_secondary_genai_client",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 49,
+      "end": 55,
+      "doc": "Load .env and return an optional secondary Google GenAI client for 429 failover.",
+      "degree": 2,
+      "group": 0
+    },
+    {
+      "id": "backend/ingest.py::get_connection",
+      "name": "get_connection",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 58,
+      "end": 65,
+      "doc": "Open a thread-safe WAL SQLite connection with busy timeout.",
+      "degree": 13,
+      "group": 0
+    },
+    {
+      "id": "backend/ingest.py::init_db",
+      "name": "init_db",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 68,
+      "end": 94,
+      "doc": "Create the chunks table and FTS5 virtual table if they do not exist.",
+      "degree": 5,
+      "group": 2
+    },
+    {
+      "id": "sqlite::chunks",
+      "name": "chunks",
+      "kind": "Table",
+      "path": "backend/ingest.py",
+      "start": 71,
+      "end": 82,
+      "doc": "",
+      "degree": 6,
+      "group": 2
+    },
+    {
+      "id": "sqlite::chunks_fts",
+      "name": "chunks_fts",
+      "kind": "Table",
+      "path": "backend/ingest.py",
+      "start": 85,
+      "end": 92,
+      "doc": "",
+      "degree": 4,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::l2_normalize",
+      "name": "l2_normalize",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 97,
+      "end": 103,
+      "doc": "L2-normalize a vector as float32 so dot product equals cosine similarity.",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::embed_text",
+      "name": "embed_text",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 106,
+      "end": 115,
+      "doc": "Embed text with gemini-embedding-001 truncated to 256 dims and L2-normalized.",
+      "degree": 5,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::_slugify_topic",
+      "name": "_slugify_topic",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 118,
+      "end": 120,
+      "doc": "",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::parse_policy_sections",
+      "name": "parse_policy_sections",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 123,
+      "end": 182,
+      "doc": "Split markdown text by ## domain headers and ### subsection headers into hashed chunks.",
+      "degree": 4,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::parse_policy_sections.flush_chunk",
+      "name": "parse_policy_sections.flush_chunk",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 131,
+      "end": 160,
+      "doc": "",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::_upsert_fts_row",
+      "name": "_upsert_fts_row",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 185,
+      "end": 192,
+      "doc": "",
+      "degree": 3,
+      "group": 2
+    },
+    {
+      "id": "backend/ingest.py::ingest_policies",
+      "name": "ingest_policies",
+      "kind": "Function",
+      "path": "backend/ingest.py",
+      "start": 195,
+      "end": 274,
+      "doc": "Parse policies.md, skip unchanged sections via SHA-256, and embed updates.",
+      "degree": 12,
+      "group": 2
+    },
+    {
+      "id": "backend/main.py::_ensure_kb_ready",
+      "name": "_ensure_kb_ready",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 50,
+      "end": 56,
+      "doc": "Ensure SQLite tables exist and sync policies.md via SHA-256 delta ingestion.",
+      "degree": 7,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::lifespan",
+      "name": "lifespan",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 59,
+      "end": 65,
+      "doc": "",
+      "degree": 2,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::ChatRequest",
+      "name": "ChatRequest",
+      "kind": "Class",
+      "path": "backend/main.py",
+      "start": 72,
+      "end": 75,
+      "doc": "",
+      "degree": 1,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::DualChatRequest",
+      "name": "DualChatRequest",
+      "kind": "Class",
+      "path": "backend/main.py",
+      "start": 78,
+      "end": 80,
+      "doc": "",
+      "degree": 1,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::ResetRequest",
+      "name": "ResetRequest",
+      "kind": "Class",
+      "path": "backend/main.py",
+      "start": 83,
+      "end": 86,
+      "doc": "",
+      "degree": 1,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::PolicyUploadRequest",
+      "name": "PolicyUploadRequest",
+      "kind": "Class",
+      "path": "backend/main.py",
+      "start": 89,
+      "end": 91,
+      "doc": "",
+      "degree": 1,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::_format_chat_response",
+      "name": "_format_chat_response",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 94,
+      "end": 125,
+      "doc": "",
+      "degree": 3,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::_raise_http_for_engine_error",
+      "name": "_raise_http_for_engine_error",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 128,
+      "end": 147,
+      "doc": "",
+      "degree": 4,
+      "group": 2
+    },
+    {
+      "id": "backend/main.py::serve_index",
+      "name": "serve_index",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 150,
+      "end": 156,
+      "doc": "Serve the single-page RECKON UI.",
+      "route": "GET /",
+      "degree": 2,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::favicon",
+      "name": "favicon",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 159,
+      "end": 162,
+      "doc": "Prevent browser 404 console noise for favicon requests.",
+      "route": "GET /favicon.ico",
+      "degree": 1,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::chat",
+      "name": "chat",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 165,
+      "end": 183,
+      "doc": "Answer an HR reimbursement query in single mode ('optimized' or 'baseline').",
+      "route": "POST /api/chat",
+      "degree": 6,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::chat_dual",
+      "name": "chat_dual",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 186,
+      "end": 211,
+      "doc": "Run both Baseline and RECKON Optimized concurrently on the exact same query.",
+      "route": "POST /api/chat/dual",
+      "degree": 6,
+      "group": 5
+    },
+    {
+      "id": "backend/main.py::_build_mode_ledger_summary",
+      "name": "_build_mode_ledger_summary",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 214,
+      "end": 240,
+      "doc": "",
+      "degree": 2,
+      "group": 0
+    },
+    {
+      "id": "backend/main.py::get_ledger",
+      "name": "get_ledger",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 243,
+      "end": 324,
+      "doc": "Return recent cost_ledger turns, aggregate summary, and split dual_summary ledgers.",
+      "route": "GET /api/ledger",
+      "degree": 6,
+      "group": 0
+    },
+    {
+      "id": "backend/main.py::reset_session",
+      "name": "reset_session",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 327,
+      "end": 334,
+      "doc": "Reset active session namespaces or wipe all telemetry/cache tables while keeping KB chunks.",
+      "route": "POST /api/reset",
+      "degree": 3,
+      "group": 1
+    },
+    {
+      "id": "backend/main.py::upload_policies",
+      "name": "upload_policies",
+      "kind": "Function",
+      "path": "backend/main.py",
+      "start": 337,
+      "end": 364,
+      "doc": "Upload updated markdown policies, delta-re-embed changed sections, and evict stale cache.",
+      "route": "POST /api/policies/upload",
+      "degree": 5,
+      "group": 2
+    },
+    {
+      "id": "backend/policy.py::section_number",
+      "name": "section_number",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 10,
+      "end": 12,
+      "doc": "",
+      "degree": 7,
+      "group": 4
+    },
+    {
+      "id": "backend/policy.py::policy_sections",
+      "name": "policy_sections",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 15,
+      "end": 64,
+      "doc": "Prefer complete sets of related rules over repeated hits on the same topic.\n\nEmpty hints leave ranking to hybrid search. Numbers identify headings, never\nanswer values. A named city needs classification; an explicit tier doesn't.",
+      "degree": 3,
+      "group": 6
+    },
+    {
+      "id": "backend/policy.py::policy_sections.has",
+      "name": "policy_sections.has",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 23,
+      "end": 24,
+      "doc": "",
+      "degree": 1,
+      "group": 6
+    },
+    {
+      "id": "backend/policy.py::unsupported_question",
+      "name": "unsupported_question",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 67,
+      "end": 72,
+      "doc": "Avoid treating a keyword such as 'travel' as evidence of an unrelated benefit or SLA.",
+      "degree": 2,
+      "group": 3
+    },
+    {
+      "id": "backend/policy.py::Breakdown",
+      "name": "Breakdown",
+      "kind": "Class",
+      "path": "backend/policy.py",
+      "start": 75,
+      "end": 88,
+      "doc": "",
+      "degree": 3,
+      "group": 6
+    },
+    {
+      "id": "backend/policy.py::Breakdown.render",
+      "name": "Breakdown.render",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 81,
+      "end": 88,
+      "doc": "",
+      "degree": 2,
+      "group": 6
+    },
+    {
+      "id": "backend/policy.py::Breakdown.render.format_money",
+      "name": "Breakdown.render.format_money",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 82,
+      "end": 83,
+      "doc": "",
+      "degree": 1,
+      "group": 6
+    },
+    {
+      "id": "backend/policy.py::domestic_breakdown",
+      "name": "domestic_breakdown",
+      "kind": "Function",
+      "path": "backend/policy.py",
+      "start": 91,
+      "end": 154,
+      "doc": "Compute unambiguous invoice arithmetic for the reasoning model.\n\nUnsupported combinations stay with the model. In particular do not multiply\na whole invoice by its night count, assume every night is business, or\napply an unstated GST rate.",
+      "degree": 3,
+      "group": 6
+    },
+    {
+      "id": "backend/retrieval.py::_sanitize_fts_query",
+      "name": "_sanitize_fts_query",
+      "kind": "Function",
+      "path": "backend/retrieval.py",
+      "start": 43,
+      "end": 47,
+      "doc": "Normalize comma-formatted numbers and join terms with OR for safe FTS5 MATCH queries.",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "backend/retrieval.py::_dense_ranks",
+      "name": "_dense_ranks",
+      "kind": "Function",
+      "path": "backend/retrieval.py",
+      "start": 50,
+      "end": 68,
+      "doc": "Compute exact cosine similarity via matrix multiplication on L2-normalized vectors.",
+      "degree": 2,
+      "group": 2
+    },
+    {
+      "id": "backend/retrieval.py::_bm25_ranks",
+      "name": "_bm25_ranks",
+      "kind": "Function",
+      "path": "backend/retrieval.py",
+      "start": 71,
+      "end": 89,
+      "doc": "Query SQLite FTS5 using BM25 (more negative score = stronger keyword match).",
+      "degree": 3,
+      "group": 2
+    },
+    {
+      "id": "backend/retrieval.py::hybrid_search",
+      "name": "hybrid_search",
+      "kind": "Function",
+      "path": "backend/retrieval.py",
+      "start": 92,
+      "end": 195,
+      "doc": "Run dense + FTS5 BM25 hybrid retrieval with RRF and active-topic continuity boost.",
+      "degree": 11,
+      "group": 2
+    },
+    {
+      "id": "static/index.html::safeNum",
+      "name": "safeNum",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 843,
+      "end": 846,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::fmtMicro",
+      "name": "fmtMicro",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 847,
+      "end": 847,
+      "doc": "",
+      "degree": 7,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::el",
+      "name": "el",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 848,
+      "end": 848,
+      "doc": "",
+      "degree": 16,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::fetchJson",
+      "name": "fetchJson",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 850,
+      "end": 865,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::scrollChatToBottom",
+      "name": "scrollChatToBottom",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 867,
+      "end": 872,
+      "doc": "",
+      "degree": 5,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::showError",
+      "name": "showError",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 874,
+      "end": 883,
+      "doc": "",
+      "degree": 5,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::updateStatePills",
+      "name": "updateStatePills",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 885,
+      "end": 889,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderStackedBars",
+      "name": "renderStackedBars",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 891,
+      "end": 920,
+      "doc": "",
+      "degree": 6,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderStackedBars.buckets",
+      "name": "renderStackedBars.buckets",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 892,
+      "end": 903,
+      "doc": "",
+      "degree": 1,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderStackedBars.draw",
+      "name": "renderStackedBars.draw",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 909,
+      "end": 915,
+      "doc": "",
+      "degree": 3,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderDualStageTable",
+      "name": "renderDualStageTable",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 922,
+      "end": 973,
+      "doc": "",
+      "degree": 5,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::appendUserMessage",
+      "name": "appendUserMessage",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 975,
+      "end": 985,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::escapeHtml",
+      "name": "escapeHtml",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 987,
+      "end": 994,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::formatInlineMarkdown",
+      "name": "formatInlineMarkdown",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 996,
+      "end": 1000,
+      "doc": "",
+      "degree": 2,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderMarkdown",
+      "name": "renderMarkdown",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1002,
+      "end": 1061,
+      "doc": "",
+      "degree": 6,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderMarkdown.flushPara",
+      "name": "renderMarkdown.flushPara",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1008,
+      "end": 1013,
+      "doc": "",
+      "degree": 1,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderMarkdown.flushList",
+      "name": "renderMarkdown.flushList",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1015,
+      "end": 1020,
+      "doc": "",
+      "degree": 1,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::buildCitationTags",
+      "name": "buildCitationTags",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1063,
+      "end": 1079,
+      "doc": "",
+      "degree": 2,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::formatShortModel",
+      "name": "formatShortModel",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1081,
+      "end": 1083,
+      "doc": "",
+      "degree": 2,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::renderModelPills",
+      "name": "renderModelPills",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1085,
+      "end": 1103,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::appendAssistantCard",
+      "name": "appendAssistantCard",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1105,
+      "end": 1202,
+      "doc": "",
+      "degree": 8,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::refreshLedger",
+      "name": "refreshLedger",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1204,
+      "end": 1246,
+      "doc": "",
+      "degree": 11,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::showLoadingCard",
+      "name": "showLoadingCard",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1248,
+      "end": 1260,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::removeLoadingCard",
+      "name": "removeLoadingCard",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1262,
+      "end": 1265,
+      "doc": "",
+      "degree": 3,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::setControlsDisabled",
+      "name": "setControlsDisabled",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1267,
+      "end": 1272,
+      "doc": "",
+      "degree": 4,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::sendQuery",
+      "name": "sendQuery",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1274,
+      "end": 1335,
+      "doc": "",
+      "degree": 14,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::setMode",
+      "name": "setMode",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1337,
+      "end": 1351,
+      "doc": "",
+      "degree": 2,
+      "group": 1
+    },
+    {
+      "id": "static/index.html::performReset",
+      "name": "performReset",
+      "kind": "JavaScript",
+      "path": "static/index.html",
+      "start": 1379,
+      "end": 1406,
+      "doc": "",
+      "degree": 8,
+      "group": 1
+    }
+  ],
+  "edges": [
+    {
+      "source": "backend/config.py",
+      "target": "data/policies.md",
+      "kind": "references",
+      "lines": [
+        13
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/config.py",
+      "target": "backend/config.py::_env_float",
+      "kind": "defines",
+      "lines": [
+        20
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/config.py",
+      "target": "backend/config.py::_env_int",
+      "kind": "defines",
+      "lines": [
+        25
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/config.py",
+      "target": "backend/config.py::_env_str",
+      "kind": "defines",
+      "lines": [
+        30
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        26,
+        73
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/ingest.py",
+      "kind": "imports",
+      "lines": [
+        63,
+        110
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/retrieval.py",
+      "kind": "imports",
+      "lines": [
+        70,
+        117
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/policy.py",
+      "kind": "imports",
+      "lines": [
+        71,
+        118
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_trip_number",
+      "kind": "defines",
+      "lines": [
+        136
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_parse_itinerary",
+      "kind": "defines",
+      "lines": [
+        140
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_parse_itinerary",
+      "target": "backend/engine.py::_parse_itinerary.get_leg",
+      "kind": "defines",
+      "lines": [
+        150
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::check_security_guardrail",
+      "kind": "defines",
+      "lines": [
+        347
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_safe_eval_arithmetic",
+      "kind": "defines",
+      "lines": [
+        382
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_safe_eval_arithmetic",
+      "target": "backend/engine.py::_safe_eval_arithmetic._eval",
+      "kind": "defines",
+      "lines": [
+        389
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_fmt_inr",
+      "kind": "defines",
+      "lines": [
+        415
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_fmt_usd",
+      "kind": "defines",
+      "lines": [
+        422
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_load_policy_caps",
+      "kind": "defines",
+      "lines": [
+        429
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_policy_caps",
+      "target": "backend/engine.py::_load_policy_caps._find_num",
+      "kind": "defines",
+      "lines": [
+        456
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_approval_tier_label",
+      "kind": "defines",
+      "lines": [
+        517
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_build_calc_sources",
+      "kind": "defines",
+      "lines": [
+        527
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_itinerary_tier",
+      "kind": "defines",
+      "lines": [
+        553
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_resolve_itinerary_reply",
+      "kind": "defines",
+      "lines": [
+        559
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_answer_itinerary",
+      "kind": "defines",
+      "lines": [
+        575
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_try_python_calculator",
+      "kind": "defines",
+      "lines": [
+        672
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_check_clarification_needed",
+      "kind": "defines",
+      "lines": [
+        903
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::invalidate_stale_cache",
+      "kind": "defines",
+      "lines": [
+        925
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "defines",
+      "lines": [
+        951
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "sqlite::session_state",
+      "kind": "creates",
+      "lines": [
+        955
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "sqlite::semantic_cache",
+      "kind": "creates",
+      "lines": [
+        969
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "sqlite::chat_history",
+      "kind": "creates",
+      "lines": [
+        984
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "sqlite::cost_ledger",
+      "kind": "creates",
+      "lines": [
+        995
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_estimate_tokens",
+      "kind": "defines",
+      "lines": [
+        1025
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_is_quota_429_error",
+      "kind": "defines",
+      "lines": [
+        1029
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_is_retryable_genai_error",
+      "kind": "defines",
+      "lines": [
+        1039
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_call_generate_with_timeout",
+      "kind": "defines",
+      "lines": [
+        1065
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_generate_with_retry_and_fallback",
+      "kind": "defines",
+      "lines": [
+        1091
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_match_word_list",
+      "kind": "defines",
+      "lines": [
+        1165
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "defines",
+      "lines": [
+        1173
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_extract_location_token",
+      "kind": "defines",
+      "lines": [
+        1218
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_embedding_query",
+      "kind": "defines",
+      "lines": [
+        1228
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_extract_amount",
+      "kind": "defines",
+      "lines": [
+        1246
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_extract_cache_signature",
+      "kind": "defines",
+      "lines": [
+        1258
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_ensure_tables",
+      "kind": "defines",
+      "lines": [
+        1274
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_read_session_state",
+      "kind": "defines",
+      "lines": [
+        1279
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::get_session_state",
+      "kind": "defines",
+      "lines": [
+        1296
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_save_session_state",
+      "kind": "defines",
+      "lines": [
+        1309
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_update_slot_state",
+      "kind": "defines",
+      "lines": [
+        1328
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::classify_query_complexity",
+      "kind": "defines",
+      "lines": [
+        1340
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_load_current_policy_hashes",
+      "kind": "defines",
+      "lines": [
+        1397
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_lookup_semantic_cache",
+      "kind": "defines",
+      "lines": [
+        1404
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_calculate_stage_costs",
+      "kind": "defines",
+      "lines": [
+        1459
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_prune_chunk_for_optimized",
+      "kind": "defines",
+      "lines": [
+        1554
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_build_optimized_prompt",
+      "kind": "defines",
+      "lines": [
+        1571
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_build_baseline_prompt",
+      "kind": "defines",
+      "lines": [
+        1600
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "kind": "defines",
+      "lines": [
+        1618
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_record_cost_ledger",
+      "kind": "defines",
+      "lines": [
+        1639
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_local_response",
+      "kind": "defines",
+      "lines": [
+        1689
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::answer_query",
+      "kind": "defines",
+      "lines": [
+        1735
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::run_dual_chat",
+      "kind": "defines",
+      "lines": [
+        2104
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::reset_session_or_all",
+      "kind": "defines",
+      "lines": [
+        2154
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        19,
+        28
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::get_genai_client",
+      "kind": "defines",
+      "lines": [
+        38
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::get_secondary_genai_client",
+      "kind": "defines",
+      "lines": [
+        49
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "defines",
+      "lines": [
+        58
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::init_db",
+      "kind": "defines",
+      "lines": [
+        68
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::init_db",
+      "target": "sqlite::chunks",
+      "kind": "creates",
+      "lines": [
+        71
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::init_db",
+      "target": "sqlite::chunks_fts",
+      "kind": "creates",
+      "lines": [
+        85
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::l2_normalize",
+      "kind": "defines",
+      "lines": [
+        97
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::embed_text",
+      "kind": "defines",
+      "lines": [
+        106
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::_slugify_topic",
+      "kind": "defines",
+      "lines": [
+        118
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::parse_policy_sections",
+      "kind": "defines",
+      "lines": [
+        123
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::parse_policy_sections",
+      "target": "backend/ingest.py::parse_policy_sections.flush_chunk",
+      "kind": "defines",
+      "lines": [
+        131
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::_upsert_fts_row",
+      "kind": "defines",
+      "lines": [
+        185
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py",
+      "target": "backend/ingest.py::ingest_policies",
+      "kind": "defines",
+      "lines": [
+        195
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "data/policies.md",
+      "kind": "defaults to",
+      "lines": [
+        196
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        16,
+        26
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/engine.py",
+      "kind": "imports",
+      "lines": [
+        17,
+        27
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/ingest.py",
+      "kind": "imports",
+      "lines": [
+        24,
+        34
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::_ensure_kb_ready",
+      "kind": "defines",
+      "lines": [
+        50
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::lifespan",
+      "kind": "defines",
+      "lines": [
+        59
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::ChatRequest",
+      "kind": "defines",
+      "lines": [
+        72
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::DualChatRequest",
+      "kind": "defines",
+      "lines": [
+        78
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::ResetRequest",
+      "kind": "defines",
+      "lines": [
+        83
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::PolicyUploadRequest",
+      "kind": "defines",
+      "lines": [
+        89
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::_format_chat_response",
+      "kind": "defines",
+      "lines": [
+        94
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::_raise_http_for_engine_error",
+      "kind": "defines",
+      "lines": [
+        128
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::serve_index",
+      "kind": "defines",
+      "lines": [
+        150
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::serve_index",
+      "target": "static/index.html",
+      "kind": "references",
+      "lines": [
+        154
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::favicon",
+      "kind": "defines",
+      "lines": [
+        159
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::chat",
+      "kind": "defines",
+      "lines": [
+        165
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::chat_dual",
+      "kind": "defines",
+      "lines": [
+        186
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::_build_mode_ledger_summary",
+      "kind": "defines",
+      "lines": [
+        214
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::get_ledger",
+      "kind": "defines",
+      "lines": [
+        243
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::reset_session",
+      "kind": "defines",
+      "lines": [
+        327
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py",
+      "target": "backend/main.py::upload_policies",
+      "kind": "defines",
+      "lines": [
+        337
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py",
+      "target": "backend/policy.py::section_number",
+      "kind": "defines",
+      "lines": [
+        10
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py",
+      "target": "backend/policy.py::policy_sections",
+      "kind": "defines",
+      "lines": [
+        15
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::policy_sections",
+      "target": "backend/policy.py::policy_sections.has",
+      "kind": "defines",
+      "lines": [
+        23
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py",
+      "target": "backend/policy.py::unsupported_question",
+      "kind": "defines",
+      "lines": [
+        67
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py",
+      "target": "backend/policy.py::Breakdown",
+      "kind": "defines",
+      "lines": [
+        75
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::Breakdown",
+      "target": "backend/policy.py::Breakdown.render",
+      "kind": "defines",
+      "lines": [
+        81
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::Breakdown.render",
+      "target": "backend/policy.py::Breakdown.render.format_money",
+      "kind": "defines",
+      "lines": [
+        82
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py",
+      "target": "backend/policy.py::domestic_breakdown",
+      "kind": "defines",
+      "lines": [
+        91
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        16,
+        29
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/ingest.py",
+      "kind": "imports",
+      "lines": [
+        22,
+        35
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/policy.py",
+      "kind": "imports",
+      "lines": [
+        27,
+        40
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/retrieval.py::_sanitize_fts_query",
+      "kind": "defines",
+      "lines": [
+        43
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/retrieval.py::_dense_ranks",
+      "kind": "defines",
+      "lines": [
+        50
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/retrieval.py::_bm25_ranks",
+      "kind": "defines",
+      "lines": [
+        71
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py",
+      "target": "backend/retrieval.py::hybrid_search",
+      "kind": "defines",
+      "lines": [
+        92
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_parse_itinerary.get_leg",
+      "target": "backend/engine.py::_extract_location_token",
+      "kind": "calls",
+      "lines": [
+        151
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_parse_itinerary",
+      "target": "backend/engine.py::_parse_itinerary.get_leg",
+      "kind": "calls",
+      "lines": [
+        156,
+        161,
+        173,
+        181,
+        194,
+        200,
+        212
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_parse_itinerary",
+      "target": "backend/engine.py::_trip_number",
+      "kind": "calls",
+      "lines": [
+        173,
+        185,
+        194,
+        201,
+        220
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_safe_eval_arithmetic",
+      "target": "backend/engine.py::_safe_eval_arithmetic._eval",
+      "kind": "calls",
+      "lines": [
+        407
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_policy_caps",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        451
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_policy_caps",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        463
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_policy_caps",
+      "target": "backend/engine.py::_load_policy_caps._find_num",
+      "kind": "calls",
+      "lines": [
+        464,
+        468,
+        471,
+        475,
+        478,
+        482,
+        485,
+        489,
+        492,
+        496,
+        499,
+        502,
+        505,
+        508,
+        511
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_approval_tier_label",
+      "target": "backend/engine.py::_fmt_inr",
+      "kind": "calls",
+      "lines": [
+        519,
+        521,
+        523,
+        524
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_build_calc_sources",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        532
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_build_calc_sources",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        540
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_itinerary_tier",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        556
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_resolve_itinerary_reply",
+      "target": "backend/engine.py::_itinerary_tier",
+      "kind": "calls",
+      "lines": [
+        561,
+        564
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_resolve_itinerary_reply",
+      "target": "backend/engine.py::_extract_location_token",
+      "kind": "calls",
+      "lines": [
+        570
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_itinerary",
+      "target": "backend/engine.py::_itinerary_tier",
+      "kind": "calls",
+      "lines": [
+        577
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_itinerary",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        587
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_itinerary",
+      "target": "backend/engine.py::_build_calc_sources",
+      "kind": "calls",
+      "lines": [
+        588
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_load_policy_caps",
+      "kind": "calls",
+      "lines": [
+        709
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        714,
+        792
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_approval_tier_label",
+      "kind": "calls",
+      "lines": [
+        727,
+        760,
+        801,
+        819,
+        846
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_fmt_inr",
+      "kind": "calls",
+      "lines": [
+        730,
+        734,
+        739,
+        770,
+        777,
+        803,
+        821,
+        822,
+        848,
+        849,
+        850,
+        851,
+        863
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_build_calc_sources",
+      "kind": "calls",
+      "lines": [
+        746,
+        784,
+        814,
+        832,
+        860
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_fmt_usd",
+      "kind": "calls",
+      "lines": [
+        763,
+        767,
+        777,
+        803,
+        804
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_try_python_calculator",
+      "target": "backend/engine.py::_safe_eval_arithmetic",
+      "kind": "calls",
+      "lines": [
+        884
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_check_clarification_needed",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        910
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::invalidate_stale_cache",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        929
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::invalidate_stale_cache",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        930
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::invalidate_stale_cache",
+      "target": "backend/engine.py::_load_current_policy_hashes",
+      "kind": "calls",
+      "lines": [
+        931
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "backend/ingest.py::init_db",
+      "kind": "calls",
+      "lines": [
+        953
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_is_retryable_genai_error",
+      "target": "backend/engine.py::_is_quota_429_error",
+      "kind": "calls",
+      "lines": [
+        1041
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_generate_with_retry_and_fallback",
+      "target": "backend/engine.py::_call_generate_with_timeout",
+      "kind": "calls",
+      "lines": [
+        1126
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_generate_with_retry_and_fallback",
+      "target": "backend/engine.py::_estimate_tokens",
+      "kind": "calls",
+      "lines": [
+        1138,
+        1140
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_generate_with_retry_and_fallback",
+      "target": "backend/engine.py::_is_quota_429_error",
+      "kind": "calls",
+      "lines": [
+        1145
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_generate_with_retry_and_fallback",
+      "target": "backend/engine.py::_is_retryable_genai_error",
+      "kind": "calls",
+      "lines": [
+        1151
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_extract_city_tier",
+      "target": "backend/engine.py::_match_word_list",
+      "kind": "calls",
+      "lines": [
+        1175,
+        1176,
+        1179,
+        1182,
+        1185
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_extract_location_token",
+      "target": "backend/engine.py::_match_word_list",
+      "kind": "calls",
+      "lines": [
+        1222
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_embedding_query",
+      "target": "backend/engine.py::_extract_location_token",
+      "kind": "calls",
+      "lines": [
+        1230
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_embedding_query",
+      "target": "backend/engine.py::_match_word_list",
+      "kind": "calls",
+      "lines": [
+        1240
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_extract_cache_signature",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        1264
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_extract_cache_signature",
+      "target": "backend/engine.py::_extract_location_token",
+      "kind": "calls",
+      "lines": [
+        1265
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_ensure_tables",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        1275
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_ensure_tables",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        1276
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::get_session_state",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        1300
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::get_session_state",
+      "target": "backend/engine.py::_read_session_state",
+      "kind": "calls",
+      "lines": [
+        1306
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_update_slot_state",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        1331
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_update_slot_state",
+      "target": "backend/engine.py::_extract_amount",
+      "kind": "calls",
+      "lines": [
+        1332
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_lookup_semantic_cache",
+      "target": "backend/engine.py::_extract_cache_signature",
+      "kind": "calls",
+      "lines": [
+        1422,
+        1435
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_build_optimized_prompt",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        1583
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_build_optimized_prompt",
+      "target": "backend/engine.py::_prune_chunk_for_optimized",
+      "kind": "calls",
+      "lines": [
+        1583
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "target": "backend/retrieval.py::hybrid_search",
+      "kind": "calls",
+      "lines": [
+        1626
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "target": "backend/engine.py::_build_baseline_prompt",
+      "kind": "calls",
+      "lines": [
+        1635
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "target": "backend/engine.py::_estimate_tokens",
+      "kind": "calls",
+      "lines": [
+        1636
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::check_security_guardrail",
+      "kind": "calls",
+      "lines": [
+        1693
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/policy.py::unsupported_question",
+      "kind": "calls",
+      "lines": [
+        1699
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_parse_itinerary",
+      "kind": "calls",
+      "lines": [
+        1702
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_resolve_itinerary_reply",
+      "kind": "calls",
+      "lines": [
+        1705
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_answer_itinerary",
+      "kind": "calls",
+      "lines": [
+        1707
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_check_clarification_needed",
+      "kind": "calls",
+      "lines": [
+        1720
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_update_slot_state",
+      "kind": "calls",
+      "lines": [
+        1723
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_try_python_calculator",
+      "kind": "calls",
+      "lines": [
+        1724
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_ensure_tables",
+      "kind": "calls",
+      "lines": [
+        1752
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::get_session_state",
+      "kind": "calls",
+      "lines": [
+        1754
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_local_response",
+      "kind": "calls",
+      "lines": [
+        1755
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_estimate_tokens",
+      "kind": "calls",
+      "lines": [
+        1758,
+        1762,
+        1807,
+        1948
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_calculate_stage_costs",
+      "kind": "calls",
+      "lines": [
+        1759,
+        1842,
+        1950,
+        2029
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        1766,
+        1784,
+        1854,
+        1942,
+        1962,
+        2041
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_save_session_state",
+      "kind": "calls",
+      "lines": [
+        1769,
+        1864,
+        1966,
+        2045
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_record_cost_ledger",
+      "kind": "calls",
+      "lines": [
+        1770,
+        1865,
+        1967,
+        2064
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_load_current_policy_hashes",
+      "kind": "calls",
+      "lines": [
+        1785
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_match_word_list",
+      "kind": "calls",
+      "lines": [
+        1795
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/ingest.py::get_genai_client",
+      "kind": "calls",
+      "lines": [
+        1802
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/ingest.py::get_secondary_genai_client",
+      "kind": "calls",
+      "lines": [
+        1804
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_embedding_query",
+      "kind": "calls",
+      "lines": [
+        1806
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/ingest.py::embed_text",
+      "kind": "calls",
+      "lines": [
+        1809,
+        1812
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_is_quota_429_error",
+      "kind": "calls",
+      "lines": [
+        1811
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/retrieval.py::hybrid_search",
+      "kind": "calls",
+      "lines": [
+        1817,
+        1915
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_build_baseline_prompt",
+      "kind": "calls",
+      "lines": [
+        1827
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_generate_with_retry_and_fallback",
+      "kind": "calls",
+      "lines": [
+        1830,
+        2009
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_update_slot_state",
+      "kind": "calls",
+      "lines": [
+        1841,
+        1930
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::classify_query_complexity",
+      "kind": "calls",
+      "lines": [
+        1905
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_extract_city_tier",
+      "kind": "calls",
+      "lines": [
+        1906
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/policy.py::policy_sections",
+      "kind": "calls",
+      "lines": [
+        1908
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_extract_amount",
+      "kind": "calls",
+      "lines": [
+        1913
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        1925
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/policy.py::domestic_breakdown",
+      "kind": "calls",
+      "lines": [
+        1933
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_load_policy_caps",
+      "kind": "calls",
+      "lines": [
+        1933
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_measure_baseline_prompt_tokens",
+      "kind": "calls",
+      "lines": [
+        1938
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_lookup_semantic_cache",
+      "kind": "calls",
+      "lines": [
+        1943
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_build_optimized_prompt",
+      "kind": "calls",
+      "lines": [
+        2006
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::run_dual_chat",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        2112
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::run_dual_chat",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        2113
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::run_dual_chat",
+      "target": "backend/engine.py::answer_query",
+      "kind": "dispatches",
+      "lines": [
+        2115,
+        2124
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        2165
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        2166
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "backend/engine.py::get_session_state",
+      "kind": "calls",
+      "lines": [
+        2191
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_policy_caps",
+      "target": "sqlite::chunks",
+      "kind": "reads",
+      "lines": [
+        452
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_build_calc_sources",
+      "target": "sqlite::chunks",
+      "kind": "reads",
+      "lines": [
+        534
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::invalidate_stale_cache",
+      "target": "sqlite::semantic_cache",
+      "kind": "reads",
+      "lines": [
+        932
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::invalidate_stale_cache",
+      "target": "sqlite::semantic_cache",
+      "kind": "writes",
+      "lines": [
+        946
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::init_engine_tables",
+      "target": "sqlite::session_state",
+      "kind": "writes",
+      "lines": [
+        967
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_read_session_state",
+      "target": "sqlite::session_state",
+      "kind": "reads",
+      "lines": [
+        1281
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_save_session_state",
+      "target": "sqlite::session_state",
+      "kind": "writes",
+      "lines": [
+        1313
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_load_current_policy_hashes",
+      "target": "sqlite::chunks",
+      "kind": "reads",
+      "lines": [
+        1400
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_lookup_semantic_cache",
+      "target": "sqlite::semantic_cache",
+      "kind": "reads",
+      "lines": [
+        1413
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_record_cost_ledger",
+      "target": "sqlite::cost_ledger",
+      "kind": "writes",
+      "lines": [
+        1654
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "sqlite::chat_history",
+      "kind": "reads",
+      "lines": [
+        1787
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "sqlite::chat_history",
+      "kind": "writes",
+      "lines": [
+        1857,
+        1861
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "sqlite::semantic_cache",
+      "kind": "writes",
+      "lines": [
+        1965,
+        2044,
+        2048
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "sqlite::cost_ledger",
+      "kind": "writes",
+      "lines": [
+        2169
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "sqlite::semantic_cache",
+      "kind": "writes",
+      "lines": [
+        2170,
+        2183
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "sqlite::session_state",
+      "kind": "writes",
+      "lines": [
+        2171,
+        2175
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::reset_session_or_all",
+      "target": "sqlite::chat_history",
+      "kind": "writes",
+      "lines": [
+        2172,
+        2179
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::embed_text",
+      "target": "backend/ingest.py::l2_normalize",
+      "kind": "calls",
+      "lines": [
+        115
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::parse_policy_sections.flush_chunk",
+      "target": "backend/ingest.py::_slugify_topic",
+      "kind": "calls",
+      "lines": [
+        140,
+        143
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::parse_policy_sections",
+      "target": "backend/ingest.py::parse_policy_sections.flush_chunk",
+      "kind": "calls",
+      "lines": [
+        165,
+        173,
+        181
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::parse_policy_sections",
+      "kind": "calls",
+      "lines": [
+        205
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        207
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::init_db",
+      "kind": "calls",
+      "lines": [
+        208
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::_upsert_fts_row",
+      "kind": "calls",
+      "lines": [
+        232,
+        263
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::get_genai_client",
+      "kind": "calls",
+      "lines": [
+        237
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "backend/ingest.py::embed_text",
+      "kind": "calls",
+      "lines": [
+        239
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::_upsert_fts_row",
+      "target": "sqlite::chunks_fts",
+      "kind": "writes",
+      "lines": [
+        188,
+        190
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "sqlite::chunks",
+      "kind": "reads",
+      "lines": [
+        212
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "sqlite::chunks_fts",
+      "kind": "reads",
+      "lines": [
+        216
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "sqlite::chunks",
+      "kind": "writes",
+      "lines": [
+        222,
+        243
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/ingest.py::ingest_policies",
+      "target": "sqlite::chunks_fts",
+      "kind": "writes",
+      "lines": [
+        223
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::_ensure_kb_ready",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        52
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::_ensure_kb_ready",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        53
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::_ensure_kb_ready",
+      "target": "backend/ingest.py::ingest_policies",
+      "kind": "calls",
+      "lines": [
+        54
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::lifespan",
+      "target": "backend/main.py::_ensure_kb_ready",
+      "kind": "calls",
+      "lines": [
+        62
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat",
+      "target": "backend/main.py::_ensure_kb_ready",
+      "kind": "calls",
+      "lines": [
+        173
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat",
+      "target": "backend/engine.py::answer_query",
+      "kind": "calls",
+      "lines": [
+        174
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat",
+      "target": "backend/main.py::_raise_http_for_engine_error",
+      "kind": "calls",
+      "lines": [
+        180
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat",
+      "target": "backend/main.py::_format_chat_response",
+      "kind": "calls",
+      "lines": [
+        183
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat_dual",
+      "target": "backend/main.py::_ensure_kb_ready",
+      "kind": "calls",
+      "lines": [
+        194
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat_dual",
+      "target": "backend/engine.py::run_dual_chat",
+      "kind": "calls",
+      "lines": [
+        195
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat_dual",
+      "target": "backend/main.py::_raise_http_for_engine_error",
+      "kind": "calls",
+      "lines": [
+        200
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::chat_dual",
+      "target": "backend/main.py::_format_chat_response",
+      "kind": "calls",
+      "lines": [
+        206,
+        207
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::get_ledger",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        246
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::get_ledger",
+      "target": "backend/engine.py::init_engine_tables",
+      "kind": "calls",
+      "lines": [
+        247
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::get_ledger",
+      "target": "backend/main.py::_build_mode_ledger_summary",
+      "kind": "calls",
+      "lines": [
+        278,
+        279
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::reset_session",
+      "target": "backend/engine.py::reset_session_or_all",
+      "kind": "calls",
+      "lines": [
+        330
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::upload_policies",
+      "target": "backend/ingest.py::parse_policy_sections",
+      "kind": "calls",
+      "lines": [
+        343
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::upload_policies",
+      "target": "backend/ingest.py::ingest_policies",
+      "kind": "calls",
+      "lines": [
+        353
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::upload_policies",
+      "target": "backend/engine.py::invalidate_stale_cache",
+      "kind": "calls",
+      "lines": [
+        354
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::upload_policies",
+      "target": "backend/main.py::_raise_http_for_engine_error",
+      "kind": "calls",
+      "lines": [
+        356
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/main.py::get_ledger",
+      "target": "sqlite::cost_ledger",
+      "kind": "reads",
+      "lines": [
+        249,
+        264
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::policy_sections",
+      "target": "backend/policy.py::policy_sections.has",
+      "kind": "calls",
+      "lines": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        32,
+        34,
+        36,
+        40,
+        46,
+        50,
+        52,
+        56,
+        58,
+        60,
+        62
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::Breakdown.render",
+      "target": "backend/policy.py::Breakdown.render.format_money",
+      "kind": "calls",
+      "lines": [
+        85,
+        86,
+        87
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/policy.py::domestic_breakdown",
+      "target": "backend/policy.py::Breakdown",
+      "kind": "calls",
+      "lines": [
+        124,
+        154
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/ingest.py::get_connection",
+      "kind": "calls",
+      "lines": [
+        114
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/ingest.py::get_genai_client",
+      "kind": "calls",
+      "lines": [
+        139
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/ingest.py::embed_text",
+      "kind": "calls",
+      "lines": [
+        140
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/retrieval.py::_dense_ranks",
+      "kind": "calls",
+      "lines": [
+        142
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/retrieval.py::_bm25_ranks",
+      "kind": "calls",
+      "lines": [
+        143
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/retrieval.py::_sanitize_fts_query",
+      "kind": "calls",
+      "lines": [
+        143
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        167
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::_bm25_ranks",
+      "target": "sqlite::chunks_fts",
+      "kind": "reads",
+      "lines": [
+        78
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/retrieval.py::hybrid_search",
+      "target": "sqlite::chunks",
+      "kind": "reads",
+      "lines": [
+        127
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::safeNum",
+      "kind": "defines",
+      "lines": [
+        843
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::fmtMicro",
+      "kind": "defines",
+      "lines": [
+        847
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::el",
+      "kind": "defines",
+      "lines": [
+        848
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::fetchJson",
+      "kind": "defines",
+      "lines": [
+        850
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::scrollChatToBottom",
+      "kind": "defines",
+      "lines": [
+        867
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::showError",
+      "kind": "defines",
+      "lines": [
+        874
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::updateStatePills",
+      "kind": "defines",
+      "lines": [
+        885
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::renderStackedBars",
+      "kind": "defines",
+      "lines": [
+        891
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::renderStackedBars.buckets",
+      "kind": "defines",
+      "lines": [
+        892
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::renderStackedBars.draw",
+      "kind": "defines",
+      "lines": [
+        909
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::renderDualStageTable",
+      "kind": "defines",
+      "lines": [
+        922
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::appendUserMessage",
+      "kind": "defines",
+      "lines": [
+        975
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::escapeHtml",
+      "kind": "defines",
+      "lines": [
+        987
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::formatInlineMarkdown",
+      "kind": "defines",
+      "lines": [
+        996
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::renderMarkdown",
+      "kind": "defines",
+      "lines": [
+        1002
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::renderMarkdown.flushPara",
+      "kind": "defines",
+      "lines": [
+        1008
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::renderMarkdown.flushList",
+      "kind": "defines",
+      "lines": [
+        1015
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::buildCitationTags",
+      "kind": "defines",
+      "lines": [
+        1063
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::formatShortModel",
+      "kind": "defines",
+      "lines": [
+        1081
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::renderModelPills",
+      "kind": "defines",
+      "lines": [
+        1085
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::appendAssistantCard",
+      "kind": "defines",
+      "lines": [
+        1105
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::refreshLedger",
+      "kind": "defines",
+      "lines": [
+        1204
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::showLoadingCard",
+      "kind": "defines",
+      "lines": [
+        1248
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::removeLoadingCard",
+      "kind": "defines",
+      "lines": [
+        1262
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::setControlsDisabled",
+      "kind": "defines",
+      "lines": [
+        1267
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::sendQuery",
+      "kind": "defines",
+      "lines": [
+        1274
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::setMode",
+      "kind": "defines",
+      "lines": [
+        1337
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html",
+      "target": "static/index.html::performReset",
+      "kind": "defines",
+      "lines": [
+        1379
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "static/index.html::fmtMicro",
+      "target": "static/index.html::safeNum",
+      "kind": "calls",
+      "lines": [
+        847
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::scrollChatToBottom",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        868
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::showError",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        875
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::updateStatePills",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        886,
+        887,
+        888
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::renderStackedBars.buckets",
+      "kind": "calls",
+      "lines": [
+        905,
+        906
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars.draw",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        910
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars.draw",
+      "target": "static/index.html::fmtMicro",
+      "kind": "calls",
+      "lines": [
+        911,
+        912,
+        913
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::renderStackedBars.draw",
+      "kind": "calls",
+      "lines": [
+        916,
+        917
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        918,
+        919
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderStackedBars",
+      "target": "static/index.html::fmtMicro",
+      "kind": "calls",
+      "lines": [
+        918,
+        919
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderDualStageTable",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        940,
+        943
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderDualStageTable",
+      "target": "static/index.html::renderStackedBars",
+      "kind": "calls",
+      "lines": [
+        941
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderDualStageTable",
+      "target": "static/index.html::fmtMicro",
+      "kind": "calls",
+      "lines": [
+        955,
+        956,
+        957,
+        968,
+        969,
+        970
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendUserMessage",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        976
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendUserMessage",
+      "target": "static/index.html::scrollChatToBottom",
+      "kind": "calls",
+      "lines": [
+        984
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::escapeHtml",
+      "kind": "calls",
+      "lines": [
+        1003
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::renderMarkdown.flushPara",
+      "kind": "calls",
+      "lines": [
+        1025,
+        1032,
+        1044,
+        1058
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::renderMarkdown.flushList",
+      "kind": "calls",
+      "lines": [
+        1026,
+        1034,
+        1046,
+        1054,
+        1059
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderMarkdown",
+      "target": "static/index.html::formatInlineMarkdown",
+      "kind": "calls",
+      "lines": [
+        1038,
+        1050
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderModelPills",
+      "target": "static/index.html::formatShortModel",
+      "kind": "calls",
+      "lines": [
+        1094
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::renderModelPills",
+      "target": "static/index.html::escapeHtml",
+      "kind": "calls",
+      "lines": [
+        1100,
+        1102
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1106
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::renderModelPills",
+      "kind": "calls",
+      "lines": [
+        1123,
+        1147,
+        1183
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::fmtMicro",
+      "kind": "calls",
+      "lines": [
+        1127,
+        1151,
+        1169,
+        1185
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::renderMarkdown",
+      "kind": "calls",
+      "lines": [
+        1134,
+        1158,
+        1192
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::buildCitationTags",
+      "kind": "calls",
+      "lines": [
+        1161,
+        1195
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::appendAssistantCard",
+      "target": "static/index.html::scrollChatToBottom",
+      "kind": "calls",
+      "lines": [
+        1201
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::fetchJson",
+      "kind": "calls",
+      "lines": [
+        1206
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "backend/main.py::get_ledger",
+      "kind": "requests",
+      "lines": [
+        1206
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1213,
+        1214,
+        1215,
+        1216,
+        1217,
+        1218,
+        1220
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::fmtMicro",
+      "kind": "calls",
+      "lines": [
+        1213,
+        1214,
+        1215,
+        1236
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::safeNum",
+      "kind": "calls",
+      "lines": [
+        1216,
+        1217,
+        1218,
+        1237
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::escapeHtml",
+      "kind": "calls",
+      "lines": [
+        1234,
+        1235
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::renderDualStageTable",
+      "kind": "calls",
+      "lines": [
+        1242
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::refreshLedger",
+      "target": "static/index.html::showError",
+      "kind": "calls",
+      "lines": [
+        1244
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::showLoadingCard",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1249
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::showLoadingCard",
+      "target": "static/index.html::scrollChatToBottom",
+      "kind": "calls",
+      "lines": [
+        1259
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::removeLoadingCard",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1263
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::setControlsDisabled",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1268,
+        1269,
+        1270,
+        1271
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::showError",
+      "kind": "calls",
+      "lines": [
+        1278,
+        1329
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::setControlsDisabled",
+      "kind": "calls",
+      "lines": [
+        1279,
+        1332
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::appendUserMessage",
+      "kind": "calls",
+      "lines": [
+        1280
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::showLoadingCard",
+      "kind": "calls",
+      "lines": [
+        1281
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::fetchJson",
+      "kind": "calls",
+      "lines": [
+        1285,
+        1303
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "backend/main.py::chat_dual",
+      "kind": "requests",
+      "lines": [
+        1285
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::removeLoadingCard",
+      "kind": "calls",
+      "lines": [
+        1290,
+        1308,
+        1328
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::appendAssistantCard",
+      "kind": "calls",
+      "lines": [
+        1291,
+        1309
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::updateStatePills",
+      "kind": "calls",
+      "lines": [
+        1295,
+        1310
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::safeNum",
+      "kind": "calls",
+      "lines": [
+        1299,
+        1300,
+        1316,
+        1322,
+        1323
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "backend/main.py::chat",
+      "kind": "requests",
+      "lines": [
+        1303
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::refreshLedger",
+      "kind": "calls",
+      "lines": [
+        1326
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::sendQuery",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1333
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::setMode",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1341,
+        1343,
+        1344,
+        1350
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::showError",
+      "kind": "calls",
+      "lines": [
+        1381,
+        1401
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::setControlsDisabled",
+      "kind": "calls",
+      "lines": [
+        1382,
+        1403
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::fetchJson",
+      "kind": "calls",
+      "lines": [
+        1384
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "backend/main.py::reset_session",
+      "kind": "requests",
+      "lines": [
+        1384
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::updateStatePills",
+      "kind": "calls",
+      "lines": [
+        1389
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::el",
+      "kind": "calls",
+      "lines": [
+        1394,
+        1404
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "static/index.html::performReset",
+      "target": "static/index.html::refreshLedger",
+      "kind": "calls",
+      "lines": [
+        1399
+      ],
+      "evidence": "inferred"
+    }
+  ],
+  "groups": [
+    "Query engine",
+    "Chat dashboard",
+    "Policy ingestion",
+    "Travel itineraries",
+    "Policy calculator",
+    "API routes",
+    "Policy rules"
+  ]
+}

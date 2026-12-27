@@ -29,6 +29,8 @@ The [current audit](RECKON-audit-809d156.md#requirement-coverage) maps the six r
 
 ## Verification from the repository root
 
+Run `python tools/codebase-map/build.py` to refresh the offline [knowledge graph](../tools/codebase-map/README.md). Open `tools/codebase-map/index.html` locally. The builder writes the tracked `tools/codebase-map/KNOWLEDGE_GRAPH.json` export plus local `graph.json`, `GRAPH_REPORT.md` and `index.html` outputs. The static snapshot covers the Python backend, dashboard and policy data. Press `/` to search source or select **Find path** to trace a route.
+
 Run `python tests/test_eval_suite.py` for the offline benchmark or `python -m unittest discover` for test discovery. Use `--spec` on the evaluation script to print the expanded JSON contract. The separate `--live` option sends prompts and policy text to Gemini and can incur charges. Run `python tests/load_test.py` for the concurrent workload.
 
 For the [audit tables](RECKON-audit-809d156.md#six-scripted-conversations), set `$env:PYTHONHASHSEED = "0"` in PowerShell and run `python temp/audit_replay.py --variants`. The script prints JSON using temporary databases and the local provider. The replay scores answer patterns across variants. Use the strict suite for routing, state, citation and ledger assertions.

@@ -476,3 +476,9 @@ Correction · The screenshot is now persisted at `temp/assets/04-compound-itiner
 The committed engine’s offline replay returned only Band A even with domestic and international excerpts available. The optimized path now gives the Australia and Bangladesh caps, cites the international pre-trip rule, and asks which Indian city applies. The follow-up fixture supplies Mumbai and retains the two international legs. The earlier T06 fixture was corrected to avoid counting itinerary days as eligible hotel nights and meal days.
 
 The parser covers common itinerary phrasing and uses the repository’s destination vocabulary. Ambiguous destinations and material missing quantities require clarification. Offline runs use the local test provider and modeled costs. Live provider behavior and live billing were not measured in this follow-up.
+
+### Follow-up · 28 December 2026 · code navigation
+
+The first code browser omitted connections from dashboard requests to API handlers and from background dispatch to the query engine. The local knowledge graph now captures literal URLs, Python dispatch targets and SQL access. It records the source lines and marks inferred matches. Browser inspection confirmed that the single chat route connects `sendQuery` to `hybrid_search` through `chat` and `answer_query`. These paths describe the code. A particular turn may finish earlier through a guardrail or calculator. Runtime coverage and provider performance require separate measurements.
+
+The generated `tools/codebase-map/KNOWLEDGE_GRAPH.json` export is tracked with the codebase map, so GitHub contains the node, community and relationship data used by the explorer.

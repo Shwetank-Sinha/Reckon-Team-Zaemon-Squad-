@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RECKON · Code graph</title>
+<style>
+:root {
+  color-scheme:dark;
+  --panel:#11151e; --border:#272e3c; --text:#e8eef9; --sub:#99a6bc;
+  --mint:#65e4cf; --surface:#191f2c; --mono:"Cascadia Code",Consolas,monospace;
+  font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:#0a0e16;color:var(--text);height:100dvh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+[hidden]{display:none!important}
+button,input,select,a {font:inherit;color:inherit}
+button,a {border:0;background:none;cursor:pointer;padding:0;text-decoration:none}
+button:hover,a:hover {color:white;background:#232c3d}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p {margin:0}
+h1 {letter-spacing:1px;font-size:16px;font-weight:700}
+h2 {font-size:15px;letter-spacing:.1px;font-weight:600}
+h3 {font-size:11px;color:var(--sub);text-transform:uppercase;font-weight:600;letter-spacing:1.3px}
+header,.flex,.btn,.bar,.identity,.row,.swatch,.heading,.icon {display:flex;align-items:center}
+header {background:var(--panel);border-bottom:1px solid var(--border);gap:14px;padding:13px 20px;z-index:5}
+.identity {gap:10px;flex:1}
+.identity svg {width:31px;height:31px;color:var(--mint)}
+.identity span {color:var(--sub);border-left:1px solid #343b49;padding-left:15px;margin-left:5px}
+input,select {width:100%;min-width:0;background:#0c111a;border:1px solid #303948;border-radius:8px;padding:9px 12px}
+.search {position:relative;width:clamp(220px,29vw,460px)}
+.search input {padding:9px 33px 9px 37px}
+.search svg {position:absolute;left:12px;top:11px;color:var(--sub);width:16px;height:16px}
+input::placeholder {color:#8b99ae}
+kbd {position:absolute;right:10px;top:8px;border:1px solid #333c4e;border-radius:4px;padding:1px 6px;color:var(--sub);font:13px/18px var(--mono);pointer-events:none}
+.search input:focus~kbd,.search input:not(:placeholder-shown)~kbd {display:none}
+#matches {position:absolute;right:0;top:calc(100% + 7px);width:max(100%,360px);max-height:60vh;overflow:auto;padding:6px;border:1px solid #364154;background:var(--panel);box-shadow:0 20px 40px #03060ab0;border-radius:10px}
+.btn,.icon {gap:8px;justify-content:center;font-weight:500;font-size:13px;border:1px solid #303948;background:var(--surface);border-radius:8px;height:39px;padding:0 14px}
+.icon {width:38px;flex:none;padding:0}
+.primary {background:var(--mint);border-color:transparent;color:#072726;font-weight:650}
+.primary:hover {background:#99f2e2;color:#092928}
+main {min-height:0;display:flex;position:relative}
+aside {background:var(--panel);border-right:1px solid var(--border);width:263px;flex:none;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#343c4a transparent;z-index:3}
+aside section {padding:20px 15px}
+aside section+section {border-top:1px solid var(--border)}
+.heading {justify-content:space-between;margin:0 5px 13px;gap:6px}
+.heading button,.link {color:var(--mint);font-size:12px;border-radius:4px;padding:3px}
+.heading .icon {color:var(--sub);background:transparent;border:0;width:28px;height:28px}
+.row {width:100%;padding:8px;gap:10px;text-align:left;border-radius:6px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.row .title {flex:1;min-width:0}
+.row small {display:block;color:var(--sub);font:11px/1.6 var(--mono);overflow-wrap:anywhere;margin-top:2px}
+.row .count {font:12px var(--mono);color:#aebbd0;margin-left:auto}
+.swatch {height:10px;width:10px;border-radius:50%;background:var(--color);flex:none}
+.group {display:flex;align-items:center}
+.group .row {padding-block:7px}
+.group.off .row {opacity:.47}
+.group button[aria-pressed=true],.row.active {background:#243042}
+.group input {appearance:none;width:15px;height:15px;flex:none;padding:0;margin:0 5px 0 4px;border-radius:4px;border:1px solid #556277;cursor:pointer;display:grid;place-items:center}
+.group input:checked {background:var(--color);border-color:var(--color)}
+.group input:checked:after {content:"";width:7px;height:4px;border:solid #0b1220;border-width:0 0 1.8px 1.8px;transform:translateY(-1px) rotate(-45deg)}
+.mono {font-family:var(--mono);font-size:13px}
+.muted {color:var(--sub);font-size:13px}
+#stage {position:relative;isolation:isolate;flex:1;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 53% 48%,#111825,#090d15 85%)}
+canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.bar {padding:4px;border:1px solid var(--border);background:#121824f0;box-shadow:0 3px 15px #01030728;border-radius:9px;gap:2px}
+.bar button,.bar output {color:var(--sub);display:grid;place-items:center;height:30px;min-width:31px;border-radius:6px;font-size:12px}
+.bar button:hover {color:white}
+#views button {padding-inline:13px;font-weight:500}
+.bar button[aria-pressed=true] {background:#283347;color:#ebf3ff}
+.tools {position:absolute;top:16px;left:17px;right:17px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.tools>* {pointer-events:auto}
+.tools>.bar:last-child {margin-left:auto}
+.tools .icon {background:var(--panel)}
+#zoom {position:absolute;right:17px;bottom:17px}
+#zoom output {font:12px var(--mono);min-width:48px}
+#fit {margin-left:4px;border-left:1px solid #333c4a}
+#stats {position:absolute;bottom:24px;left:20px;font-size:12px;color:#acbad0;pointer-events:none;text-shadow:0 1px 4px #07090e}
+#tip {position:absolute;max-width:min(320px,88%);overflow-wrap:anywhere;background:#151d2bf7;box-shadow:0 8px 30px #0006;border:1px solid #3b4960;border-radius:8px;padding:9px 13px;pointer-events:none}
+#tip small {display:block;color:#b9c6da;margin-top:3px}
+#empty {position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#detail h2 {overflow-wrap:anywhere;font:600 18px/1.4 var(--mono);margin:14px 0 4px}
+#detail p,#trace p {overflow-wrap:anywhere;margin:8px 0 12px;font-size:13px}
+#detail .btn,#trace .btn {width:100%;margin-top:9px}
+#trace label {display:block;margin:15px 0 5px;font-size:12px;color:var(--sub)}
+#steps .row {align-items:flex-start}
+#steps .row .count {line-height:20px}
+#connections h3 {margin:15px 6px 6px}
+#connections h3:first-child {margin-top:0}
+#connections button {align-items:flex-start}
+#connections .swatch {margin-top:4px}
+#source {border:1px solid #414d60;padding:0;background:var(--panel);color:var(--text);border-radius:12px;width:min(1120px,94vw);max-height:90dvh;overflow:hidden}
+#source::backdrop {background:#030711bb;backdrop-filter:blur(4px)}
+#source .heading {padding:12px 14px;margin:0;gap:10px;flex-wrap:wrap}
+#sourcePath {flex:1;overflow-wrap:anywhere}
+#code {background:#0b1019;margin:0;max-height:69dvh;overflow:auto;padding:18px 0;color:#d5deec;tab-size:4;font:13px/1.65 var(--mono)}
+#code span {display:block;width:max-content;min-width:100%;padding-right:16px}
+#code b {font-weight:400;user-select:none;display:inline-block;text-align:right;margin:0 20px;color:#8090ab;min-width:4ch}
+#code .target {background:#17433e;color:#e4fff9}
+#menu,#collapse {display:none}
+#backdrop {position:absolute;inset:0;background:#0007;z-index:2}
+@media(min-width:881px) {
+  aside.wide {width:310px}
+  #backdrop {display:none}
+}
+@media(max-height:800px) {
+  aside section {padding:14px 12px}
+  .group .row {padding-block:5px}
+}
+@media(max-width:880px) {
+  header {gap:9px;padding:10px 12px}
+  .identity span {display:none}
+  aside {position:absolute;inset:0 auto 0 0;width:min(330px,86vw)}
+  #menu {display:flex}
+  #collapse {display:flex;width:calc(100% - 24px);margin:12px 12px 0}
+  #expand {display:none}
+  #backdrop {left:min(330px,86vw)}
+  .tools {top:10px;left:10px;right:10px;gap:5px}
+  #views button {padding-inline:9px}
+  .group .row {padding-block:11px}
+  #stats {left:11px;bottom:18px}
+  #zoom {right:10px;bottom:10px}
+  #matches {width:min(90vw,410px)}
+}
+@media(max-width:620px) {
+  header {flex-wrap:wrap}
+  .search {order:5;width:100%}
+  #matches {width:100%}
+  #stats {max-width:145px;font-size:11px}
+  #views button {padding-inline:7px}
+  #zoom button {min-width:29px}
+  .bar {gap:0}
+  #code span {white-space:pre-wrap;overflow-wrap:anywhere;width:100%;padding-left:4.5ch;text-indent:-4.5ch}
+  #code b {min-width:3.5ch;margin:0 1ch 0 0;text-indent:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9 18 4 27 16 17 27 5 22 6 9 17 15 27 16M5 22 17 15 18 4M17 15v12"/><g fill="currentColor"><circle cx="6" cy="9" r="2.5"/><circle cx="18" cy="4" r="2"/><circle cx="27" cy="16" r="2.5"/><circle cx="17" cy="27" r="2"/><circle cx="5" cy="22" r="2"/><circle cx="17" cy="15" r="3"/></g></svg><h1>RECKON</h1><span>Knowledge graph</span></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    <input id="search" type="search" aria-label="Search files, functions and tables" placeholder="Search files, functions, tables…" autocomplete="off"><kbd>/</kbd>
+    <div id="matches" hidden></div>
+  </div>
+  <button class="btn primary" id="find"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></svg>Find path</button>
+  <button class="icon" id="export" aria-label="Download graph JSON" title="Download graph JSON"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+</header>
+<main>
+  <aside id="panel">
+    <button class="btn" id="collapse">View graph →</button>
+    <div id="overview">
+      <section>
+        <div class="heading"><h2>Communities</h2><button id="reset">Show all</button></div>
+        <div id="groups"></div>
+      </section>
+      <section>
+        <div class="heading"><h2>Most connected</h2></div>
+        <div id="hubs"></div>
+      </section>
+    </div>
+    <div id="detail" hidden>
+      <section>
+        <div class="heading"><button class="back">← Communities</button><span class="muted" id="kind"></span></div>
+        <h2 id="name"></h2>
+        <p id="location" class="mono muted"></p><p id="doc"></p>
+        <button id="openSource" class="btn">View source</button>
+        <button id="focus" class="btn">Isolate neighbors</button>
+      </section>
+      <section id="connections"></section>
+    </div>
+    <div id="trace" hidden>
+      <section>
+        <div class="heading"><button class="back">← Communities</button></div>
+        <h2>Find a path</h2>
+        <form id="pathForm">
+          <label for="from">From</label><select id="from"></select>
+          <label for="to">To</label><select id="to"></select>
+          <label for="mode">Connections</label>
+          <select id="mode"><option value="flow">Calls, reads &amp; writes</option><option value="directed">All directed links</option><option value="any">All links · either direction</option></select>
+          <button class="btn primary">Trace shortest path</button>
+        </form>
+      </section>
+      <section aria-live="polite"><h2 id="summary"></h2><div id="steps"></div></section>
+    </div>
+  </aside>
+  <button id="backdrop" aria-label="Close panel" hidden></button>
+  <div id="stage">
+    <canvas id="map" aria-label="Code graph. Drag to pan, scroll to zoom, or search for a node." tabindex="0"></canvas>
+    <div class="tools">
+      <button class="icon" id="menu" aria-label="Open sidebar"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+      <div class="bar" id="views" aria-label="Graph scope">
+        <button data-view="all" aria-pressed="true">All nodes</button>
+        <button data-view="files" aria-pressed="false">Files</button>
+        <button data-view="symbols" aria-pressed="false">Symbols</button>
+      </div>
+      <div class="bar">
+        <button id="labels" aria-pressed="true" aria-label="Toggle labels" title="Toggle labels"><svg viewBox="0 0 24 24"><path d="m3 19 6-15 6 15m-10-5h8M16 10h5m-2.5 0v9"/></svg></button>
+        <button id="expand" aria-label="Expand graph" title="Expand graph"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+      </div>
+    </div>
+    <div id="empty" hidden>No nodes in this view<br><button id="clear" class="link">Show all nodes</button></div>
+    <div id="stats" aria-live="polite"></div>
+    <div class="bar" id="zoom">
+      <button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <output id="scale">100%</output>
+      <button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="fit" aria-label="Fit graph" title="Fit graph"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div id="tip" hidden></div>
+  </div>
+</main>
+<dialog id="source">
+  <div class="heading"><strong id="sourcePath" class="mono"></strong><button id="whole">Entire file</button><button class="icon" id="close" aria-label="Close source">✕</button></div>
+  <pre id="code" tabindex="0"></pre>
+</dialog>
+<script id="repository" type="application/json">{{DATA}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

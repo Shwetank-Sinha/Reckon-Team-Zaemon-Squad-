@@ -216,3 +216,17 @@ The optimized engine now resolves supported lodging and meal caps per destinatio
 The T06 offline fixture previously expected itinerary days to count as both nights and meal days. It now expects supported rates with no invented quantities. The new itinerary suite covers the screenshot, a city-only reply, paraphrases, separate quantities, an unknown destination, conflicting durations, policy evidence loss, and session isolation.
 
 Verification passed offline in the focused itinerary suite (7 tests), the direct evaluation runner (40 cases), and root unittest discovery (47 tests). No live provider or billing measurements were made.
+
+## Local codebase map
+
+Use a static repository snapshot for code exploration. The generator indexes Python call sites with the standard library AST and includes source, documentation, and dashboard function names in one offline page. The generated page is ignored by Git because it duplicates repository source. Dynamic call targets can be absent from the graph.
+
+### Interactive knowledge graph · 28 December 2026
+
+The earlier browser required following one function at a time. The updated explorer opens on a network of files, symbols and SQLite tables. Weighted community detection groups connected nodes. Selecting a node exposes neighboring code and source lines. A path search follows calls, HTTP requests and data access by default. Broader modes include structural links such as table creation and file membership.
+
+The builder uses the Python standard library and embeds the graph and source in one offline page. It also exports JSON and a Markdown report. Regeneration is manual. JavaScript and route matching use heuristics, so the graph marks inferred links and shows their source locations.
+
+Local Chromium checks covered filtering, node dragging, zooming, source navigation, path direction, missing paths and JSON export. The mobile checks used 390 and 320 pixel widths. The 36-file snapshot contained 279 nodes and 713 relationships. All link endpoints and recorded line numbers resolved. Tracing dual chat to the ledger confirmed that the default mode reaches the write through `_record_cost_ledger`, while the broader directed mode can find the earlier table creation.
+
+The graph indexes the Python backend, dashboard and policy data. The builder excludes supporting files, including the dependency manifest and environment example, before reading their contents. `tools/codebase-map/KNOWLEDGE_GRAPH.json` is the tracked graph export for GitHub.

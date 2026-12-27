@@ -44,3 +44,5 @@ The capture and render commands were removed with the archived video workspace. 
 ### Asset cleanup · 27 December 2026
 
 The exact local video workspace was deleted after the user confirmed the exported video was stored elsewhere. The shared screenshot could not be copied because no attachment file was available in the workspace; the finding is recorded in `DECISIONS.md` and the audit.
+
+Correction · The screenshot is now retained at `temp/assets/04-compound-itinerary-dashboard.png`.

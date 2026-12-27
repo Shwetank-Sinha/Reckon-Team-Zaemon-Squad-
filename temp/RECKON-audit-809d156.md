@@ -161,6 +161,18 @@ The [documentation workflow](../AGENTS.md) calls for a review after each request
 
 ---
 
+## Follow-up · 27 December 2026
+
+### Dashboard demonstration
+
+The original local architecture film clipped a heading and hid key labels. Its single three-night example also combined two execution paths. In optimized mode the calculator can return before embedding or search. The new local `video_reckon_architecture/RECKON_Dashboard_Demo.mp4` separates these paths with two turns in one conversation.
+
+The captured FastAPI responses in `capture/session.json` show a cache miss and two citations (§§1.1 and 1.2) for the Bengaluru rate. The follow-up reads the Metro tier and uses Python to compute the ₹19,500 room cap. It also cites §2.1 for Manager approval at that combined amount. Both sets of eight estimated charges reconcile to their turn totals. Only the inference line is highlighted as free of generation charges.
+
+The dashboard capture uses a temporary database and simulated embeddings and generation. The overlay shows the prefix of the §1.2 policy fingerprint. The search graphics illustrate the answer path and omit the extra search for the baseline estimate. Open findings on pricing, session isolation, arithmetic edge cases and live quality remain.
+
+---
+
 ## Original audit · 24 December 2026
 
 **Galent AI Problem Statement 01 · 24 December 2026 · main at `809d156`**
@@ -450,3 +462,9 @@ The order assumes one team with a local demo host. Time boxes are planning estim
 **Recommended demonstration.** Start with a greeting and show zero remote calls. Ask the hotel ceiling for three nights, answer “Kolkata” under the adopted policy, exclude meals and ask who reviews ₹19,500. Change to four eligible meal days and show ₹24,300 with Finance review. Switch to broadband and confirm the trip amount clears. Ask an unsupported visa question and show a clean abstention. Finish with a free-form policy paraphrase that visibly retrieves, fuses and cites the right clause, followed by the paired conversation ledger.
 
 **Honest submission wording today.** “On the repository’s ten-turn deterministic mock, both versions passed all ten keyword and topic checks. The published scenario models 91.2% lower cost. With comparable local retrieval, December paid model rates and the original infrastructure allocation, the same trace models 46.5% lower cost. We found state, cache and calculator errors outside that score. Live accuracy and savings per resolved conversation remain unverified.”
+
+### Follow-up · 27 December 2026 · compound itinerary screenshot
+
+The attached dashboard screenshot adds a product finding: a five-week Australia/Bangladesh/India itinerary is answered in detail by Baseline but rejected wholesale by RECKON. Source inspection shows the calculator accepts explicit numeric day/night legs, not this week-based sentence, and `India` without a city cannot select Metro or Tier-2 safely. This is an over-refusal/partial-resolution gap, not evidence that the policy lacks all relevant rules. Planned remediation is to normalize weeks, parse country legs, preserve supported international clauses, and ask for the Indian city before computing a combined total. The screenshot’s displayed cost and latency are live UI observations, not offline benchmark measurements.
+
+The local video workspace was subsequently removed after the exported video was archived elsewhere. The screenshot could not be persisted under `temp/assets/` because the conversation attachment was not available as a filesystem file; no fabricated asset path is claimed.

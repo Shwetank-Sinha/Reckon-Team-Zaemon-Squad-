@@ -164,3 +164,43 @@ Only T05 passed every answer check in both modes. The offline model reads optimi
 ### Prioritize correctness before expanding the demo
 
 Four dual-chat requests through the local FastAPI app demonstrated clarification, Kolkata lookup, a four-night calculation and approval carryover. Additional probes reproduced errors involving negated meals, multiple hotel cities, pending quantities, international meal days and dates. The [work list](RECKON-audit-809d156.md#work-before-judging) prioritizes those regressions, session isolation, paired accounting and support for displayed claims. The [component comparisons](RECKON-audit-809d156.md#which-optimizations-made-a-difference) identify routing as the largest modeled cost lever in this workload. Live model quality remains unmeasured.
+
+## 7. Local architecture film - 27 December 2026
+
+Created `../video_reckon_architecture/reckon_architecture_film.mp4` as a local-only product-film walkthrough of the current RECKON pipeline. The visual sequence follows the repository rather than inventing a generic AI stack: employee prompt, policy-section SHA-256 freshness, 256-dimensional query embedding, dense plus FTS5 BM25 retrieval with RRF, guardrails and semantic-cache checks, Lite/Strong routing, deterministic Python arithmetic, compact session slots, and the eight-stage ledger.
+
+The SHA-256 scene is deliberately scoped to policy freshness and cache invalidation. The engine embeds the incoming query and uses a guarded semantic signature for cache safety; it does not hash the raw prompt as a policy hash. The film's ledger comparison is labelled `OFFLINE REPLAY - 77 turns` so the presentation does not convert modeled INR values into a live billing claim.
+
+### Artifact and verification
+
+- Output: `../video_reckon_architecture/reckon_architecture_film.mp4`, 46 seconds, 1920x1080, 30 fps, with an AAC audio track.
+- Renderer: `../video_reckon_architecture/render_reckon_film.py`, using the existing project virtual environment plus Pillow/ImageIO for local frame generation and muxing.
+- Soundtrack: generated instrumental bed stored as `reckon-product-bed.wav` with its matching `.dat` source state.
+- Verification: media metadata and sparse frame/audio inspection confirmed the opening, SHA-256, embedding, retrieval, guardrail, routing, session-state, ledger and closing scenes are present in sequence.
+- Trade-off: code-rendered motion graphics are more deterministic and fact-checkable than a generic text-to-video take, while requiring a small local rendering dependency and providing no live UI interaction capture.
+
+## 8. Dashboard walkthrough · 27 December 2026
+
+Keep the original cut and use `video_reckon_architecture/RECKON_Dashboard_Demo.mp4` for the dashboard demonstration. Review of the first film found unreadable labels and a heading obscured by the prompt. More importantly, a three-night hotel request can take the calculator path before vector search. Two related questions demonstrate the actual branches.
+
+Playwright drives the existing RECKON controls against the in-process FastAPI application. A temporary database and the test provider keep the recording separate from employee data and paid inference. Screenshots at three times the viewport resolution support close-ups of the input, Send button and answer. The Skia renderer animates those crops and the explanatory graphics. The edit compresses or expands time for readability. The original instrumental was extended for this cut and mixed with keyboard and click sounds.
+
+The captured lookup returned the Metro base tariff of ₹6,500 per night from §§1.1 and 1.2. The follow-up returned ₹19,500 and Manager approval, with zero model tokens. The captured hashes matched all 11 parsed policy sections, and both turn totals reconciled with their eight modeled charges. The ledger close-up isolates the RECKON column because the run has no paired Baseline response.
+
+The chaptered export decoded through all 3,600 frames (60 seconds, 1920×1080, 60 fps, H.264 with stereo AAC). Reviewed one frame per second and the Send clicks at 7.04 and 43.45 seconds. The 11 chapter markers cover the full edit. Audio checks measured −19.9 LUFS integrated loudness and −3.5 dB true peak. Playback by ear was unavailable.
+
+## 9. Compound itinerary screenshot finding · 27 December 2026
+
+The user-provided dashboard screenshot is a new product-quality asset and finding. It shows the query `i have 5 week trip to australia bangladesh and india, i am going to be staying 3 weeks in india aand 1 week each in australia and bangladesh` producing a detailed Baseline answer but `The reimbursement policies do not specify this.` in the RECKON card. The screenshot is a live UI observation supplied in the conversation; its displayed cost and latency values are not a benchmark and must not be generalized as offline evidence. The image was not present as a local file when this record was updated, so it remains a conversation asset rather than a repository path.
+
+The likely failure is compositional, not simply retrieval quality:
+
+- `_try_python_calculator` recognizes numeric day/night legs, but not week quantities or this sentence structure.
+- `_extract_city_tier` can identify Australia as Band A, but `India` alone is not a city and cannot safely choose Metro versus Tier-2.
+- The optimized path therefore cannot calculate the whole request and falls through to a response that rejects the complete itinerary instead of preserving supported portions.
+- The Baseline card supplies plausible-looking country rates but does not make the missing Indian city explicit. That is a correctness and trust issue even if the international rates are supported.
+- The UI exposes `fallback from 3.8-flash`; this should remain a transparent operational signal, but it is secondary to the partial-answer failure.
+
+Decision: fix this as a structured partial-resolution flow. Normalize week quantities to days/nights, parse each country leg, answer Australia and Bangladesh from their supported bands, and ask a focused clarification for the Indian city/tier. Do not infer an Indian city tier from the country name. The final response should identify which clauses were resolved, which are pending, and avoid presenting a combined total until the missing domestic location is supplied. Add regression fixtures for weeks, typo-tolerant `aand`, mixed domestic/international legs, and a missing-city clarification before updating the video demo.
+
+The user later confirmed the exported video was stored elsewhere. The local `video_reckon_architecture/` workspace, including MP4s, captures, renderers and soundtrack files, was deleted. The screenshot remains documented as a user-provided conversation asset because no local attachment file was available to copy into `temp/assets/`.

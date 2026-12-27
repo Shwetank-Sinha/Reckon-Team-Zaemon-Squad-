@@ -24,6 +24,7 @@ The [current audit](RECKON-audit-809d156.md#requirement-coverage) maps the six r
 - [`temp/HACKATHON_REQUIREMENTS.txt`](HACKATHON_REQUIREMENTS.txt) — Original hackathon requirements, including the repeated success criteria in the supplied text.
 - [`temp/audit_replay.py`](audit_replay.py) — Offline analysis of the existing 76-turn workload, including the six multi-turn threads. Reprices both modes using common local rates and counts actual hybrid searches. Optional variants change one component at a time in memory.
 - `temp/assets/` — Historical UI screenshots referenced by the engineering journal.
+- The local video workspace was removed on 27 December 2026 after the exported video was archived elsewhere. No video renderer, capture, soundtrack or MP4 is currently tracked here.
 - `README.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `LICENSE`.
 
 ## Verification from the repository root
@@ -31,3 +32,15 @@ The [current audit](RECKON-audit-809d156.md#requirement-coverage) maps the six r
 Run `python tests/test_eval_suite.py` for the offline benchmark or `python -m unittest discover` for test discovery. Use `--spec` on the evaluation script to print the expanded JSON contract. The separate `--live` option sends prompts and policy text to Gemini and can incur charges. Run `python tests/load_test.py` for the concurrent workload.
 
 For the [audit tables](RECKON-audit-809d156.md#six-scripted-conversations), set `$env:PYTHONHASHSEED = "0"` in PowerShell and run `python temp/audit_replay.py --variants`. The script prints JSON using temporary databases and the local provider. The replay scores answer patterns across variants. Use the strict suite for routing, state, citation and ledger assertions.
+
+### Archived local dashboard demo
+
+The attached 27 December 2026 dashboard finding is a known compound-itinerary gap: week quantities and mixed country legs are not fully parsed, and country-level India cannot safely select a domestic city tier. The intended fix is partial resolution with a focused city clarification, followed by a regression fixture before the demo video is refreshed.
+
+The one-minute dashboard demo was archived outside this repository. It followed two turns in optimized mode; the prices shown in its ledger were estimates and provider behavior was simulated.
+
+The capture and render commands were removed with the archived video workspace. The user-provided dashboard screenshot remains a conversation asset and is not present locally.
+
+### Asset cleanup · 27 December 2026
+
+The exact local video workspace was deleted after the user confirmed the exported video was stored elsewhere. The shared screenshot could not be copied because no attachment file was available in the workspace; the finding is recorded in `DECISIONS.md` and the audit.

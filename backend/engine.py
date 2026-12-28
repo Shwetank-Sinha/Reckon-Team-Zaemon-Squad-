@@ -834,7 +834,7 @@ def _try_python_calculator(
 
     # 3) Percentage / GST calculation: e.g., "18% GST on ₹5,000" or "calculate 10% of 12000"
     pct_match = re.search(
-        r"(\d+(?:\.\d+)?)\s*%\s*(?:gst\s*)?(?:of|on)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)",
+        r"(\d+(?:\.\d+)?)\s*%\s*(?:gst\s*)?(?:of|on)\s*(?:₹|\brs\.?|\binr|\$)?\s*(\d[\d,]*(?:\.\d+)?)",
         lower,
     )
     if pct_match:
@@ -1244,11 +1244,11 @@ def _embedding_query(query: str) -> str:
 
 
 def _extract_amount(query: str) -> float | None:
-    currency_match = re.search(r"(?:₹|rs\.?|inr|\$)\s*([\d,]+(?:\.\d+)?)", query, re.IGNORECASE)
+    currency_match = re.search(r"(?:₹|\brs\.?|\binr|\$)\s*(\d[\d,]*(?:\.\d+)?)", query, re.IGNORECASE)
     if currency_match:
         return float(currency_match.group(1).replace(",", ""))
     cleaned = re.sub(r"\btier[-\s]?[12]\b", " ", query, flags=re.IGNORECASE)
-    for match in re.finditer(r"\b([\d,]+(?:\.\d+)?)\b", cleaned):
+    for match in re.finditer(r"\b(\d[\d,]*(?:\.\d+)?)\b", cleaned):
         value = float(match.group(1).replace(",", ""))
         if value >= 100:
             return value
@@ -1358,7 +1358,7 @@ def classify_query_complexity(query: str) -> tuple[str, int, str]:
             lower,
         )
         or "%" in lower
-        or len(re.findall(r"(?:₹|rs\.?|inr)\s*[\d,]+", lower)) >= 2
+        or len(re.findall(r"(?:₹|\brs\.?|\binr)\s*\d[\d,]*", lower)) >= 2
     )
     has_second_condition = bool(
         re.search(r"\b(and|plus|who approves|approves|approval|exceed|meals?)\b", stripped_clauses)
@@ -1369,7 +1369,7 @@ def classify_query_complexity(query: str) -> tuple[str, int, str]:
             lower,
         )
         or "%" in lower
-        or len(re.findall(r"(?:₹|rs\.?|inr)\s*[\d,]+", lower)) >= 2
+        or len(re.findall(r"(?:₹|\brs\.?|\binr)\s*\d[\d,]*", lower)) >= 2
         or re.search(r"\b\d+\s*nights?\b", lower)
     )
     has_multi_clause_long = len(words) > 12 and bool(

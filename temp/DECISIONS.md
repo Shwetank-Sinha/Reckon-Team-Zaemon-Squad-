@@ -257,3 +257,17 @@ All 58 offline tests passed with Babel 2.19.0. The local optimized HTTP route on
 ### Gemini credential update ? 28 December 2026
 
 Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.
+
+### Local authority dashboard · 28 December 2026
+
+The ledger could count a Dual Race message twice and lacked complete optimized replies. Record one event per authenticated HTTP turn in a separate SQLite database, including any completed side of a failed comparison. Bind web sessions, semantic cache entries and costs to local employee accounts. This limits cache reuse across employees. Require authority sessions for reviews, policy uploads and global resets. Chat resets leave audit records intact.
+
+The [inbox](../authority_dashboard/README.md) polls the local server every three seconds while open. Reuse the engine's refusal rules and apply deterministic response checks to separate blocked requests from suspected breaches. Local alerts require no model or external notification provider. Defer indexing until an unblocked chat or policy upload so starting the dashboard does not trigger provider calls. The standalone demo uses fictional data and the local evaluation provider.
+
+All 62 tests passed offline, including four new HTTP tests. Local Chromium verified one notification for two replies, review persistence, sign-out and layouts at desktop and phone sizes. No external browser requests were observed during that walkthrough. No live provider or billing measurements were made.
+
+### Remove seeded accounts and messages · 28 December 2026
+
+The initial demo supplied a shared browser password, nine chats, fabricated flags and a test provider. The offline launcher now starts with empty persistent databases and lets the first local reviewer set up an account once. Only authenticated reviewers can add employees through the browser. The old launch command remains an alias. Prior temporary demo activity is excluded. Each employee tab generates a thread ID.
+
+Offline search uses hashed word features, the existing SQLite retrieval pipeline and verbatim excerpts. The hotel regression initially returned exclusions without the rate. Keeping complete sections for title matches restored the cap and qualifications. Search can miss paraphrases. All 63 tests passed offline. Chromium verified setup, a zero-count inbox, employee attribution and one blocked Dual Race message with both replies. No external browser requests were observed. No live model or billing measurements were made.

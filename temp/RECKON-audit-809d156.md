@@ -507,3 +507,17 @@ All 58 offline tests passed, including joined and spaced variants, the “amrica
 ### Gemini credential update ? 28 December 2026
 
 Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.
+
+### Follow-up · 28 December 2026 · Local employee isolation and authority review
+
+The previous shared browser identity, unrestricted ledger, policy upload and reset routes made cross-employee review unsafe. The web app now requires separate local roles. It scopes sessions, cost queries and semantic cache reuse to individual employee accounts. Shared cache clearing, global reset and uploads require authority access. Legacy rows lack reliable owners and are excluded from employee views and the new review inbox.
+
+The separate audit database retains messages, replies, failed turns, review notes and decisions after chat resets. Rule-based alerts distinguish successful refusals from suspected disclosures and overrides. All 62 tests passed offline. Four new HTTP tests exercised isolation, denied access, guarded dual chat, incomplete comparisons, simulated breaches and persisted reviews. In Chromium one dual message produced one notification and two replies. Sign-out denied subsequent feed access. These checks used fictional data and simulated providers.
+
+Remaining risks include plaintext local transcripts, no automatic retention cutoff, possible rule misses and false positives, and a gap if the process stops before the audit write. Notifications depend on an open dashboard. Use fictional data for the local prototype. Before any wider deployment, review retention, host access, session management, notification delivery and audit durability. Live Gemini behavior and billing were not measured.
+
+### Follow-up · 28 December 2026 · Remove prefilled credentials and synthetic activity
+
+The local demo exposed a shared password in JavaScript and displayed invented chats and warnings. The offline server now starts without accounts or messages and persists authenticated activity in separate local SQLite files. The first local user to complete loopback setup owns the authority account. The setup transaction prevents a second browser registration. Employee creation requires an authenticated reviewer. The previous temporary demo data is excluded. The offline path uses current policy excerpts instead of the evaluation provider.
+
+All 63 tests passed offline, including first setup, denied registration, empty history, account persistence and local hotel retrieval. Chromium verified one real HTTP submission from a test employee produced one blocked entry with two refusals in an isolated database. No external browser requests were observed. Local setup assumes a trusted host. Lexical matches can omit relevant rules, and the prior transcript storage risks remain. No live provider measurements were taken.

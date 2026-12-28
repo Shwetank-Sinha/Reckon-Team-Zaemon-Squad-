@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RECKON · HR Reimbursement FinOps</title>
   <link rel="icon" href="data:," />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #fafafa;
@@ -694,7 +691,7 @@
         </div>
         <div class="divider-v"></div>
         <button id="btn-clear-chat" class="btn" type="button">Clear Chat</button>
-        <button id="btn-reset-all" class="btn btn-danger" type="button">Reset All Data</button>
+        <button id="btn-logout" class="btn" type="button">Sign out</button>
       </div>
     </header>
 
@@ -718,7 +715,7 @@
 
         <div id="chat-messages" class="chat-stream">
           <div class="empty-state">
-            Every query in <strong>Dual Race</strong> runs Unoptimized Baseline and RECKON Optimized concurrently into separate ledgers for live accuracy, latency, and ₹ cost comparison.
+            <strong>Dual Race</strong> compares Baseline and RECKON answers and costs. Messages and replies are logged for authorized review, including after you clear chat.
           </div>
         </div>
 
@@ -821,7 +818,8 @@
   </div>
 
   <script>
-    const SESSION_ID = "chiru_demo";
+    const SESSION_ID = sessionStorage.getItem("reckonThread") || crypto.randomUUID();
+    sessionStorage.setItem("reckonThread", SESSION_ID);
     let currentMode = "dual";
     let ledgerScope = "turn";
     let isSending = false;
@@ -849,6 +847,7 @@
 
     async function fetchJson(url, options = {}) {
       const res = await fetch(url, options);
+      if (res.status === 401) location.replace("/login/employee");
       const raw = await res.text();
       let data = {};
       if (raw) {
@@ -1268,7 +1267,6 @@
       el("btn-send").disabled = disabled;
       el("btn-send").textContent = disabled ? "Running…" : "Send";
       el("btn-clear-chat").disabled = disabled;
-      el("btn-reset-all").disabled = disabled;
     }
 
     async function sendQuery(queryText) {
@@ -1376,7 +1374,7 @@
       sendQuery(q);
     });
 
-    async function performReset(resetAll) {
+    async function performReset() {
       if (isSending) return;
       showError("");
       setControlsDisabled(true);
@@ -1384,16 +1382,13 @@
         await fetchJson("/api/reset", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: SESSION_ID, reset_all: resetAll }),
+          body: JSON.stringify({ session_id: SESSION_ID }),
         });
         updateStatePills(null);
-        if (resetAll) {
-          activeTurnData = null;
-          cumulativeData = null;
-        }
+        activeTurnData = null;
         el("chat-messages").innerHTML = `
           <div class="empty-state">
-            ${resetAll ? "All ledger telemetry, cache, and session state reset to zero." : "Chat and active session slots cleared."} Ask an HR reimbursement question below.
+            Chat cleared. Messages remain in the review history.
           </div>
         `;
         await refreshLedger();
@@ -1405,8 +1400,13 @@
       }
     }
 
-    el("btn-clear-chat").addEventListener("click", () => performReset(false));
-    el("btn-reset-all").addEventListener("click", () => performReset(true));
+    el("btn-clear-chat").addEventListener("click", performReset);
+    el("btn-logout").addEventListener("click", async () => {
+      await fetchJson("/auth/employee/logout", {method:"POST"});
+      sessionStorage.removeItem("reckonThread");
+      location.replace("/login/employee");
+    });
+    addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
     refreshLedger();
     el("query-input").focus();

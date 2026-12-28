@@ -24,6 +24,7 @@ dist/
 *.sqlite
 *.sqlite3
 data/*.db*
+authority_dashboard/private/
 
 # OS, editor & export junk
 .DS_Store

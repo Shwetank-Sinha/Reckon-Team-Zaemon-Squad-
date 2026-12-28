@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat activity · RECKON</title>
+<link rel="icon" href="/authority-assets/mark.svg">
+<link rel="stylesheet" href="/authority-assets/app.css">
+<script defer src="/authority-assets/inbox.js"></script></head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="/authority-assets/mark.svg" alt="">RECKON</div>
+  <span class="sub">Authority</span>
+  <span id="offline" hidden>Offline</span>
+  <span id="live" class="push">Connecting</span>
+  <button id="settings" class="icon" aria-label="Notifications" title="Notifications" data-icon="bell"></button>
+  <span id="account"></span>
+  <button id="logout" class="icon" aria-label="Sign out" title="Sign out" data-icon="exit"></button>
+</div></header>
+<main class="wrap">
+  <div class="titlebar">
+    <h1>Chat activity</h1>
+    <div class="filters">
+      <button id="add">Add employee</button>
+      <label class="date"><span data-icon="calendar"></span><span id="date-label">All dates</span>
+        <input type="date" id="date" aria-label="Filter by day"></label>
+      <button id="clear-date" hidden aria-label="Clear date" data-icon="close"></button>
+      <select id="status" aria-label="Review status">
+        <option value="">All statuses</option><option value="open">Open</option>
+        <option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option>
+      </select>
+    </div>
+  </div>
+  <nav aria-label="Filter messages">
+    <button data-view="all" aria-pressed="true"><span data-icon="chat"></span><span>All messages</span><b id="total">–</b></button>
+    <button data-view="unread"><span data-icon="mail"></span><span>Unread</span><b id="unread">–</b></button>
+    <button data-view="blocked"><span data-icon="shield"></span><span>Blocked attempts</span><b id="blocked">–</b></button>
+    <button data-view="suspected"><span data-icon="flag"></span><span>Suspected breaches</span><b id="suspected">–</b></button>
+  </nav>
+  <section id="workspace">
+    <aside>
+      <label class="search"><span data-icon="search"></span>
+        <input id="search" type="search" aria-label="Search employees" placeholder="Search employees">
+      </label>
+      <div id="items"></div>
+      <div class="pages" hidden id="pages">
+        <button id="newer">Newer</button><button id="older">Older</button>
+      </div>
+    </aside>
+    <article id="detail">
+      <div class="empty">Select a message to review it.</div>
+    </article>
+  </section>
+</main>
+<dialog id="employee">
+  <form id="new-account">
+    <div class="row"><h2>Add employee</h2><button class="icon push" id="cancel" type="button" aria-label="Close" data-icon="close"></button></div>
+    <label>Account name<input id="employee-name" autocomplete="off" required maxlength="64"></label>
+    <label>Password<input id="employee-password" type="password" autocomplete="new-password" required minlength="12" maxlength="256" placeholder="At least 12 characters"></label>
+    <p id="error" role="alert"></p>
+    <button class="primary">Create employee account</button>
+  </form>
+</dialog>
+<dialog id="preferences">
+  <form method="dialog">
+    <div class="row"><h2>Notifications</h2><button class="icon push" aria-label="Close" data-icon="close"></button></div>
+    <p>While this dashboard is open, new messages appear in the inbox. Desktop alerts hide chat content.</p>
+    <label><input id="desktop" type="checkbox"> Desktop notifications for all messages</label>
+    <label><input id="sound" type="checkbox"> Play a sound for flags</label>
+    <p id="permission" role="status"></p>
+    <button class="primary">Done</button>
+  </form>
+</dialog>
+<button id="toast" role="status" hidden></button>
+</body></html>

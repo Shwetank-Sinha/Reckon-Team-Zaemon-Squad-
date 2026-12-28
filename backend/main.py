@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import logging
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -16,6 +17,7 @@ try:
     from backend.config import DB_PATH, POLICIES_PATH, STATIC_DIR
     from backend.engine import (
         answer_query,
+        check_security_guardrail,
         init_engine_tables,
         invalidate_stale_cache,
         reset_session_or_all,
@@ -26,12 +28,15 @@ except ImportError:
     from config import DB_PATH, POLICIES_PATH, STATIC_DIR
     from engine import (
         answer_query,
+        check_security_guardrail,
         init_engine_tables,
         invalidate_stale_cache,
         reset_session_or_all,
         run_dual_chat,
     )
     from ingest import get_connection, ingest_policies, parse_policy_sections
+
+from authority_dashboard import routes, store
 
 logger = logging.getLogger("reckon")
 
@@ -51,37 +56,49 @@ def _ensure_kb_ready() -> None:
     """Ensure SQLite tables exist and sync policies.md via SHA-256 delta ingestion."""
     with contextlib.closing(get_connection(DB_PATH)) as conn, conn:
         init_engine_tables(conn)
-    summary = ingest_policies()
+    summary = ingest_policies(db_path=DB_PATH, client=app.state.provider)
     if summary.get("embedded", 0) > 0:
         logger.info("Synced policies into SQLite: %s", summary)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    try:
-        _ensure_kb_ready()
-    except RuntimeError as exc:
-        logger.warning("Startup auto-ingestion skipped: %s", exc)
+    store.initialize()
+    with contextlib.closing(get_connection(DB_PATH)) as conn, conn:
+        init_engine_tables(conn)
     yield
 
 
 app = FastAPI(title="RECKON · Cost-Efficient HR Assistant", lifespan=lifespan)
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.state.provider = None
+app.state.offline = False
+app.include_router(routes.router)
+app.mount("/authority-assets", StaticFiles(directory=str(routes.WEB / "assets")), name="authority-assets")
+
+
+@app.middleware("http")
+async def privacy_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path.startswith(("/authority", "/login")):
+        response.headers["Content-Security-Policy"] = "default-src 'self'; object-src 'none'; base-uri 'none'"
+    return response
 
 
 class ChatRequest(BaseModel):
-    session_id: str = Field(default="chiru_demo", min_length=1)
+    session_id: str = Field(default="default", min_length=1)
     query: str = Field(min_length=1)
     mode: Literal["optimized", "baseline"] = "optimized"
 
 
 class DualChatRequest(BaseModel):
-    session_id: str = Field(default="chiru_demo", min_length=1)
+    session_id: str = Field(default="default", min_length=1)
     query: str = Field(min_length=1)
 
 
 class ResetRequest(BaseModel):
-    session_id: str = Field(default="chiru_demo", min_length=1)
+    session_id: str = Field(default="default", min_length=1)
     reset_all: bool = False
     clear_cache: bool = False
 
@@ -147,9 +164,12 @@ def _raise_http_for_engine_error(exc: Exception) -> None:
     raise HTTPException(status_code=500, detail=f"Engine error: {msg}") from exc
 
 
+@app.get("/static/index.html", include_in_schema=False)
 @app.get("/")
-def serve_index() -> FileResponse:
+def serve_index(request: Request) -> Response:
     """Serve the single-page RECKON UI."""
+    if not routes.account(request, "employee"):
+        return RedirectResponse("/login/employee")
     return FileResponse(
         STATIC_DIR / "index.html",
         headers={"Cache-Control": "no-store, max-age=0"},
@@ -162,43 +182,47 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 
-@app.post("/api/chat")
-def chat(req: ChatRequest) -> dict[str, Any]:
-    """Answer an HR reimbursement query in single mode ('optimized' or 'baseline')."""
-    clean_query = req.query.strip()
-    if not clean_query:
-        raise HTTPException(status_code=400, detail="Query must not be empty.")
+def _thread(user, session_id):
+    return user["owner"] + "." + hashlib.sha256(session_id.strip().encode()).hexdigest()
 
+
+@contextlib.contextmanager
+def _audited_turn(req, user, mode):
+    query = req.query.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query must not be empty.")
+    thread = _thread(user, req.session_id)
+    guard = check_security_guardrail(query)
+    completed = []
+    failed = True
     try:
-        _ensure_kb_ready()
-        result = answer_query(
-            query=clean_query,
-            session_id=req.session_id.strip(),
-            mode=req.mode,
-        )
+        if not guard[0]:
+            _ensure_kb_ready()
+        yield thread, query, completed
+        failed = False
     except Exception as exc:  # noqa: BLE001
         _raise_http_for_engine_error(exc)
         raise
+    finally:
+        store.record(user["name"], thread, query, mode, guard, completed, failed)
 
-    return _format_chat_response(result)
+
+@app.post("/api/chat")
+def chat(req: ChatRequest, user=Depends(routes.employee)) -> dict[str, Any]:
+    with _audited_turn(req, user, req.mode) as (thread, query, completed):
+        result = answer_query(query=query, session_id=thread, mode=req.mode, db_path=DB_PATH,
+                              client=app.state.provider, cache_owner=user["owner"])
+        completed.append(result)
+        return _format_chat_response(result)
 
 
 @app.post("/api/chat/dual")
-async def chat_dual(req: DualChatRequest) -> dict[str, Any]:
+async def chat_dual(req: DualChatRequest, user=Depends(routes.employee)) -> dict[str, Any]:
     """Run both Baseline and RECKON Optimized concurrently on the exact same query."""
-    clean_query = req.query.strip()
-    if not clean_query:
-        raise HTTPException(status_code=400, detail="Query must not be empty.")
-
-    try:
-        _ensure_kb_ready()
-        dual = await run_dual_chat(
-            session_id=req.session_id.strip(),
-            query=clean_query,
-        )
-    except Exception as exc:  # noqa: BLE001
-        _raise_http_for_engine_error(exc)
-        raise
+    with _audited_turn(req, user, "dual") as (thread, query, completed):
+        dual = await run_dual_chat(session_id=thread, query=query, db_path=DB_PATH,
+                                   client=app.state.provider, cache_owner=user["owner"],
+                                   completed=completed)
 
     return {
         "query": dual["query"],
@@ -211,7 +235,7 @@ async def chat_dual(req: DualChatRequest) -> dict[str, Any]:
     }
 
 
-def _build_mode_ledger_summary(conn, mode: str) -> dict[str, Any]:
+def _build_mode_ledger_summary(conn, mode: str, scope: str) -> dict[str, Any]:
     stage_sums = ", ".join(f"COALESCE(SUM({k}), 0.0) AS {k}" for k in STAGE_KEYS)
     row = conn.execute(
         f"""
@@ -223,9 +247,9 @@ def _build_mode_ledger_summary(conn, mode: str) -> dict[str, Any]:
             COALESCE(SUM(cache_hit), 0) AS cache_hits,
             {stage_sums}
         FROM cost_ledger
-        WHERE mode = ?
+        WHERE mode = ? AND session_id GLOB ?
         """,
-        (mode,),
+        (mode, scope),
     ).fetchone()
 
     summary: dict[str, Any] = {
@@ -241,8 +265,9 @@ def _build_mode_ledger_summary(conn, mode: str) -> dict[str, Any]:
 
 
 @app.get("/api/ledger")
-def get_ledger(limit: int = 20) -> dict[str, Any]:
+def get_ledger(limit: int = 20, user=Depends(routes.employee)) -> dict[str, Any]:
     """Return recent cost_ledger turns, aggregate summary, and split dual_summary ledgers."""
+    scope = user["owner"] + ".*"
     with contextlib.closing(get_connection(DB_PATH)) as conn:
         init_engine_tables(conn)
         recent_rows = conn.execute(
@@ -254,10 +279,11 @@ def get_ledger(limit: int = 20) -> dict[str, Any]:
                    stage_07_llm, stage_08_infra, total_cost_inr,
                    baseline_equivalent_cost_inr, savings_pct, latency_ms, created_at
             FROM cost_ledger
+            WHERE session_id GLOB ?
             ORDER BY id DESC
             LIMIT ?
             """,
-            (max(1, min(limit, 200)),),
+            (scope, max(1, min(limit, 200))),
         ).fetchall()
 
         agg = conn.execute(
@@ -272,11 +298,12 @@ def get_ledger(limit: int = 20) -> dict[str, Any]:
                 COALESCE(SUM(baseline_equivalent_cost_inr), 0.0) AS sum_baseline_equiv_inr,
                 COALESCE(SUM(CASE WHEN mode = 'optimized' AND cache_hit = 1 THEN 1 ELSE 0 END), 0) AS opt_cache_hits
             FROM cost_ledger
-            """
+            WHERE session_id GLOB ?
+            """, (scope,)
         ).fetchone()
 
-        baseline_ledger = _build_mode_ledger_summary(conn, "baseline")
-        optimized_ledger = _build_mode_ledger_summary(conn, "optimized")
+        baseline_ledger = _build_mode_ledger_summary(conn, "baseline", scope)
+        optimized_ledger = _build_mode_ledger_summary(conn, "optimized", scope)
 
     total_turns = int(agg["total_turns"])
     optimized_turns = int(agg["optimized_turns"])
@@ -325,18 +352,26 @@ def get_ledger(limit: int = 20) -> dict[str, Any]:
 
 
 @app.post("/api/reset")
-def reset_session(req: ResetRequest) -> dict[str, Any]:
+def reset_session(req: ResetRequest, request: Request) -> dict[str, Any]:
     """Reset active session namespaces or wipe all telemetry/cache tables while keeping KB chunks."""
+    if req.reset_all or req.clear_cache:
+        routes.admin(request)
+        if app.state.offline:
+            raise HTTPException(403, "Global reset disabled in offline mode.")
+    user = routes.employee(request) if not req.reset_all else None
     return reset_session_or_all(
-        session_id=req.session_id,
+        session_id=_thread(user, req.session_id) if user else "all",
+        db_path=DB_PATH,
         reset_all=req.reset_all,
         clear_cache=req.clear_cache,
     )
 
 
 @app.post("/api/policies/upload")
-def upload_policies(req: PolicyUploadRequest) -> dict[str, Any]:
+def upload_policies(req: PolicyUploadRequest, user=Depends(routes.admin)) -> dict[str, Any]:
     """Upload updated markdown policies, delta-re-embed changed sections, and evict stale cache."""
+    if app.state.offline:
+        raise HTTPException(403, "Edit the local policy file in offline mode.")
     markdown_text = req.content.strip()
     if not markdown_text:
         raise HTTPException(status_code=400, detail="Policy markdown content must not be empty.")

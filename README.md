@@ -55,11 +55,15 @@ cp .env.example .env
 python tests/test_eval_suite.py
 python tests/load_test.py
 
-# 5. Start the web server
+# 5. Create local accounts once and start the web server
+python -m authority_dashboard admin "Local Reviewer"
+python -m authority_dashboard employee "Employee 01"
 uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open **http://127.0.0.1:8000** in your browser. (Use `--port 3358` if port `8000` is busy.)
+
+Open [authority review](http://127.0.0.1:8000/authority) for employee activity and guardrail warnings. For local policy search without external calls, run `python -m authority_dashboard.offline` and create your first authority account in [the offline inbox](http://127.0.0.1:3360/authority). Choose **Add employee** to create a chat account. See the [dashboard guide](authority_dashboard/README.md) for access, notifications and local storage.
 
 ---
 
@@ -109,9 +113,12 @@ The runner scores the actual top-k ranking against required subsections, then ch
 | `GET` | `/` | Single-page RECKON web UI |
 | `POST` | `/api/chat` | Query in `optimized` or `baseline` mode |
 | `POST` | `/api/chat/dual` | Run Baseline and RECKON concurrently side-by-side |
-| `GET` | `/api/ledger` | Recent turns and aggregate 8-stage INR cost summary |
-| `POST` | `/api/reset` | Reset session state or clear cache/telemetry |
-| `POST` | `/api/policies/upload` | Upload updated markdown policies & evict stale cache |
+| `GET` | `/api/ledger` | Signed-in employee's recent turns and aggregate 8-stage INR cost summary |
+| `POST` | `/api/reset` | Reset own session. Global reset or cache clearing requires authority access |
+| `POST` | `/api/policies/upload` | Authority only. Upload updated Markdown policies and evict stale cache |
+| `GET` | `/authority` | Local authority inbox and review controls |
+
+Chat and ledger routes require employee authentication. Sign in via `/login/employee` or `/login/admin`. Programmatic clients can POST account name and password as JSON fields `name` and `password` to `/auth/{role}/login` and retain the resulting cookie.
 
 ---
 
@@ -126,6 +133,7 @@ See the [engineering and product audit](temp/RECKON-audit-809d156.md) for reprod
 ## Project Structure
 
 ```text
+├── authority_dashboard/ # Local accounts, audit storage, reviewer UI and offline policy search
 ├── backend/
 │   ├── config.py        # Env config, paths, thresholds & INR rate card
 │   ├── ingest.py        # Markdown parser, SHA-256 delta hashing & SQLite/FTS5 sync

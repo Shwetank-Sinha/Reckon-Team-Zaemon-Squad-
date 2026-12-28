@@ -1077,6 +1077,8 @@ def init_engine_tables(conn: sqlite3.Connection) -> None:
         )
         """
     )
+    if "owner" not in {row[1] for row in conn.execute("PRAGMA table_info(semantic_cache)")}:
+        conn.execute("ALTER TABLE semantic_cache ADD COLUMN owner TEXT NOT NULL DEFAULT ''")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS chat_history (
@@ -1505,6 +1507,7 @@ def _lookup_semantic_cache(
     query_text: str,
     query_vec: np.ndarray,
     current_hashes: dict[str, str],
+    owner: str = "",
 ) -> tuple[dict[str, Any] | None, list[int]]:
     """Filter cache by active_topic, cosine >= threshold, numeric/negation guard, and SHA-256 validity."""
     rows = conn.execute(
@@ -1512,9 +1515,9 @@ def _lookup_semantic_cache(
         SELECT id, active_topic, query_text, query_embedding, answer,
                policy_hashes_json, sources_json, model_used
         FROM semantic_cache
-        WHERE active_topic = ?
+        WHERE active_topic = ? AND owner = ?
         """,
-        (gate_topic,),
+        (gate_topic, owner),
     ).fetchall()
 
     incoming_sig = _extract_cache_signature(query_text)
@@ -1596,9 +1599,9 @@ def _calculate_stage_costs(
         stages = {
             "stage_01_ingestion": baseline_stage_01,
             "stage_02_embeddings": round(embed_tokens * BASELINE_EMBED_PER_1M / 1_000_000, 8),
-            "stage_03_vectordb": 0.0 if local else BASELINE_PINECONE_PER_QUERY,
+            "stage_03_vectordb": 0.0 if local or model_used == "local_policy" else BASELINE_PINECONE_PER_QUERY,
             "stage_04_retrieval": 0.0 if local else STAGE_04_LOCAL_RETRIEVAL_PER_QUERY,
-            "stage_05_reranking": 0.0 if local else BASELINE_COHERE_RERANK_PER_SEARCH,
+            "stage_05_reranking": 0.0 if local or model_used == "local_policy" else BASELINE_COHERE_RERANK_PER_SEARCH,
             "stage_06_context": baseline_stage_06,
             "stage_07_llm": round(
                 (prompt_tokens * BASELINE_INPUT_PER_1M + completion_tokens * BASELINE_OUTPUT_PER_1M)
@@ -1847,6 +1850,7 @@ def answer_query(
     client: genai.Client | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
     secondary_client: genai.Client | None = None,
+    cache_owner: str = "",
 ) -> dict[str, Any]:
     """Execute either optimized RAG (state + guarded cache + routing) or baseline RAG."""
     t0 = time.perf_counter()
@@ -1923,7 +1927,8 @@ def answer_query(
             secondary_client = get_secondary_genai_client()
 
     embedding_query = _embedding_query(resolved_query) if mode == "optimized" else clean_query
-    embed_tokens = _estimate_tokens(embedding_query)
+    extract = getattr(client, "extract", None)
+    embed_tokens = 0 if extract else _estimate_tokens(embedding_query)
     try:
         query_vec = embed_text(client, embedding_query)
     except Exception as exc:
@@ -1942,19 +1947,16 @@ def answer_query(
             query_vec=query_vec,
         )
         chunks = retrieval["results"]
-        history = prior_history + [("user", clean_query)]
-        sys_prompt, user_prompt = _build_baseline_prompt(clean_query, history, chunks)
-
-        answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = (
-            _generate_with_retry_and_fallback(
-                client,
-                BASELINE_MODEL,
-                user_prompt,
-                sys_prompt,
-                sleep_fn=sleep_fn,
-                secondary_client=secondary_client,
+        if extract:
+            answer = extract(clean_query, chunks)
+            model_used, prompt_tokens, completion_tokens, fallback_triggered = "local_policy", 0, 0, False
+        else:
+            history = prior_history + [("user", clean_query)]
+            sys_prompt, user_prompt = _build_baseline_prompt(clean_query, history, chunks)
+            answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = _generate_with_retry_and_fallback(
+                client, BASELINE_MODEL, user_prompt, sys_prompt,
+                sleep_fn=sleep_fn, secondary_client=secondary_client,
             )
-        )
 
         resolved_topic = chunks[0]["topic"] if chunks else prev_state.get("active_topic")
         new_state = _update_slot_state(prev_state, clean_query, resolved_topic)
@@ -2002,10 +2004,10 @@ def answer_query(
             "query": clean_query,
             "answer": answer,
             "model_used": model_used,
-            "routed_model": BASELINE_MODEL,
+            "routed_model": model_used if extract else BASELINE_MODEL,
             "requested_model": BASELINE_MODEL if fallback_triggered else None,
             "fallback_triggered": fallback_triggered,
-            "routing_reason": "baseline_full_replay",
+            "routing_reason": "local_policy_search" if extract else "baseline_full_replay",
             "cache_hit": False,
             "similarity_score": None,
             "session_state": new_state,
@@ -2060,7 +2062,7 @@ def answer_query(
 
     with contextlib.closing(get_connection(db_path)) as conn:
         cached, stale_ids = _lookup_semantic_cache(
-            conn, gate_topic, cache_query, query_vec, current_hashes
+            conn, gate_topic, cache_query, query_vec, current_hashes, cache_owner
         )
 
     if cached is not None:
@@ -2122,18 +2124,17 @@ def answer_query(
             "costs": costs,
         }
 
-    sys_prompt, user_prompt = _build_optimized_prompt(resolved_query, new_state, chunks, calculation)
-
-    answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = (
-        _generate_with_retry_and_fallback(
-            client,
-            routed_model,
-            user_prompt,
-            sys_prompt,
-            sleep_fn=sleep_fn,
-            secondary_client=secondary_client,
+    if extract:
+        answer = extract(resolved_query, chunks)
+        model_used = routed_model = "local_policy"
+        routing_reason = "local_policy_search"
+        prompt_tokens, completion_tokens, fallback_triggered = 0, 0, False
+    else:
+        sys_prompt, user_prompt = _build_optimized_prompt(resolved_query, new_state, chunks, calculation)
+        answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = _generate_with_retry_and_fallback(
+            client, routed_model, user_prompt, sys_prompt,
+            sleep_fn=sleep_fn, secondary_client=secondary_client,
         )
-    )
 
     if answer.strip("* .").casefold() == "the reimbursement policies do not specify this":
         chunks = []
@@ -2167,8 +2168,8 @@ def answer_query(
                 """
                 INSERT INTO semantic_cache (
                     active_topic, query_text, query_embedding, answer,
-                    policy_hashes_json, sources_json, model_used
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    policy_hashes_json, sources_json, model_used, owner
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     gate_topic,
@@ -2178,6 +2179,7 @@ def answer_query(
                     json.dumps(policy_hashes),
                     json.dumps(chunks),
                     model_used,
+                    cache_owner,
                 ),
             )
         _record_cost_ledger(
@@ -2226,6 +2228,8 @@ async def run_dual_chat(
     db_path: Path = DB_PATH,
     client: genai.Client | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
+    cache_owner: str = "",
+    completed: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run baseline and optimized pipelines concurrently in isolated session namespaces."""
     with contextlib.closing(get_connection(db_path)) as conn, conn:
@@ -2239,6 +2243,7 @@ async def run_dual_chat(
         db_path,
         client,
         sleep_fn,
+        cache_owner=cache_owner,
     )
     optimized_task = asyncio.to_thread(
         answer_query,
@@ -2248,8 +2253,15 @@ async def run_dual_chat(
         db_path,
         client,
         sleep_fn,
+        cache_owner=cache_owner,
     )
-    baseline_res, optimized_res = await asyncio.gather(baseline_task, optimized_task)
+    outcomes = await asyncio.gather(baseline_task, optimized_task, return_exceptions=True)
+    if completed is not None:
+        completed.extend(result for result in outcomes if isinstance(result, dict))
+    for result in outcomes:
+        if isinstance(result, BaseException):
+            raise result
+    baseline_res, optimized_res = outcomes
 
     base_cost = float(baseline_res["costs"]["total_cost_inr"])
     opt_cost = float(optimized_res["costs"]["total_cost_inr"])

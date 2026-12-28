@@ -136,6 +136,7 @@ TIER2_CITIES: tuple[str, ...] = (
 BAND_A_LOCATIONS: tuple[str, ...] = (
     "usa",
     "united states",
+    "america",
     "u.s.",
     "new york",
     "san francisco",
@@ -159,6 +160,9 @@ BAND_A_LOCATIONS: tuple[str, ...] = (
     "sydney",
     "melbourne",
     "western europe",
+    "luxembourg",
+    "monaco",
+    "liechtenstein",
     "france",
     "paris",
     "germany",

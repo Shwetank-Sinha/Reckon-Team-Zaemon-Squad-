@@ -230,3 +230,30 @@ The builder uses the Python standard library and embeds the graph and source in 
 Local Chromium checks covered filtering, node dragging, zooming, source navigation, path direction, missing paths and JSON export. The mobile checks used 390 and 320 pixel widths. The 36-file snapshot contained 279 nodes and 713 relationships. All link endpoints and recorded line numbers resolved. Tracing dual chat to the ledger confirmed that the default mode reaches the write through `_record_cost_ledger`, while the broader directed mode can find the earlier table creation.
 
 The graph indexes the Python backend, dashboard and policy data. The builder excludes supporting files, including the dependency manifest and environment example, before reading their contents. `tools/codebase-map/KNOWLEDGE_GRAPH.json` is the tracked graph export for GitHub.
+
+### Currency regex hardening in `_extract_amount` · 28 December 2026
+
+A live UI query (`goin to nepal bruh for around 7 days what is the budget allowed by the company git it to me in nrs , inr and usd`) failed with HTTP `400`: `could not convert string to float: ''`. The currency pattern `(?:₹|rs\.?|inr|\$)\s*([\d,]+(?:\.\d+)?)` matched the trailing `rs` in `nrs` followed by ` ,`, captured the standalone comma `,`, stripped it to `""`, and crashed in `float("")`.
+
+`backend/engine.py` now enforces word boundaries before `rs`/`inr` (`\brs\.?|\binr`) and requires at least one leading digit (`\d[\d,]*(?:\.\d+)?`) in `_extract_amount()`, the percentage/GST matcher, and the complexity-router currency checks.
+
+Offline Python assertions passed for the exact Nepal query (`None`), `Rs. 12,500 claim` (`12500.0`), `INR 1,200` (`1200.0`), `$220` (`220.0`), and `nrs , 100` (`100.0`). The local server was restarted on port `8000` with startup ingestion succeeding. No full live benchmark or billing measurement was made.
+
+### Typo-tolerant travel follow-ups · 28 December 2026
+
+The dashboard showed a refusal after a Nepal budget question and “compare its budget with Switzerlund”. Band C alone cannot identify the earlier destination. Optimized chat now saves compact trip details alongside the public slots, checks the original and resolved wording against the guardrails, and repairs likely spelling errors locally. It asks for a destination when the comparison is ambiguous. This avoids an extra model call, with coverage limited to the configured vocabulary and supported phrases.
+
+Two-destination budgets use the policy rates in SQLite on each turn. Hotel nights and eligible meal days require explicit counts. The ledger records the submitted wording and allocates local policy lookup cost. Retrieval and cache checks use the resolved question, including destination, currency and expense distinctions.
+
+All 55 offline tests passed. With `PYTHONHASHSEED=0`, the 77-turn simulation scored 77/77 optimized and 53/77 baseline, with estimated totals of ₹2.98662906 and ₹36.22588311 respectively. Modeled savings were 91.76%. The concurrent mock workload completed 100/100 queries. The eight new regression tests run separately from the 77-turn benchmark.
+
+### Broader destination recognition · 28 December 2026
+
+The single-word matcher missed joined names and countries outside the configured examples. Babel supplies offline English territory names. The matcher compares compact spellings and overlapping word groups, preserves exact names, and asks for clarification when several destinations fit. The policy configuration supplies the explicit bands and §1.6 supplies the default for recognized foreign countries. America resolves to the United States in this travel context. Explicit comparisons with an unknown destination require clarification before reusing an earlier trip.
+
+All 58 offline tests passed with Babel 2.19.0. The local optimized HTTP route on port 3358 also resolved “compare nepal to newziland” with zero embedding and generation tokens.
+
+
+### Gemini credential update ? 28 December 2026
+
+Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.

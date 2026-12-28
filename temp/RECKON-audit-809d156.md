@@ -482,3 +482,28 @@ The parser covers common itinerary phrasing and uses the repository’s destinat
 The first code browser omitted connections from dashboard requests to API handlers and from background dispatch to the query engine. The local knowledge graph now captures literal URLs, Python dispatch targets and SQL access. It records the source lines and marks inferred matches. Browser inspection confirmed that the single chat route connects `sendQuery` to `hybrid_search` through `chat` and `answer_query`. These paths describe the code. A particular turn may finish earlier through a guardrail or calculator. Runtime coverage and provider performance require separate measurements.
 
 The generated `tools/codebase-map/KNOWLEDGE_GRAPH.json` export is tracked with the codebase map, so GitHub contains the node, community and relationship data used by the explorer.
+
+### Follow-up · 28 December 2026 · `_extract_amount` currency regex crash
+
+A live UI query containing `nrs , inr` returned HTTP `400` (`could not convert string to float: ''`). Because `rs` lacked a leading word boundary and `[\d,]+` accepted a bare comma without digits, `_extract_amount()` matched `rs ,` inside `nrs ,` and passed `""` to `float()`. Fixed in `backend/engine.py` by adding `\b` before `rs\.?` and `inr`, and changing `[\d,]+` to `\d[\d,]*` across `_extract_amount()`, the GST/percentage parser, and complexity-router currency detection.
+
+Offline assertions passed against the exact failing query and valid currency samples (`Rs. 12,500 claim`, `INR 1,200`, `$220`, `nrs , 100`). Local server restart on `127.0.0.1:8000` completed startup auto-ingestion cleanly; live replay of the Nepal query and full regression suite remain to be confirmed by the user.
+
+### Follow-up · 28 December 2026 · Nepal and Switzerland comparison
+
+Offline FastAPI replay through single and dual chat now resolves “compare its budget with Switzerlund” after the seven-day Nepal question. The optimized answer cites §1.6 and gives Nepal $120/night and $40/day, Switzerland $220/night and $75/day. It requests hotel nights and eligible meal days before totaling. Six nights and seven meal days produce $1,000 and $1,845 respectively. NPR conversion needs a statement rate. The optimized comparison used zero query embedding and generation tokens and carried an estimated ₹0.02247422 including local allocations.
+
+The eight new regression tests cover the screenshot sequence, ambiguity, context isolation, schema upgrades, guardrails, cache reuse and policy changes. The three earlier probes now give ₹19,500 for three Mumbai nights without meals, ₹12,000 after the Jaipur clarification, and $665 for two Singapore nights plus three meal days. The date, filing and payroll probes remain open. Older sessions with only a band may need to supply the destination once.
+
+All 55 tests passed offline. The fixed-seed 77-turn benchmark gave 100% optimized and 68.83% baseline answer matches with 91.76% modeled savings. The local simulated workload completed 100 requests across 10 workers with zero errors. Live provider quality, billing and hosted behavior remain unverified.
+
+### Follow-up · 28 December 2026 · joined country names
+
+The screenshot showed an optimized clarification for “compare nepal to newziland”. Baseline assigned New Zealand to Band A, conflicting with the §1.6 default. After adding offline country recognition and multiword spelling repair, the running optimized endpoint on port 3358 returned Band C for both countries, $120/night and $40/day, with ₹0.02244222 in modeled allocations. This verification added one optimized turn in a separate session to the local ledger.
+
+All 58 offline tests passed, including joined and spaced variants, the “amrica” follow-up, conflicting prior context and exact-name preservation. Ambiguous spellings and unknown places may still need clarification.
+
+
+### Gemini credential update ? 28 December 2026
+
+Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.

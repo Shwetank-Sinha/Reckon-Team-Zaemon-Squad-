@@ -1,4 +1,7 @@
 - **Live App:** https://reckon-team-zaemon-squad.vercel.app/
+- **Optimisation write-up:** https://drive.google.com/file/d/156UAHzGZidcucduhNKJMgzTY1myC1Wu6/view?usp=sharing
+- **Quality report:** https://drive.google.com/file/d/1WyYbohJvb1AZMkSRZmCiq-mPbodXRTxO/view?usp=sharing
+- **RECKON code graph:** https://reckon-knowledge-graph.vercel.app/
 - **Public demo:** The landing page is `/showcase`; `/` opens the user dashboard and `/authority` opens the supervisor dashboard without a password when deployed on Vercel. Configure `GEMINI_API_KEY` in Vercel before sending live queries.
 - **Demo Video:** https://drive.google.com/file/d/1xjVnua_Z-y5McOu6fhrAF6nCD44p_-fb/view?usp=sharing
 - **Presentation (PPT):** https://drive.google.com/file/d/1esrQSekekEcCOhwCuin8vaLwPniPA3RK/view?usp=sharing

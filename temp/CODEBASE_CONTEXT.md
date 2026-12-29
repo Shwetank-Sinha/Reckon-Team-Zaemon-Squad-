@@ -8,6 +8,8 @@ The deployment configuration is committed and pushed, but the Vercel CLI is not 
 
 On Vercel, the authority audit database uses `/tmp/reckon-audit.db`; local runs continue to use `authority_dashboard/private/audit.db` unless `RECKON_AUDIT_PATH` overrides it. Vercel `/tmp` storage is ephemeral and should not be treated as persistent audit history.
 
+The public production URL is `https://reckon-team-zaemon-squad.vercel.app`. Live checks confirmed the landing page, user dashboard, supervisor dashboard, and employee-login redirect are reachable without Vercel authentication.
+
 This tracked reference describes the current working tree. See [engineering decisions](DECISIONS.md) for rationale and measured results, the [audit](RECKON-audit-809d156.md) for open findings and [AGENTS.md](../AGENTS.md) for when to update these records.
 
 ## Hackathon scope and evidence

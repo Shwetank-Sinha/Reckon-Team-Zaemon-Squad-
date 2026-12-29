@@ -639,3 +639,5 @@ The user approved deployment on 29 December 2026. Vercel production and temporar
 
 After authentication, the first production request failed during startup because the audit SQLite database attempted to open under the read-only repository path. The default is now `/tmp/reckon-audit.db` on Vercel. This fix is not yet live-verified; hosted persistence remains an explicit risk because Vercel temporary storage is instance-local and ephemeral.
 
+Follow-up verification: production deployment `dpl_9h5kH5T6s8ueoCAxHVTQRfKUY7B2` is live at `https://reckon-team-zaemon-squad.vercel.app`. Deployment Protection was disabled. Unauthenticated `curl -I` checks returned 200 for `/showcase`, `/`, and `/authority`, and 307 with `Location: /` for `/login/employee`. Function startup is fixed. `/tmp` audit persistence, live Gemini behavior, billing and browser rendering remain unverified.
+

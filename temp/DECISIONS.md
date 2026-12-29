@@ -8,6 +8,8 @@ Vercel CLI production and temporary deployment attempts were made after user app
 
 The first authenticated production request exposed a serverless filesystem mismatch: the audit SQLite path defaulted to the repository directory, which is not writable on Vercel. The Vercel runtime now defaults audit storage to `/tmp/reckon-audit.db`, matching the existing engine database behavior. This is ephemeral per serverless instance and is not a durable audit store.
 
+Production deployment `dpl_9h5kH5T6s8ueoCAxHVTQRfKUY7B2` is ready at `https://reckon-team-zaemon-squad.vercel.app`. Deployment Protection was disabled so ordinary visitors do not need a Vercel account. Live header checks returned 200 for `/showcase`, `/`, and `/authority`, and 307 from `/login/employee` to `/`. No Gemini generation or billing measurement was made.
+
 This document records the architecture trade-offs, cost-metering design, chronological visual bug fixes, and verified benchmark metrics for **RECKON** (Galent AI Problem Statement 01 — Cost-Efficient HR Reimbursement RAG Assistant).
 
 ---

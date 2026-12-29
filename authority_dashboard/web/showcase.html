@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RECKON · HR reimbursement assistant</title>
+  <link rel="icon" href="/authority-assets/mark.svg">
+  <script src="/authority-assets/theme.js"></script>
+  <link rel="stylesheet" href="/authority-assets/base.css">
+  <link rel="stylesheet" href="/authority-assets/theme.css">
+  <link rel="stylesheet" href="/authority-assets/showcase.css">
+  <script defer src="/authority-assets/showcase.js"></script>
+</head>
+<body class="showcase">
+  <canvas class="ambient" width="32" height="18" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand">RECKON</div>
+    <button id="playback" class="icon" type="button" aria-label="Play background video" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="play" d="M7 4v16l13-8z"/>
+        <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+      </svg>
+    </button>
+    <button id="theme-toggle" class="icon" type="button" aria-label="Dark mode" role="switch"></button>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">HR reimbursement assistant</p>
+      <h1>RECKON.<span>Company policy,</span><em>in plain English.</em></h1>
+      <p>Ask about claim limits, receipts and approvals, or sign in as a supervisor to review chats and guardrail alerts.</p>
+      <nav aria-label="Choose a workspace">
+        <a href="/login/employee">Employee sign-in <span aria-hidden="true">→</span></a>
+        <a href="/authority">Supervisor dashboard <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+
+    <video id="demo" src="/authority-assets/showcase.mp4" poster="/authority-assets/showcase-poster.jpg"
+           muted loop playsinline preload="none" aria-hidden="true"></video>
+  </main>
+</body>
+</html>

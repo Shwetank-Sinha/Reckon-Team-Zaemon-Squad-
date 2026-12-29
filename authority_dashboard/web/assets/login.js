@@ -1,11 +1,17 @@
 const admin = location.pathname.endsWith("/admin");
 const $ = id => document.getElementById(id);
-$("heading").textContent = admin ? "Authority sign-in" : "Employee sign-in";
+$("heading").textContent = admin ? "Supervisor sign-in" : "Employee sign-in";
 $("intro").textContent = admin ? "Review employee chats and guardrail alerts." :
   "Chats are recorded for authorized review, even after you clear a conversation.";
 $("switch").href = admin ? "/login/employee" : "/login/admin";
-$("switch").textContent = admin ? "Employee sign-in" : "Authority sign-in";
+$("switch").textContent = admin ? "Employee sign-in" : "Supervisor sign-in";
 const button = document.querySelector("button.primary");
+$("reveal").onclick=()=>{
+  const show=$("password").type==="password";
+  $("password").type=show?"text":"password";
+  $("reveal").setAttribute("aria-pressed",show);
+  $("reveal").setAttribute("aria-label",show?"Hide password":"Show password");
+};
 let setup = false;
 fetch("/auth/info").then(r => r.json()).then(info => {
   $("offline").hidden = !info.offline;
@@ -15,9 +21,9 @@ fetch("/auth/info").then(r => r.json()).then(info => {
     $("intro").textContent = "Choose your account name and a password of at least 12 characters. You can add employees after setup.";
     $("password").autocomplete = "new-password";
     $("password").minLength = 12;
-    button.textContent = "Create authority account";
+    button.textContent = "Create supervisor account";
   } else if (info.setup) {
-    $("intro").textContent = "Set up the authority account first, then add an employee from the dashboard.";
+    $("intro").textContent = "Set up the supervisor account first, then add an employee from the dashboard.";
     $("switch").textContent = "Set up authority access";
   }
   button.disabled = false;

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 640" fill="none">
+  <defs>
+    <linearGradient id="mint"><stop stop-color="#0b9884"/><stop offset=".54" stop-color="#87f9ce"/><stop offset="1" stop-color="#61a2bb"/></linearGradient>
+    <path id="line" d="M-300 222C-50 -60 107 420 335 220S600 -4 1030 130"/>
+    <path id="line2" d="M-260 328C-10 45 140 30 426 260S774 418 1100 -10"/>
+  </defs>
+  <g stroke="url(#mint)" stroke-width="1.1">
+    <use xlink:href="#line" transform="translate(0 0) rotate(0.00 400 200)" opacity="0.82"/>
+    <use xlink:href="#line" transform="translate(1.2 5) rotate(-0.38 400 200)" opacity="0.81"/>
+    <use xlink:href="#line" transform="translate(2.4 10) rotate(-0.76 400 200)" opacity="0.80"/>
+    <use xlink:href="#line" transform="translate(3.5999999999999996 15) rotate(-1.14 400 200)" opacity="0.78"/>
+    <use xlink:href="#line" transform="translate(4.8 20) rotate(-1.52 400 200)" opacity="0.77"/>
+    <use xlink:href="#line" transform="translate(6 25) rotate(-1.90 400 200)" opacity="0.76"/>
+    <use xlink:href="#line" transform="translate(7.199999999999999 30) rotate(-2.28 400 200)" opacity="0.75"/>
+    <use xlink:href="#line" transform="translate(8.4 35) rotate(-2.66 400 200)" opacity="0.74"/>
+    <use xlink:href="#line" transform="translate(9.6 40) rotate(-3.04 400 200)" opacity="0.72"/>
+    <use xlink:href="#line" transform="translate(10.799999999999999 45) rotate(-3.42 400 200)" opacity="0.71"/>
+    <use xlink:href="#line" transform="translate(12 50) rotate(-3.80 400 200)" opacity="0.70"/>
+    <use xlink:href="#line" transform="translate(13.2 55) rotate(-4.18 400 200)" opacity="0.69"/>
+    <use xlink:href="#line" transform="translate(14.399999999999999 60) rotate(-4.56 400 200)" opacity="0.68"/>
+    <use xlink:href="#line" transform="translate(15.6 65) rotate(-4.94 400 200)" opacity="0.66"/>
+    <use xlink:href="#line" transform="translate(16.8 70) rotate(-5.32 400 200)" opacity="0.65"/>
+    <use xlink:href="#line" transform="translate(18 75) rotate(-5.70 400 200)" opacity="0.64"/>
+    <use xlink:href="#line" transform="translate(19.2 80) rotate(-6.08 400 200)" opacity="0.63"/>
+    <use xlink:href="#line" transform="translate(20.4 85) rotate(-6.46 400 200)" opacity="0.62"/>
+    <use xlink:href="#line" transform="translate(21.599999999999998 90) rotate(-6.84 400 200)" opacity="0.60"/>
+    <use xlink:href="#line" transform="translate(22.8 95) rotate(-7.22 400 200)" opacity="0.59"/>
+    <use xlink:href="#line" transform="translate(24 100) rotate(-7.60 400 200)" opacity="0.58"/>
+    <use xlink:href="#line" transform="translate(25.2 105) rotate(-7.98 400 200)" opacity="0.57"/>
+    <use xlink:href="#line" transform="translate(26.4 110) rotate(-8.36 400 200)" opacity="0.56"/>
+    <use xlink:href="#line" transform="translate(27.599999999999998 115) rotate(-8.74 400 200)" opacity="0.54"/>
+    <use xlink:href="#line" transform="translate(28.799999999999997 120) rotate(-9.12 400 200)" opacity="0.53"/>
+    <use xlink:href="#line" transform="translate(30 125) rotate(-9.50 400 200)" opacity="0.52"/>
+    <use xlink:href="#line" transform="translate(31.2 130) rotate(-9.88 400 200)" opacity="0.51"/>
+    <use xlink:href="#line" transform="translate(32.4 135) rotate(-10.26 400 200)" opacity="0.50"/>
+    <use xlink:href="#line" transform="translate(33.6 140) rotate(-10.64 400 200)" opacity="0.48"/>
+    <use xlink:href="#line" transform="translate(34.8 145) rotate(-11.02 400 200)" opacity="0.47"/>
+    <use xlink:href="#line" transform="translate(36 150) rotate(-11.40 400 200)" opacity="0.46"/>
+    <use xlink:href="#line" transform="translate(37.199999999999996 155) rotate(-11.78 400 200)" opacity="0.45"/>
+    <use xlink:href="#line" transform="translate(38.4 160) rotate(-12.16 400 200)" opacity="0.44"/>
+    <use xlink:href="#line" transform="translate(39.6 165) rotate(-12.54 400 200)" opacity="0.42"/>
+    <use xlink:href="#line" transform="translate(40.8 170) rotate(-12.92 400 200)" opacity="0.41"/>
+    <use xlink:href="#line" transform="translate(42 175) rotate(-13.30 400 200)" opacity="0.40"/>
+    <use xlink:href="#line" transform="translate(43.199999999999996 180) rotate(-13.68 400 200)" opacity="0.39"/>
+    <use xlink:href="#line" transform="translate(44.4 185) rotate(-14.06 400 200)" opacity="0.38"/>
+    <use xlink:href="#line" transform="translate(45.6 190) rotate(-14.44 400 200)" opacity="0.36"/>
+    <use xlink:href="#line" transform="translate(46.8 195) rotate(-14.82 400 200)" opacity="0.35"/>
+    <use xlink:href="#line" transform="translate(48 200) rotate(-15.20 400 200)" opacity="0.34"/>
+    <use xlink:href="#line" transform="translate(49.199999999999996 205) rotate(-15.58 400 200)" opacity="0.33"/>
+    <use xlink:href="#line" transform="translate(50.4 210) rotate(-15.96 400 200)" opacity="0.32"/>
+    <use xlink:href="#line" transform="translate(51.6 215) rotate(-16.34 400 200)" opacity="0.30"/>
+    <use xlink:href="#line" transform="translate(52.8 220) rotate(-16.72 400 200)" opacity="0.29"/>
+    <use xlink:href="#line" transform="translate(54 225) rotate(-17.10 400 200)" opacity="0.28"/>
+    <use xlink:href="#line" transform="translate(55.199999999999996 230) rotate(-17.48 400 200)" opacity="0.27"/>
+    <use xlink:href="#line" transform="translate(56.4 235) rotate(-17.86 400 200)" opacity="0.26"/>
+    <use xlink:href="#line" transform="translate(57.599999999999994 240) rotate(-18.24 400 200)" opacity="0.24"/>
+    <use xlink:href="#line" transform="translate(58.8 245) rotate(-18.62 400 200)" opacity="0.23"/>
+    <use xlink:href="#line" transform="translate(60 250) rotate(-19.00 400 200)" opacity="0.22"/>
+    <use xlink:href="#line" transform="translate(61.199999999999996 255) rotate(-19.38 400 200)" opacity="0.21"/>
+    <use xlink:href="#line" transform="translate(62.4 260) rotate(-19.76 400 200)" opacity="0.20"/>
+    <use xlink:href="#line" transform="translate(63.599999999999994 265) rotate(-20.14 400 200)" opacity="0.18"/>
+  </g>
+  <g stroke="#5dc9cb" stroke-width=".9">
+    <use xlink:href="#line2" transform="translate(0 0) rotate(0.00 400 220)" opacity="0.39"/>
+    <use xlink:href="#line2" transform="translate(0 5) rotate(0.35 400 220)" opacity="0.38"/>
+    <use xlink:href="#line2" transform="translate(0 10) rotate(0.70 400 220)" opacity="0.37"/>
+    <use xlink:href="#line2" transform="translate(0 15) rotate(1.05 400 220)" opacity="0.36"/>
+    <use xlink:href="#line2" transform="translate(0 20) rotate(1.40 400 220)" opacity="0.35"/>
+    <use xlink:href="#line2" transform="translate(0 25) rotate(1.75 400 220)" opacity="0.35"/>
+    <use xlink:href="#line2" transform="translate(0 30) rotate(2.10 400 220)" opacity="0.34"/>
+    <use xlink:href="#line2" transform="translate(0 35) rotate(2.45 400 220)" opacity="0.33"/>
+    <use xlink:href="#line2" transform="translate(0 40) rotate(2.80 400 220)" opacity="0.32"/>
+    <use xlink:href="#line2" transform="translate(0 45) rotate(3.15 400 220)" opacity="0.31"/>
+    <use xlink:href="#line2" transform="translate(0 50) rotate(3.50 400 220)" opacity="0.30"/>
+    <use xlink:href="#line2" transform="translate(0 55) rotate(3.85 400 220)" opacity="0.29"/>
+    <use xlink:href="#line2" transform="translate(0 60) rotate(4.20 400 220)" opacity="0.28"/>
+    <use xlink:href="#line2" transform="translate(0 65) rotate(4.55 400 220)" opacity="0.27"/>
+    <use xlink:href="#line2" transform="translate(0 70) rotate(4.90 400 220)" opacity="0.26"/>
+    <use xlink:href="#line2" transform="translate(0 75) rotate(5.25 400 220)" opacity="0.26"/>
+    <use xlink:href="#line2" transform="translate(0 80) rotate(5.60 400 220)" opacity="0.25"/>
+    <use xlink:href="#line2" transform="translate(0 85) rotate(5.95 400 220)" opacity="0.24"/>
+    <use xlink:href="#line2" transform="translate(0 90) rotate(6.30 400 220)" opacity="0.23"/>
+    <use xlink:href="#line2" transform="translate(0 95) rotate(6.65 400 220)" opacity="0.22"/>
+    <use xlink:href="#line2" transform="translate(0 100) rotate(7.00 400 220)" opacity="0.21"/>
+    <use xlink:href="#line2" transform="translate(0 105) rotate(7.35 400 220)" opacity="0.20"/>
+    <use xlink:href="#line2" transform="translate(0 110) rotate(7.70 400 220)" opacity="0.19"/>
+    <use xlink:href="#line2" transform="translate(0 115) rotate(8.05 400 220)" opacity="0.18"/>
+    <use xlink:href="#line2" transform="translate(0 120) rotate(8.40 400 220)" opacity="0.17"/>
+    <use xlink:href="#line2" transform="translate(0 125) rotate(8.75 400 220)" opacity="0.17"/>
+    <use xlink:href="#line2" transform="translate(0 130) rotate(9.10 400 220)" opacity="0.16"/>
+    <use xlink:href="#line2" transform="translate(0 135) rotate(9.45 400 220)" opacity="0.15"/>
+    <use xlink:href="#line2" transform="translate(0 140) rotate(9.80 400 220)" opacity="0.14"/>
+    <use xlink:href="#line2" transform="translate(0 145) rotate(10.15 400 220)" opacity="0.13"/>
+    <use xlink:href="#line2" transform="translate(0 150) rotate(10.50 400 220)" opacity="0.12"/>
+    <use xlink:href="#line2" transform="translate(0 155) rotate(10.85 400 220)" opacity="0.11"/>
+    <use xlink:href="#line2" transform="translate(0 160) rotate(11.20 400 220)" opacity="0.10"/>
+    <use xlink:href="#line2" transform="translate(0 165) rotate(11.55 400 220)" opacity="0.09"/>
+    <use xlink:href="#line2" transform="translate(0 170) rotate(11.90 400 220)" opacity="0.08"/>
+    <use xlink:href="#line2" transform="translate(0 175) rotate(12.25 400 220)" opacity="0.08"/>
+    <use xlink:href="#line2" transform="translate(0 180) rotate(12.60 400 220)" opacity="0.07"/>
+    <use xlink:href="#line2" transform="translate(0 185) rotate(12.95 400 220)" opacity="0.06"/>
+  </g>
+</svg>

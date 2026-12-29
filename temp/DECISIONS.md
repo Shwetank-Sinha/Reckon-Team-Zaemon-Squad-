@@ -258,6 +258,15 @@ All 58 offline tests passed with Babel 2.19.0. The local optimized HTTP route on
 
 Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.
 
+### Knowledge graph Vercel deployment · 28 December 2026
+
+Deployed the RECKON codebase knowledge graph as a public static Vercel project (`reckon-knowledge-graph`, `prj_8eNWkcBhD5VbVMHAg5w2X404b6q2`) under team `ZAIMON SQUAD` (`team_kD3TealLj3I7QJWVZkXQbcxy`). The project builds directly from `Shwetank-Sinha/Reckon-Team-Zaemon-Squad-` (`main`, commit `144dedba`) using `python3 tools/codebase-map/build.py` and serves `tools/codebase-map` with `framework: null`, `ssoProtection: false`, and `passwordProtection: false`. Production URL: `https://reckon-knowledge-graph.vercel.app` (deployment `dpl_CDMVyCHy3QJ7nj5G4FppNJEmNKPi`, `READY`).
+
+
+### Primary and secondary Gemini credentials ? 28 December 2026
+
+Configured the new user-supplied key as primary and retained the previous primary as the secondary fallback in the ignored local `.env`. The new primary authenticated with a model-list request. Generation and failover were not exercised in this check.
+
 ### Local authority dashboard · 28 December 2026
 
 The ledger could count a Dual Race message twice and lacked complete optimized replies. Record one event per authenticated HTTP turn in a separate SQLite database, including any completed side of a failed comparison. Bind web sessions, semantic cache entries and costs to local employee accounts. This limits cache reuse across employees. Require authority sessions for reviews, policy uploads and global resets. Chat resets leave audit records intact.
@@ -271,3 +280,104 @@ All 62 tests passed offline, including four new HTTP tests. Local Chromium verif
 The initial demo supplied a shared browser password, nine chats, fabricated flags and a test provider. The offline launcher now starts with empty persistent databases and lets the first local reviewer set up an account once. Only authenticated reviewers can add employees through the browser. The old launch command remains an alias. Prior temporary demo activity is excluded. Each employee tab generates a thread ID.
 
 Offline search uses hashed word features, the existing SQLite retrieval pipeline and verbatim excerpts. The hotel regression initially returned exclusions without the rate. Keeping complete sections for title matches restored the cap and qualifications. Search can miss paraphrases. All 63 tests passed offline. Chromium verified setup, a zero-count inbox, employee attribution and one blocked Dual Race message with both replies. No external browser requests were observed. No live model or billing measurements were made.
+
+### Glass surfaces and motion · 28 December 2026
+
+Use shared translucent panels over a local illustrated background for employee chat, sign-in and authority review. Darker reading surfaces separate messages from the wallpaper. Each metric arc shows its count divided by all messages matching the employee, date and review filters. Unread and flagged counts can overlap.
+
+CSS transitions and the Web Animations API move selections, rows, dialogs and mobile details. Keep the previous message visible while its replacement loads. Anchor long responses at the latest question. Reduced motion removes movement and reduced transparency replaces glass with solid surfaces. Blur cost depends on browser and hardware.
+
+Chromium checks on temporary offline data covered both roles, rapid filter changes, review notes, notification settings, the mobile detail view and chat mode and ledger selection. Widths ranged from 320 to 1440 pixels. Browser requests stayed local. No provider or billing measurements were taken.
+
+### Review inbox and employee workspace · 28 December 2026
+
+Retire the glass background and metric arcs. Use solid reading surfaces, navy navigation, teal actions and labeled warning colors. The sidebar gives exact counts and leaves more horizontal space for reading the selected conversation. Phones show one pane at a time. Keep short transitions and respect reduced motion.
+
+Bundle DM Sans with its license and use local SVG linework on sign-in. The extra font file keeps the interface usable offline without a font service. Suggested questions remain editable before sending. Label cumulative estimates separately from the selected cost breakdown and show additional precision for tiny amounts.
+
+Verified both roles with disposable accounts in offline Chromium. The checks included password visibility, message attribution, saving a review note, reopening it on mobile, clearing the employee chat and switching modes and cost scopes. No external browser requests or live billing measurements were made.
+
+### Original layout with Liquid Glass controls · 28 December 2026
+
+Restore the layout from bc2b491, including the centered sign-in form, horizontal inbox filters, top mode switch and 48/52 employee workspace. Keep the password toggle, editable suggestions and cost estimate labels. Use a static local wallpaper and limit optical effects to the form and controls so conversation text and ledger rows stay legible.
+
+Generate the displacement field using SVG filter primitives. An earlier image-based version conflicted with the authority page security policy. The policy stays unchanged. Cap refraction at 15% of the viewport per surface and 35% overall. Use frost for larger surfaces and unsupported engines. Reduced transparency and increased contrast use solid surfaces.
+
+Selection indicators start from their current visible position on rapid changes. Press feedback takes 100 ms, message changes 160 ms and selector travel 200 ms. Keyboard input and reduced motion skip the animated transitions. Offline Chromium checks covered rapid reversals, alert review, narrow layouts and the solid fallback. Timing values are implementation settings. No hardware frame rate or live provider costs were measured.
+
+### Temporary offline demo credentials · 28 December 2026
+
+At the user's request, two existing local demo accounts share a temporary password below the creation minimum. A single database transaction updated the separately salted hashes and revoked those accounts' sessions. The account creation rule remains unchanged. Both roles signed in successfully on port 3360 and the verification sessions were closed.
+
+### Dark mode · 28 December 2026
+
+Use one appearance preference for both roles and sign-in within each browser origin. The system theme applies until an explicit choice is saved. This avoids account or network changes and allows the theme to apply before the first paint. Separate ports retain independent preferences. When storage is unavailable, the switch still works on the current page.
+
+Preserve the glass layout, use darker surfaces with brighter warning labels and apply a 160 ms crossfade on supported pointer interactions. Keyboard activation and reduced motion switch immediately. Offline Chromium checks covered the system setting, a saved override, keyboard operation, cross-tab changes and reduced transparency.
+
+### Offline follow-ups and policy answers · 28 December 2026
+
+Replayed a Nepal and Kolkata comparison followed by “4 nights”. Offline Baseline searched the short reply in isolation and returned §2.4. Its local extractor has no language model to read the chat transcript. Both offline lanes now resolve compact context independently and can run the same policy calculator. Identical answers are possible. Gemini Baseline retains its existing replay behavior.
+
+Rank individual clauses and select the matching tier or threshold where available. Ask for missing inputs and avoid citing unsupported matches. Require an exact versioned local cache key to prevent replay of earlier broad excerpts. This trades some cache hits for specificity. The chat header identifies offline operation and the response labels identify local calculations. No external generation or artificial delay was added.
+
+All 67 tests passed offline. A disposable Chromium session replayed the comparison, four hotel nights and five eligible meal days. Both columns showed hotel caps of $480 and ₹26,000, then combined caps of $680 and ₹32,000. The review inbox received three entries. Port 3360 was restarted and its offline status and sign-in routes verified. No live provider or billing measurements were taken.
+
+### Gemini mode and guardrail notifications · 28 December 2026
+
+The user selected Gemini mode only. Stopped the offline server and restarted port 3358. Provisioned the two requested demo identities in its separate account store and verified their role pages. Keep notification text free of chat content. Ordinary messages update silently. Blocked attempts and suspected breaches trigger alerts, with the notification opening the latest flagged turn. Desktop delivery requires permission and an open dashboard.
+
+Five dashboard tests passed. A JavaScript check verified silent routine updates and correct selection when a normal message follows a flag. The active server reports offline=false. No Gemini generation request or provider billing measurement was made in this turn.
+
+
+### Blue accents and black glass ? 28 December 2026
+
+Replaced green branding and primary accents with blue and darkened the dark theme to a black background with subtle reflective surfaces. The request loader uses small rotating shapes with changing corner radii, separate Baseline and RECKON labels, and static shapes under reduced motion. Indicators describe a pending request without claiming per-model completion. Chromium verified the dual loader, cleanup after an error, reduced motion and 320-pixel layout with a delayed intercepted response. No generation call was made.
+
+### Original employee layout · 29 December 2026
+
+Restored the screenshot's full-width white employee workspace: slim toolbar, 48.5/51.5 chat and ledger split, compact KPI strip, flat tables and square composer. The light employee theme uses RECKON green again. The existing dark mode remains AMOLED black with blue accents. The Gemini-only request path, guardrail alert behavior and animated Baseline/RECKON loading indicators were left in place. The Gemini app returned HTTP 200 on port 3358 after the stylesheet change. No model request or test suite was run.
+
+### Reference UI match · 29 December 2026
+
+The user clarified the visual target is the local reference at CODER RED PERSONAL\CODE RED\static\index.html. Reused that file's stylesheet and restored its compact 52-pixel toolbar, reference labels, flat surfaces, empty-state treatment and 48/52 full-bleed chat/ledger split in the active project. Kept the existing request loader, dual/solo modes, ledger controls, clear-chat action, employee sign-out and dark-mode toggle. Dark mode receives separate black and blue styles. Live HTTP checks for the employee page and chat stylesheet both returned 200 on port 3358. No browser screenshot or model request was made.
+
+### UI one-step revert · 29 December 2026
+
+The user requested undoing only the immediately preceding reference-file styling pass. Restored the prior employee UI structure and layout rules, while retaining dark mode, sign-out, the morphing request loader, Gemini chat behavior and guardrail notifications. No application behavior or provider configuration changed.
+
+### Project showcase and workspace entry points · 29 December 2026
+
+The public project hub is available at `/showcase` and is the redirect destination from `/` when no employee session is present. It links to employee sign-in and the supervisor dashboard. A signed-in employee still reaches chat at `/`; the employee header, sign-in page and supervisor header link back to the showcase. The existing Gemini role-specific authentication, persistent employee conversation audit, and supervisor-only blocked/suspected alerts remain in use. The offline demo is explicitly documented as a separate, intentionally launched server on port 3360. Restarted the Gemini server on port 3358. HTTP checks returned 200 for the hub, its stylesheet and both login forms; `/auth/info` reported offline=false. No provider-generation request was made.
+
+### Showcase landing page · 29 December 2026
+
+Keep the showcase to one headline and two workspace links. The saved Anakin page inspired the paper background, large type and blue italic line. A local SVG uses the RECKON mark. Narrow layouts omit the illustration to give the links more space. The simplified version has not been previewed in a browser.
+
+### Showcase video · 29 December 2026
+
+The supplied demo replaces the large monogram. Its text stays legible in a 16:9 frame while a softened copy supplies subtle background color across the page. The silent 1440×810, 30 fps MP4 takes 9.1 MB. A 1.2 second crossfade joins the end and opening. The poster uses the first frame so playback can start without a blank panel.
+
+The page entrance uses 300 ms fades with 8 px of movement and 50 ms stagger steps. Reduced motion starts on the poster. The video has a play and pause control. Media conversion completed. Browser playback and transition timing remain unverified.
+
+### Showcase entrance timing · 29 December 2026
+
+Lengthened the entrance from 500 to 800 ms so the movement is easier to see. Each fade now lasts 500 ms and starts 75 ms after the previous group. The 8 px rise, easing and video speed stay the same. Timing comes from the CSS and has not been measured in a browser.
+
+### Employee cache reset · 29 December 2026
+
+Give employees a separate Reset data action scoped to their authenticated account. It removes their cached answers across sessions and reports the number removed. Past cache hits remain in the ledger by default. The optional history checkbox also clears their session state, chat history and ledger in the same SQLite transaction. Clear chat still affects just the current thread. Supervisor records live in the separate audit store.
+
+Restarted the Gemini server on port 3358. Startup completed. No reset was submitted and no model call or test suite was run.
+
+### Multi-city totals across turns · 29 December 2026
+
+The reported Mumbai → Kolkata and Sydney → total sequence exposed a gap in optimized chat. A rate lookup that needed no immediate reply discarded its legs. Keep the last completed itinerary in private travel context and retain the existing pending slot during clarifications. Carry a hotel question into a short destination change. Total requests and count replies use the stored destinations and read current policy rates again.
+
+Travel days do not establish hotel nights or eligible meal days. Ask for missing counts and label INR conversions using the §1.6 reference rate as estimates. A prior trip already discarded by the old code must be restated. The Gemini app restarted on port 3358. No conversation replay, automated suite or provider call was run.
+
+### Reversible supervisor reset · 29 December 2026
+
+Each supervisor can start with an empty dashboard while preserving the shared audit history. The confirmation includes all earlier activity across filters, including unresolved flags. A per-account turn ID keeps concurrent arrivals visible and allows **Restore history** to bring back all earlier records with their existing read and review states. This choice preserves audit storage usage and leaves employee accounts and caches untouched.
+
+The Gemini app restarted on port 3358. Startup completed and the dashboard script passed the Node syntax check. No live data was reset.

@@ -2,19 +2,38 @@
 
 From the repository root, use the same Python environment as RECKON. No additional packages are required.
 
-## Run offline
+## Run the Gemini app
+
+The active project showcase is [http://127.0.0.1:3358/showcase](http://127.0.0.1:3358/showcase). It links to employee sign-in and the supervisor dashboard. The root route shows the showcase until an employee is signed in, then opens chat. The supervisor dashboard requires its own sign-in.
+
+If the Gemini server is stopped, run this command from the repository root. It requires `GEMINI_API_KEY` in `.env`.
+
+```powershell
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 3358
+```
+
+Use [`/login/employee`](http://127.0.0.1:3358/login/employee) for employees and [`/authority`](http://127.0.0.1:3358/authority) for supervisors. The supervisor inbox records all employee turns and displays the employee prompt with RECKON's available reply. Routine turns update silently; blocked attempts and suspected guardrail breaches alone trigger alerts. Desktop alerts require permission and an open dashboard.
+
+Create accounts using the existing Gemini server account store. Each command prompts for a password. Use different browser profiles for different people, as tabs in the same profile share cookies. Authority and employee sessions can coexist, and signing out of one role leaves the other signed in.
+
+```powershell
+python -m authority_dashboard admin "Local Reviewer"
+python -m authority_dashboard employee "Employee 01"
+```
+
+The sign-in and supervisor pages run on the local server. Employee policy work uses the Gemini-powered app and may incur provider charges.
+
+## Explicit offline demo (separate server)
+
+Only run this command when intentionally demonstrating local, no-model answers. It starts a different server on port 3360 and is not the active Gemini app.
 
 ```powershell
 python -m authority_dashboard.offline
 ```
 
-1. Open [the review inbox](http://127.0.0.1:3360/authority). On the first run, choose an authority name and password of at least 12 characters. The first local user to finish setup becomes the reviewer. Setup closes after that.
-2. Choose **Add employee**. Set a unique account name and password for each employee.
-3. Sign in at [employee chat](http://127.0.0.1:3360/). The inbox starts empty and updates when an employee sends a message.
+The offline server binds to loopback. Both sides of Dual Race use local guardrails, travel context and calculators. They can return identical answers. Baseline searches without a cache. RECKON also uses topic continuity and can reuse exact local questions with matching policy evidence. Local search selects rules and rates from the indexed policy and may miss paraphrases. Zero model tokens are expected. The ledger shows estimates.
 
-The offline server binds to loopback. It uses local guardrails, calculators and ranked excerpts from the current policy file. Search returns quoted rules and can miss paraphrases. The existing `python -m authority_dashboard.demo` command launches the same server. Stop with Ctrl+C. Accounts and messages persist across restarts in `private/offline-audit.db` and the separate engine index and ledger use `private/offline.db`. Earlier temporary demo sessions are excluded.
-
-## Run with Gemini
+The existing `python -m authority_dashboard.demo` command launches the same offline server. Stop with Ctrl+C. Accounts and messages persist across restarts in `private/offline-audit.db` and the separate engine index and ledger use `private/offline.db`. Earlier temporary demo sessions are excluded.
 
 Create separate accounts once. Each command prompts for a password. Use different browser profiles for different people, as tabs in the same profile share cookies. Authority and employee sessions can coexist, and signing out of one role leaves the other signed in.
 
@@ -32,6 +51,7 @@ Use [the dashboard](http://127.0.0.1:8000/authority) or [employee chat](http://1
 - Search by employee name or ID. Select a local calendar day or review status to narrow the counts. The arrows navigate messages in the same employee session. Selecting a message marks it read for that reviewer. A desktop preview alone leaves it unread.
 - **Blocked attempt** means the guardrail refused a policy override or private-data request. **Suspected breach** means a matching request lacked a verified refusal or a reply matched a private identifier, salary, unauthorized approval or policy override pattern. Check the evidence and answer before deciding. The checks can miss violations and can flag harmless text.
 - Status and notes are shared among reviewers. Saving a note with a status change records both. Clearing chat or resetting the cost ledger preserves the review history.
+- **Reset data** starts a fresh inbox for your supervisor account across all filters and devices. Confirming hides earlier messages, notes and flags, including open alerts. New messages that arrive while the dialog is open stay visible. Choose **Reset data → Restore history** to show all earlier activity again. This leaves shared audit records, employee data and other supervisors' views intact.
 
 ## Storage and scope
 

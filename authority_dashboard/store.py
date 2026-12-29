@@ -48,6 +48,9 @@ def initialize():
             CREATE TABLE IF NOT EXISTS seen(
                 reviewer TEXT, turn INTEGER, PRIMARY KEY(reviewer, turn)
             );
+            CREATE TABLE IF NOT EXISTS inbox_resets(
+                owner TEXT PRIMARY KEY, through_id INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS reviews(
                 id INTEGER PRIMARY KEY, turn INTEGER, reviewer TEXT, created INTEGER,
                 status TEXT, note TEXT

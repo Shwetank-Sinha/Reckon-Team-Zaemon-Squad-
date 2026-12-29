@@ -1,0 +1,167 @@
+#theme-toggle {color:var(--ink);background:#ffffff85;border:1px solid #ffffffc7}
+#theme-toggle[aria-checked=false] .sun,#theme-toggle[aria-checked=true] .moon {display:none}
+@media(max-width:740px) {
+  .header #theme-toggle {margin-left:auto}
+  .header #btn-clear-chat {margin-left:0}
+}
+@media(max-width:370px) {
+  header.lens {gap:4px;padding-inline:7px}
+  .header .btn {font-size:11.5px;padding-inline:6px}
+  header .brand {font-size:13px;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-old(root),::view-transition-new(root) {animation-duration:160ms;animation-timing-function:var(--ease-out)}
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-old(root),::view-transition-new(root) {animation:none}
+}
+
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --ink:#eff6fb;--muted:#afc2d3;--line:#344655;--wash:#202f3e;
+  --navy:#153b79;--teal:#82baff;--tint:#112544;--amber:#ffca80;
+  --panel:#05070bf5;--surface:#101319;--raised:#1b2230;--control:#ecf8ff12;
+  --edge:#e3f6ff29;--danger:#ffa5af;--shadow:0 8px 24px #02091038,0 2px 5px #02081026;
+  background:#000000;
+}
+[data-theme=dark] body::before {
+  background-image:radial-gradient(ellipse at 8% 0%,#10284b99,transparent 48%),radial-gradient(ellipse at 94% 50%,#151b3f66,transparent 46%);
+  background-color:#000;
+  background-blend-mode:multiply
+}
+[data-theme=dark] ::selection {background:#214c8e;color:white}
+[data-theme=dark] :is(input,textarea,select,button,.date) {
+  background-color:var(--surface);border-color:var(--edge)
+}
+[data-theme=dark] :is(input,textarea)::placeholder {color:#a3b7c8}
+[data-theme=dark] :is(input,textarea):focus {border-color:var(--teal);box-shadow:0 0 0 3px #82baff26}
+[data-theme=dark] :focus-visible,[data-theme=dark] .date:focus-within {outline-color:var(--teal)}
+[data-theme=dark] button.primary {
+  background:linear-gradient(#8ec2ff,#559cff);border-color:#9bc9ff;color:#061a36;
+  box-shadow:inset 0 1px #fff6,0 3px 8px #01081755
+}
+[data-theme=dark] .icon {background:transparent;border-color:transparent}
+[data-theme=dark] :is(.sub,.role) {color:#ccdeea;border-color:#ffffff38}
+[data-theme=dark] :is(header .icon,header .btn,#theme-toggle,.bar #offline) {
+  color:var(--ink);background:var(--control);border-color:var(--edge)
+}
+[data-theme=dark] .lens {
+  --tint-color:#020408b8;
+  background-color:var(--surface);border-color:var(--edge);
+  box-shadow:inset 0 1px 3px #ffffff19,inset 0 -2px 4px #02091124,var(--shadow)
+}
+[data-theme=dark] .lens::before {opacity:.28}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+  [data-theme=dark] .lens {background:linear-gradient(135deg,#ffffff0e,transparent 60%),var(--tint-color)}
+}
+[data-theme=dark] .login main {--tint-color:#06080cd9;box-shadow:inset 0 1px #ffffff24,0 24px 65px #02091059}
+[data-theme=dark] .login :is(#offline,#intro) {color:#cadbe7}
+[data-theme=dark] #offline::before {background:var(--teal)}
+[data-theme=dark] :is(#error,#permission,#live.off) {color:var(--danger)}
+[data-theme=dark] :is(aside,article,.left-pane,.right-pane) {background:var(--panel);border-color:var(--edge)}
+[data-theme=dark] :is(#items,.body,.chat-stream,.right-pane,.table-scroll,.telemetry-scroll) {
+  scrollbar-color:#4c6375 transparent
+}
+
+/* Authority queue, conversation and review controls */
+[data-theme=dark] #live:not(.off)::before {background:#82baff;box-shadow:0 0 0 3px #82baff18}
+[data-theme=dark] nav button.lens {--accent:var(--teal);--tint-color:#050910bb}
+[data-theme=dark] nav button[data-view=unread] {--accent:#92c3ff}
+[data-theme=dark] nav button[data-view=blocked] {--accent:var(--amber)}
+[data-theme=dark] nav button[data-view=suspected] {--accent:var(--danger)}
+[data-theme=dark] nav [data-icon] {background:color-mix(in srgb,var(--accent) 15%,#0b101a)}
+[data-theme=dark] nav button[aria-pressed=true] {--tint-color:color-mix(in srgb,var(--accent) 13%,#060910ea)}
+[data-theme=dark] nav button[aria-pressed=true] [data-icon] {background:var(--accent);color:#101e2b}
+[data-theme=dark] :is(.date,#status,#clear-date) {background:#192b3cdd;color:var(--ink);border-color:var(--edge)}
+[data-theme=dark] .search span {color:var(--muted)}
+[data-theme=dark] .search input:focus {background:var(--raised)}
+[data-theme=dark] .item {background:transparent;border-color:#f0faff0c}
+[data-theme=dark] .item.active {background:#152c4a;border-color:#82baff3d}
+[data-theme=dark] .avatar {background:#15345c;color:#b1d4ff}
+[data-theme=dark] .a1 {background:#3e3557;color:#d7bdff}
+[data-theme=dark] .a2 {background:#4d3827;color:#ffd8a8}
+[data-theme=dark] .a3 {background:#223f63;color:#bad8ff}
+[data-theme=dark] .a4 {background:#543249;color:#ffc1df}
+[data-theme=dark] :is(.detailHead,footer,dialog,.reply p,.notice.neutral) {background:var(--surface)}
+[data-theme=dark] .reply-icon:not(.optimized) {background:#2a4661;color:#b9dcff}
+[data-theme=dark] :is(.message,.review) p {color:#e2ecf3}
+[data-theme=dark] .neutral {color:#d3e1ec;background:#334656}
+[data-theme=dark] :is(.blocked,.notice.blocked,.tag.amber) {color:var(--amber);background:#423020;border-color:#896134}
+[data-theme=dark] :is(.suspected,.notice.suspected,.error-banner) {color:var(--danger);background:#452633;border-color:#975062}
+[data-theme=dark] .text {background:transparent;border-color:transparent}
+[data-theme=dark] #toast {background:#d4e7ff;color:#112642}
+[data-theme=dark] dialog::backdrop {background:#02060ebe}
+@media(max-width:740px) {
+  [data-theme=dark] article {background:#05070b}
+}
+
+/* Employee conversation, comparisons and ledger */
+[data-theme=dark] .segmented {background:#030c166b}
+[data-theme=dark] .seg-btn {background:transparent;color:#c7d7e4}
+[data-theme=dark] .seg-btn.active {color:white}
+[data-theme=dark] .segmented .indicator {background:#385265;box-shadow:inset 0 1px #ffffff20,0 2px 4px #0003}
+[data-theme=dark] .composer {background:var(--surface);border-color:var(--line)}
+[data-theme=dark] .composer:focus-within {border-color:var(--teal);box-shadow:0 0 0 3px #82baff17}
+[data-theme=dark] .composer input {background:transparent;box-shadow:none}
+[data-theme=dark] .dual-col-optimized {border-color:#38655e}
+[data-theme=dark] .tag:not(.amber,.emerald,.blue) {color:#d0e2ee;background:#293e50}
+[data-theme=dark] .tag:is(.emerald,.blue) {background:#152c4a}
+[data-theme=dark] .dual-col-head>.tag {background:none}
+[data-theme=dark] :is(.kpi-grid,.table-scroll,.telemetry-scroll) {background:var(--surface)}
+[data-theme=dark] :is(.tinted,.totals-row td) {background:var(--tint)}
+[data-theme=dark] .stack-track {background:#354758}
+[data-theme=dark] .seg-llm {background:#5ed1b6}
+[data-theme=dark] .seg-inf {background:#89b6f2}
+[data-theme=dark] th {color:#d3e4f0;background:var(--raised)}
+[data-theme=dark] td {border-color:var(--line)}
+@media(hover:hover) and (pointer:fine) {
+  [data-theme=dark] button:enabled:not(.lens,.seg-btn):hover,
+  [data-theme=dark] :is(.date,select,#theme-toggle):hover {background:var(--raised);border-color:#ffffff42}
+  [data-theme=dark] button.primary:enabled:hover {background:#a6d0ff;color:#081b36}
+  [data-theme=dark] .item.active:enabled:hover {background:#1b3658}
+  [data-theme=dark] nav button.lens:hover {border-color:var(--accent)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active),print {
+  :root[data-theme=dark] {--panel:#05070b;--edge:#8193a4;--line:#637585;--muted:#c7d7e4}
+  [data-theme=dark] :is(.lens,dialog) {background:var(--surface)!important}
+  [data-theme=dark] #workspace {background:transparent}
+}
+/* Blue accents across both appearances. */
+:root:not([data-theme=dark]) {--teal:#175bd6;--mint:#bedbff;--tint:#edf4ff;--navy:#16375d}
+:root:not([data-theme=dark]) button.primary {background:linear-gradient(#377ef2,#1555c6);border-color:#164dad;box-shadow:inset 0 1px #ffffff55,0 3px 10px #1356cc26}
+:root:not([data-theme=dark]) nav button.lens {--accent:#175bd6}
+:root:not([data-theme=dark]) nav button[data-view=blocked] {--accent:#af5700}
+:root:not([data-theme=dark]) nav button[data-view=suspected] {--accent:#c22c46}
+:root:not([data-theme=dark]) nav button.lens[aria-pressed=true] {--tint-color:#eaf2ffde}
+:root:not([data-theme=dark]) .item.active {background:#e1edff}
+:root:not([data-theme=dark]) .tinted {background:#edf4ff}
+:root:not([data-theme=dark]) .tag:is(.emerald,.blue) {background:#e2edff}
+:root:not([data-theme=dark]) .dual-col-optimized {border-color:#b4cdf6}
+:root:not([data-theme=dark]) .seg-llm {background:#2874eb}
+:root:not([data-theme=dark]) .avatar {background:#dceaff;color:#174c9b}
+:root:not([data-theme=dark]) #profile-icon .avatar {background:#194e9f;color:white}
+:root:not([data-theme=dark]) ::selection {background:#c2dcff}
+[data-theme=dark] :is(.lens,aside,article,.left-pane,.right-pane) {box-shadow:inset 0 1px #ffffff13,0 12px 36px #0008}
+[data-theme=dark] .lens::before {opacity:.36}
+[data-theme=dark] .seg-llm {background:#6aaaff}
+[data-theme=dark] .dual-col-optimized {border-color:#2d4e7b}
+@media(hover:hover) and (pointer:fine) {
+  :root:not([data-theme=dark]) button.primary:enabled:hover {background:#144aaf}
+  :root:not([data-theme=dark]) .item.active:enabled:hover {background:#d5e6ff}
+}
+
+/* The employee light theme follows RECKON's original green palette. */
+:root:not([data-theme=dark]) .app-shell {
+  --ink:#142833;--muted:#495f71;--navy:#102733;--line:#dfe6ea;--wash:#f5f8fa;
+  --teal:#067462;--tint:#e8f6f1;--amber:#82531b
+}
+:root:not([data-theme=dark]) .app-shell .header .btn {color:#263b49}
+:root:not([data-theme=dark]) .app-shell .seg-btn.active {background:white;color:#142833}
+:root:not([data-theme=dark]) .app-shell .seg-llm {background:#087664}
+:root:not([data-theme=dark]) .app-shell .dual-col-optimized {border-color:#b6dfd3}
+:root:not([data-theme=dark]) .app-shell .dual-col-optimized .dual-col-head {background:#e8f6f1}
+:root:not([data-theme=dark]) .app-shell .tinted {background:#effaf4}
+:root:not([data-theme=dark]) .app-shell .tag:is(.emerald,.blue) {background:#dcf3eb;color:#067462}
+:root:not([data-theme=dark]) .app-shell .composer:focus-within {border-color:#067462;box-shadow:0 0 0 3px #08766612}
+:root:not([data-theme=dark]) .app-shell .btn.primary {background:#067462;border-color:#02574c66}
+:root:not([data-theme=dark]) .app-shell .btn.primary:enabled:hover {background:#00594f}

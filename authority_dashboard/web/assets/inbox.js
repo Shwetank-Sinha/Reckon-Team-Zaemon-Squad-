@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const paths = {
+  person:"M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21v-2a5 5 0 0 1 5-5h5 M19 12v8m-4-4h8",
   shield:"M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M9 12l2 2 4-5",
   mail:"M3 5h18v14H3z M3 6l9 7 9-7",
   flag:"M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0",
@@ -39,6 +40,7 @@ const statusLabel = {open:"Open", acknowledged:"Acknowledged",resolved:"Resolved
 const mobile = matchMedia("(max-width:740px)");
 let view = "all", pages = [0], current = null, latest = -1, revision = -1;
 let feedSeq = 0, detailSeq = 0, signature = "", feedRows = [];
+let through = null;
 const drafts = new Map();
 const timeText = seconds => new Date(seconds*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
 const stamp = seconds => new Date(seconds*1000).toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"}) + " · " + timeText(seconds);
@@ -56,19 +58,22 @@ async function api(url,body) {
   return res.json();
 }
 let timer, audio;
-function toast(text,action) {
+function toast(text,action,turn=0) {
   clearTimeout(timer);
+  $("toast").dataset.turn=turn;
+  $("toast").classList.toggle("confirmation",!action);
   $("toast").textContent = text;
   $("toast").hidden = false;
   $("toast").onclick = () => { $("toast").hidden = true; action?.(); };
-  timer = setTimeout(()=>$("toast").hidden=true,5500);
+  timer = setTimeout(()=>$("toast").hidden=true,action ? 5500 : 2200);
 }
 function announce(data) {
-  const count = data.changes.reduce((sum,c)=>sum+c.n,0);
-  const flags = data.changes.filter(c=>c.severity!=="normal").reduce((sum,c)=>sum+c.n,0);
-  if (!count) return;
-  const text = count+" new message"+(count===1?"":"s")+(flags?" · "+flags+" flagged":"");
-  toast(text,()=>select(data.latest));
+  const alerts = data.changes.filter(c=>c.severity==="blocked" || c.severity==="suspected");
+  const flags = alerts.reduce((sum,c)=>sum+c.n,0);
+  if (!flags) return;
+  const text = flags+" new guardrail alert"+(flags===1?"":"s");
+  const latestFlag = Math.max(...alerts.map(c=>c.latest));
+  toast(text,()=>select(latestFlag),latestFlag);
   if ($("desktop").checked && window.Notification?.permission==="granted") {
     try { new Notification("RECKON", {body:text}); } catch { $("desktop").checked=false; }
   }
@@ -85,10 +90,17 @@ function renderList(data) {
   const list = $("items");
   const next = JSON.stringify(data.items);
   if (signature===next) return;
+  const firstPaint = !signature;
   signature = next;
   const focused = document.activeElement?.dataset.turn;
+  const positions = new Map(Array.from(list.querySelectorAll(".item"),el=>[el.dataset.turn,el.getBoundingClientRect().top]));
   list.replaceChildren();
-  if (!data.items.length) list.append(node("div","empty",latest ? "No messages match these filters." : "New chats will appear here."));
+  if (!data.items.length) {
+    const message = latest > through ? "No messages match these filters." : "New employee chats will appear here.";
+    const empty = node("div","empty",icon("mail"),message);
+    if (through) empty.append(button("Restore earlier activity","text",()=>$("reset-data").click()));
+    list.append(empty);
+  }
   for (const row of data.items) {
     const item = button("","item",()=>select(row.id));
     item.dataset.turn = row.id;
@@ -106,6 +118,15 @@ function renderList(data) {
     item.append(avatar(row.employee),copy);
     list.append(item);
     if (item.dataset.turn===focused) item.focus({preventScroll:true});
+  }
+  if (!firstPaint) {
+    for (const item of list.querySelectorAll(".item")) {
+      const before = positions.get(item.dataset.turn);
+      const top = item.getBoundingClientRect().top;
+      if (top>innerHeight || top< -120) continue;
+      if (before===undefined) uiMotion.enter(item,"translateY(-6px)",200);
+      else if (Math.abs(before-top)>1) uiMotion.moveRow(item,before-top);
+    }
   }
   highlight();
 }
@@ -125,20 +146,45 @@ async function refresh(reset=false) {
   try {
     const data = await api("/authority/feed?"+params);
     if (seq!==feedSeq) return;
+    const scopeChanged = through!==null && through!==data.through;
+    through=data.through;
+    $("reset-data").disabled=false;
+    if (scopeChanged) {
+      // A reset or restore in any tab invalidates pagination and the selected thread.
+      clearDetail();
+      delete $("detail").dataset.turn;
+      if (mobile.matches) $("detail").replaceChildren();
+      if (Number($("toast").dataset.turn || 0)<=through) $("toast").hidden=true;
+      $("items").replaceChildren();
+      $("pages").hidden=true;
+      signature="";
+      view="all";
+      pages=[0];
+      document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
+      $("search").value=$("status").value=$("date").value="";
+      $("date-label").textContent="All dates";
+      $("clear-date").hidden=true;
+      if (params.get("view")!=="all" || params.get("search") || params.get("status") ||
+          params.has("start") || Number(params.get("before"))) return refresh(true);
+      reset=true;
+    }
     $("live").textContent="Live"; $("live").className="push";
     $("account").textContent=data.name;
     $("offline").hidden=!data.offline;
+    if (!$("profile-icon").firstChild) $("profile-icon").append(avatar(data.name));
     const changed = latest!==data.latest || revision!==data.revision;
     latest=data.latest; revision=data.revision;
     announce(data);
-    for (const [key,n] of Object.entries(data.counts)) $(key).textContent=n;
+    for (const [key,n] of Object.entries(data.counts)) {
+      uiMotion.changeValue($(key),n);
+    }
     document.title=(data.counts.unread ? "("+data.counts.unread+") " : "")+"Chat activity · RECKON";
     feedRows=data.items;
     renderList(data);
     $("pages").hidden=!data.more && pages.length===1;
     $("newer").disabled=pages.length===1;
     $("older").disabled=!data.more;
-    if (reset || !current) {
+    if (reset || (!current && changed)) {
       $("items").scrollTop=0;
       if (feedRows.length && !mobile.matches) select(feedRows[0].id,false);
       else clearDetail();
@@ -153,16 +199,22 @@ function clearDetail() {
   detailSeq++;
   current=null;
   $("workspace").classList.remove("open");
-  $("detail").replaceChildren(node("div","empty","Select a message to review it."));
+  document.querySelectorAll("header,.titlebar,nav").forEach(e=>e.inert=false);
+  $("workspace").querySelector("aside").inert=false;
+  if (!mobile.matches) {
+    delete $("detail").dataset.turn;
+    $("detail").replaceChildren(node("div","empty",icon("chat"),node("h2","","Conversation review"),"Select a message to see the reply and any guardrail alerts."));
+  }
   highlight();
 }
 async function select(id,read=true) {
+  if (read && $("toast").classList.contains("confirmation")) $("toast").hidden=true;
   const seq = ++detailSeq;
-  const same = current===id;
+  const same = $("detail").dataset.turn===String(id);
   current=id;
   highlight();
-  if (read) $("workspace").classList.add("open");
-  if (!same) $("detail").replaceChildren(node("div","empty","Loading…"));
+  $("detail").setAttribute("aria-busy","true");
+  if (!same) $("detail").querySelector("footer")?.setAttribute("inert","");
   try {
     const result = await api("/authority/turn/"+id);
     if (seq!==detailSeq) return;
@@ -173,14 +225,24 @@ async function select(id,read=true) {
       refresh();
     }
     renderDetail(result,same);
+    if (read && mobile.matches) {
+      $("workspace").classList.add("open");
+      document.querySelectorAll("header,.titlebar,nav").forEach(e=>e.inert=true);
+      $("workspace").querySelector("aside").inert=true;
+      $("detail").querySelector(".back").focus({preventScroll:true});
+    }
   } catch {
     if (seq===detailSeq) {
       clearDetail();
-      toast("Could not load this message. Click to retry.",()=>select(id));
+      toast("Could not load this message. Click to retry.",()=>select(id),id);
     }
+  } finally {
+    if (seq===detailSeq || !current) $("detail").removeAttribute("aria-busy");
   }
 }
 function renderDetail(t,same) {
+  const previous = Number($("detail").dataset.turn);
+  $("detail").dataset.turn=t.id;
   const oldScroll = same ? $("detail").querySelector(".body")?.scrollTop : 0;
   const head = node("div","row detailHead",button("Back to inbox","icon back",clearDetail,"left"),
     avatar(t.employee),node("div","",node("h2","",t.employee),node("small","",stamp(t.created))));
@@ -190,7 +252,7 @@ function renderDetail(t,same) {
     b.disabled=!t[key];
     controls.append(b);
   }
-  head.append(controls);
+  if (t.previous || t.next) head.append(controls);
   const body = node("div","body");
   if (t.evidence.length) {
     const banner = node("div","notice "+t.severity,
@@ -199,18 +261,20 @@ function renderDetail(t,same) {
     t.evidence.forEach(line=>banner.append(node("div","",line)));
     body.append(banner);
   }
-  body.append(node("div","message",node("strong","","Employee"),node("p","",t.query)));
+  body.append(node("div","message",avatar(t.employee),node("div","",node("strong","",t.employee),node("p","",t.query))));
   for (const reply of t.replies) {
     const p = node("p","");
     reply.answer.split(/(\*\*[^*\n]+\*\*)/g).forEach((part,i)=>p.append(i%2?node("strong","",part.slice(2,-2)):part));
-    body.append(node("div","message reply",node("strong","",reply.mode==="baseline"?"Baseline":"RECKON"),p));
+    const mark=node("span","reply-icon",icon("chat"));
+    if (reply.mode!=="baseline") mark.classList.add("optimized");
+    body.append(node("div","message reply",mark,node("div","",node("strong","",reply.mode==="baseline"?"Baseline":"RECKON"),p)));
   }
   if (t.failed) body.append(node("p","notice neutral","The request failed. Some replies may be missing."));
   for (const r of t.reviews) body.append(node("div","review",
     node("strong","",r.reviewer+" · "+statusLabel[r.status])," ",node("small","",stamp(r.created)),node("p","",r.note)));
   const note = node("textarea","");
   note.id="note"; note.rows=1; note.maxLength=2000;
-  note.placeholder="Add a private review note…";
+  note.placeholder="Add a note for reviewers…";
   note.setAttribute("aria-label","Review note");
   note.value=drafts.get(t.id)||"";
   const actions = node("div","row");
@@ -238,8 +302,12 @@ function renderDetail(t,same) {
   if (t.status==="open") actions.append(button("Acknowledge","",()=>save("acknowledged")));
   if (t.status==="open" || t.status==="acknowledged") actions.append(button("Resolve","primary",()=>save("resolved")));
   if (t.status==="resolved") actions.append(button("Reopen","",()=>save("open")));
-  $("detail").replaceChildren(head,body,node("footer","",note,actions));
+  $("detail").replaceChildren(head,body,node("footer","",node("label","","Review note",note),actions));
   body.scrollTop=oldScroll||0;
+  if (!same) {
+    uiMotion.enter(head,"translateY(3px)",160);
+    uiMotion.enter(body,"translateX("+(t.id<previous ? 6 : -6)+"px)",160);
+  }
 }
 function filter() {
   pages=[0];
@@ -260,6 +328,36 @@ $("date").onchange=()=>{
 $("clear-date").onclick=()=>{ $("date").value=""; $("date").onchange(); };
 $("older").onclick=()=>{pages.push(feedRows.at(-1).id);refresh(true);};
 $("newer").onclick=()=>{pages.pop();refresh(true);};
+$("reset-data").onclick=()=>{
+  const snapshot=latest;
+  const dialog=$("reset-dialog");
+  const confirm=$("reset-confirm"), restore=$("restore-history");
+  const error=$("reset-error");
+  error.hidden=true;
+  restore.hidden=!through;
+  confirm.disabled=snapshot<=through;
+  async function apply(action) {
+    confirm.disabled=restore.disabled=$("reset-cancel").disabled=true;
+    dialog.oncancel=event=>event.preventDefault();
+    try {
+      await api("/authority/reset",{action,through:snapshot});
+      dialog.close();
+      await refresh();
+      if ($("toast").hidden) toast(action==="reset"?"Dashboard reset":"History restored");
+    } catch {
+      error.textContent="Could not update your dashboard. Refresh and try again.";
+      error.hidden=false;
+    } finally {
+      dialog.oncancel=null;
+      confirm.disabled=snapshot<=through;
+      restore.disabled=$("reset-cancel").disabled=false;
+    }
+  }
+  confirm.onclick=()=>apply("reset");
+  restore.onclick=()=>apply("restore");
+  dialog.showModal();
+};
+$("reset-cancel").onclick=()=>$("reset-dialog").close();
 $("add").onclick=()=>$("employee").showModal();
 $("cancel").onclick=()=>$("employee").close();
 $("employee").onclose=()=>{

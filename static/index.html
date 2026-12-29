@@ -4,758 +4,99 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RECKON · HR Reimbursement FinOps</title>
-  <link rel="icon" href="data:," />
-  <style>
-    :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --text: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #6b7280;
-      --emerald: #047857;
-      --emerald-bg: #f0fdf4;
-      --emerald-border: #bbf7d0;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --blue: #1d4ed8;
-      --blue-bg: #eff6ff;
-      --blue-border: #bfdbfe;
-      --red: #b91c1c;
-      --red-bg: #fef2f2;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .num {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1;
-    }
-
-    .app-shell {
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-    }
-
-    /* Top Header Bar */
-    .header {
-      height: 52px;
-      flex: 0 0 52px;
-      padding: 0 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .wordmark-group {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .wordmark {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: var(--text);
-    }
-
-    .wordmark-sub {
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--text-muted);
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .seg-btn {
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 4px 9px;
-      border: none;
-      border-radius: 3px;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-
-    .seg-btn.active.dual { color: var(--emerald); }
-    .seg-btn.active.baseline { color: var(--amber); }
-
-    .divider-v {
-      width: 1px;
-      height: 18px;
-      background: var(--border);
-    }
-
-    .btn {
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 5px 11px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-    }
-
-    .btn:hover {
-      background: var(--bg);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    .btn-danger:hover {
-      background: var(--red-bg);
-      border-color: #fecaca;
-      color: var(--red);
-    }
-
-    .btn-send {
-      background: var(--text);
-      border-color: var(--text);
-      color: #ffffff;
-      font-weight: 600;
-      padding: 7px 14px;
-    }
-
-    .btn-send:hover:not(:disabled) {
-      background: #1f2937;
-      border-color: #1f2937;
-      color: #ffffff;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* Full-Bleed Split Workspace */
-    .workspace {
-      flex: 1 1 auto;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .left-pane {
-      flex: 0 0 48%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .right-pane {
-      flex: 0 0 52%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: #cbd5e1 transparent;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-    }
-
-    .right-pane::-webkit-scrollbar,
-    .chat-stream::-webkit-scrollbar,
-    .telemetry-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    .right-pane::-webkit-scrollbar-thumb,
-    .chat-stream::-webkit-scrollbar-thumb,
-    .telemetry-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-
-    .right-pane::-webkit-scrollbar-thumb:hover,
-    .chat-stream::-webkit-scrollbar-thumb:hover,
-    .telemetry-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-
-    .section-bar {
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface);
-    }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    /* State Strip */
-    .meta-strip {
-      padding: 7px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 500;
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-    }
-
-    .tag strong { color: var(--text); font-weight: 600; }
-    .tag.emerald { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
-    .tag.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
-    .tag.blue { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
-
-    /* Chat Stream */
-    .chat-stream {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-      scrollbar-color: #cbd5e1 transparent;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: var(--surface);
-    }
-
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      max-width: 390px;
-      color: var(--text-muted);
-      font-size: 12.5px;
-      line-height: 1.55;
-    }
-
-    .msg-user {
-      flex-shrink: 0;
-      align-self: flex-end;
-      max-width: 82%;
-      padding: 8px 12px;
-      border-radius: 6px;
-      background: var(--text);
-      color: #ffffff;
-      font-size: 13px;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .dual-card {
-      flex-shrink: 0;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      overflow: visible;
-    }
-
-    .loading-card {
-      flex-shrink: 0;
-      padding: 10px 12px;
-      border: 1px dashed var(--border-strong);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text-muted);
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .spinner-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      animation: pulse 1s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.3; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.1); }
-    }
-
-    .dual-compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding: 10px;
-      height: auto;
-      overflow: visible;
-      background: var(--bg);
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .dual-col {
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: auto;
-      overflow: visible;
-    }
-
-    .dual-col-baseline {
-      border: 1px solid #fde68a;
-      background: #fffbeb;
-    }
-
-    .dual-col-optimized {
-      border: 1px solid #a7f3d0;
-      border-left: 3px solid #10b981;
-      background: #ffffff;
-    }
-
-    .dual-col-head {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .dual-col-baseline .dual-col-head {
-      background: #fef9e7;
-      border-bottom-color: #fde68a;
-    }
-
-    .dual-col-optimized .dual-col-head {
-      background: #f0fdf4;
-      border-bottom-color: #d1fae5;
-    }
-
-    .dual-col-stats {
-      padding: 5px 10px;
-      font-size: 11px;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .dual-col-baseline .dual-col-stats {
-      border-bottom-color: #fde68a;
-      color: var(--amber);
-    }
-
-    .dual-col-optimized .dual-col-stats {
-      border-bottom-color: #e5e7eb;
-    }
-
-    .dual-col .dual-answer {
-      flex: 1;
-    }
-
-    .dual-savings-bar {
-      padding: 7px 12px;
-      border-top: 1px solid #a7f3d0;
-      background: #f0fdf4;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--emerald);
-    }
-
-    .dual-answer {
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.55;
-      height: auto;
-      overflow: visible;
-      color: var(--text);
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .dual-answer p {
-      margin: 0 0 6px;
-    }
-
-    .dual-answer p:last-child {
-      margin-bottom: 0;
-    }
-
-    .dual-answer ul,
-    .dual-answer ol {
-      margin: 4px 0;
-      padding-left: 18px;
-    }
-
-    .dual-answer li {
-      margin: 2px 0;
-    }
-
-    .dual-answer strong {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .dual-answer code {
-      font-family: var(--mono);
-      font-size: 12px;
-      background: var(--bg);
-      padding: 1px 4px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-    }
-
-    .dual-tags {
-      padding: 6px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .composer {
-      padding: 10px 16px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      gap: 8px;
-    }
-
-    .composer input {
-      flex: 1;
-      font-family: inherit;
-      font-size: 13px;
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      outline: none;
-      color: var(--text);
-      background: var(--bg);
-    }
-
-    .composer input:focus {
-      border-color: var(--text);
-      background: var(--surface);
-    }
-
-    /* Right Pane: Tight FinOps Surface */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .kpi-cell {
-      padding: 9px 14px;
-      border-right: 1px solid var(--border);
-    }
-
-    .kpi-cell:last-child { border-right: none; }
-    .kpi-cell.tinted { background: var(--emerald-bg); }
-
-    .kpi-lbl {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .kpi-val {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .kpi-val.amber { color: var(--amber); }
-    .kpi-val.emerald { color: var(--emerald); }
-
-    /* Stacked Cost Comparison Bar */
-    .stack-panel {
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .stack-row {
-      display: grid;
-      grid-template-columns: 62px 1fr 68px;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-    }
-
-    .stack-name { font-weight: 600; color: var(--text-secondary); }
-
-    .stack-track {
-      height: 8px;
-      background: #f3f4f6;
-      border-radius: 3px;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .seg-llm { background: #111827; }
-    .seg-vec { background: #d97706; }
-    .seg-inf { background: #9ca3af; }
-
-    .stack-legend {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10.5px;
-      color: var(--text-muted);
-    }
-
-    .legend-items {
-      display: flex;
-      gap: 12px;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 1px;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--surface);
-    }
-
-    th, td {
-      padding: 5.5px 14px;
-      text-align: left;
-      font-size: 11.5px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      background: var(--bg);
-    }
-
-    .totals-row td {
-      background: var(--bg);
-      font-weight: 600;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .telemetry-wrap {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-    }
-
-    .telemetry-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    .error-banner {
-      margin: 8px 16px 0;
-      padding: 7px 10px;
-      border-radius: 4px;
-      background: var(--red-bg);
-      border: 1px solid #fecaca;
-      color: var(--red);
-      font-size: 12px;
-      display: none;
-    }
-
-    @media (max-width: 1100px) {
-      html, body { overflow: auto; }
-      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
-      .workspace { height: auto; overflow: visible; flex-direction: column; }
-      .left-pane { flex: none; height: 540px; border-right: none; border-bottom: 1px solid var(--border); }
-      .right-pane { flex: none; height: auto; overflow: visible; }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 900px) {
-      .dual-compare-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="icon" href="/authority-assets/mark.svg" />
+  <script src="/authority-assets/theme.js"></script>
+  <link rel="stylesheet" href="/authority-assets/base.css">
+  <link rel="stylesheet" href="/authority-assets/chat.css">
+  <link rel="stylesheet" href="/authority-assets/theme.css">
+  <script defer src="/authority-assets/glass.js"></script>
+  <script defer src="/authority-assets/motion.js"></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header Bar -->
-    <header class="header">
-      <div class="wordmark-group">
-        <span class="wordmark">RECKON</span>
-        <span class="wordmark-sub">HR Reimbursement FinOps</span>
+    <header class="header lens">
+      <div class="brand"><img src="/authority-assets/mark.svg" alt="">RECKON</div>
+      <span class="role">HR Reimbursement FinOps</span>
+      <a class="project-hub" href="/showcase">Project showcase</a>
+      <div class="segmented" role="group" aria-label="Execution mode">
+        <button id="mode-dual" class="seg-btn active dual" type="button" title="Compare both answers">Dual Race</button>
+        <button id="mode-optimized" class="seg-btn" type="button">RECKON</button>
+        <button id="mode-baseline" class="seg-btn" type="button">Baseline</button>
       </div>
-      <div class="header-controls">
-        <div class="segmented" role="group" aria-label="Execution mode">
-          <button id="mode-dual" class="seg-btn active dual" type="button">Dual Race</button>
-          <button id="mode-optimized" class="seg-btn" type="button">RECKON</button>
-          <button id="mode-baseline" class="seg-btn" type="button">Baseline</button>
-        </div>
-        <div class="divider-v"></div>
-        <button id="btn-clear-chat" class="btn" type="button">Clear Chat</button>
-        <button id="btn-logout" class="btn" type="button">Sign out</button>
-      </div>
+      <button id="theme-toggle" type="button" class="icon" aria-label="Dark mode" role="switch"></button>
+      <button id="btn-clear-chat" class="btn" type="button">Clear chat</button>
+      <button id="btn-reset-data" class="btn" type="button" aria-haspopup="dialog">Reset data</button>
+      <button id="btn-logout" class="btn" type="button">Sign out</button>
     </header>
-
-    <!-- Main Full-Bleed Split Workspace -->
     <main class="workspace">
-      <!-- Left Pane (48%): Employee Chat -->
       <section class="left-pane">
         <div class="section-bar">
-          <span id="chat-pane-title" class="section-label">Employee Chat · Live Dual Race</span>
-          <span id="header-cache-pill" class="tag emerald num">Cache Hit Rate: 0.0%</span>
+          <div>
+            <h1 id="chat-pane-title">Employee chat</h1>
+            <small id="offline-info" hidden>Offline · Local policy search and calculations</small>
+          </div>
+          <span id="header-cache-pill" class="tag" title="Historical cache hit rate across your chats"></span>
         </div>
-
-        <div class="meta-strip">
-          <span class="section-label" style="margin-right:2px;">State</span>
-          <span class="tag">active_topic: <strong id="slot-topic">—</strong></span>
-          <span class="tag">city_tier: <strong id="slot-tier">—</strong></span>
-          <span class="tag">amount: <strong id="slot-amount" class="num">—</strong></span>
+        <div class="meta-strip" hidden>
+          <span>Topic <strong id="slot-topic">—</strong></span>
+          <span>Location tier <strong id="slot-tier">—</strong></span>
+          <span>Claim <strong id="slot-amount" class="num">—</strong></span>
         </div>
-
         <div id="error-banner" class="error-banner"></div>
+        <p id="reset-result" role="status"></p>
 
         <div id="chat-messages" class="chat-stream">
           <div class="empty-state">
-            <strong>Dual Race</strong> compares Baseline and RECKON answers and costs. Messages and replies are logged for authorized review, including after you clear chat.
+            <img src="/authority-assets/mark.svg" width="46" height="46" alt="">
+            <h2>What can you claim?</h2>
+            <p>Ask about travel limits, receipts or approvals.</p>
+            <div class="examples">
+              <button>What’s the hotel limit in Mumbai?</button>
+              <button>When do I need a GST invoice?</button>
+              <button>Who approves a ₹25,000 claim?</button>
+            </div>
           </div>
         </div>
 
         <form id="chat-form" class="composer">
-          <input id="query-input" type="text" placeholder="Ask an HR reimbursement policy question (Enter to send)..." autocomplete="off" autofocus />
-          <button id="btn-send" class="btn btn-send" type="submit">Send</button>
+          <input id="query-input" type="text" placeholder="Ask about a claim…" aria-label="Reimbursement question" autocomplete="off" autofocus />
+          <button id="btn-send" class="btn primary btn-send" type="submit">Send</button>
         </form>
+        <p class="retention">Messages are recorded for authorized review, even after you clear the chat.</p>
       </section>
 
-      <!-- Right Pane (52%): Dual 8-Stage FinOps Ledgers -->
       <aside id="ledger-pane" class="right-pane">
         <div class="section-bar">
-          <span class="section-label">Dual 8-Stage FinOps Ledgers</span>
+          <div><h2>FinOps ledger</h2><small>Estimates across all your chats</small></div>
           <div class="segmented" role="group" aria-label="Ledger scope">
-            <button id="scope-turn" class="seg-btn active" type="button">Current Turn</button>
-            <button id="scope-cumulative" class="seg-btn" type="button">Cumulative Totals</button>
+            <button id="scope-turn" class="seg-btn active" type="button">Latest turn</button>
+            <button id="scope-cumulative" class="seg-btn" type="button">Cumulative</button>
           </div>
         </div>
 
         <!-- 4-KPI Summary Strip -->
         <div class="kpi-grid">
           <div class="kpi-cell">
-            <div class="kpi-lbl">Baseline Spend</div>
+            <div class="kpi-lbl">Baseline spend</div>
             <div id="kpi-base-spend" class="kpi-val amber num">₹0.0000</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-lbl">RECKON Spend</div>
+            <div class="kpi-lbl">RECKON spend</div>
             <div id="kpi-opt-spend" class="kpi-val num">₹0.0000</div>
           </div>
           <div class="kpi-cell tinted">
-            <div class="kpi-lbl">Net Saved</div>
+            <div class="kpi-lbl">Net savings</div>
             <div id="kpi-net-saved" class="kpi-val emerald num">₹0.0000</div>
           </div>
           <div class="kpi-cell tinted">
-            <div class="kpi-lbl">Cost Reduction</div>
+            <div class="kpi-lbl">Reduction</div>
             <div id="kpi-reduction" class="kpi-val emerald num">0.0%</div>
           </div>
         </div>
 
-        <!-- Stacked Cost Comparison Bar -->
+        <div class="section-bar breakdown">
+          <h3>Cost by stage</h3>
+        </div>
         <div class="stack-panel">
           <div class="stack-row">
             <span class="stack-name">Baseline</span>
@@ -777,23 +118,22 @@
           </div>
         </div>
 
-        <!-- Side-by-Side 8-Stage FinOps Table -->
+        <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Stage (01–08)</th>
+              <th>Stage</th>
               <th>Baseline (₹)</th>
               <th>RECKON (₹)</th>
-              <th>Savings (₹ / %)</th>
+              <th>Savings</th>
             </tr>
           </thead>
           <tbody id="dual-stages-body"></tbody>
         </table>
-
-        <!-- Recent Ledger Telemetry -->
+        </div>
         <div class="telemetry-wrap">
-          <div class="section-bar" style="border-top: 1px solid var(--border); background: var(--bg);">
-            <span class="section-label">Recent Ledger Telemetry</span>
+          <div class="section-bar">
+            <span class="section-label">Recent activity</span>
             <span id="turns-count" class="tag num">0B / 0O</span>
           </div>
           <div class="telemetry-scroll">
@@ -817,8 +157,26 @@
     </main>
   </div>
 
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Reset your data?</h2>
+    <p id="reset-description">Clear all cached answers for your account. Your past cache hit rate stays in the ledger.</p>
+    <label><input type="checkbox" id="reset-history"> Also clear my chats and reset my FinOps ledger</label>
+    <p>This cannot be undone. Supervisors keep their review records.</p>
+    <div class="row">
+      <button id="reset-cancel" type="button" autofocus>Cancel</button>
+      <button id="reset-confirm" type="button" class="primary">Clear cache</button>
+    </div>
+  </dialog>
+
   <script>
-    const SESSION_ID = sessionStorage.getItem("reckonThread") || crypto.randomUUID();
+    const welcome = document.querySelector(".empty-state");
+    welcome.addEventListener("click", event => {
+      const suggestion = event.target.closest("button");
+      if (!suggestion) return;
+      el("query-input").value = suggestion.textContent;
+      el("query-input").focus();
+    });
+    let SESSION_ID = sessionStorage.getItem("reckonThread") || crypto.randomUUID();
     sessionStorage.setItem("reckonThread", SESSION_ID);
     let currentMode = "dual";
     let ledgerScope = "turn";
@@ -842,7 +200,11 @@
       const n = Number(v);
       return Number.isFinite(n) ? n : fallback;
     };
-    const fmtMicro = (v) => `₹${safeNum(v).toFixed(4)}`;
+    const fmtMicro = (v) => {
+      const amount = safeNum(v);
+      if (amount && Math.abs(amount) < 0.00005) return `₹${amount.toPrecision(2)}`;
+      return `₹${amount.toFixed(4)}`;
+    };
     const el = (id) => document.getElementById(id);
 
     async function fetchJson(url, options = {}) {
@@ -866,7 +228,7 @@
     function scrollChatToBottom() {
       const stream = el("chat-messages");
       if (stream) {
-        stream.scrollTo({ top: stream.scrollHeight, behavior: "smooth" });
+        stream.scrollTo({ top: stream.scrollHeight, behavior: "auto" });
       }
     }
 
@@ -882,6 +244,10 @@
     }
 
     function updateStatePills(state) {
+      document.querySelector(".meta-strip").hidden = !(state?.active_topic || state?.city_tier || state?.amount != null);
+      el("slot-topic").parentElement.hidden = !state?.active_topic;
+      el("slot-tier").parentElement.hidden = !state?.city_tier;
+      el("slot-amount").parentElement.hidden = state?.amount == null;
       el("slot-topic").textContent = state?.active_topic || "—";
       el("slot-tier").textContent = state?.city_tier || "—";
       el("slot-amount").textContent = state?.amount != null ? `₹${Number(state.amount).toLocaleString("en-IN")}` : "—";
@@ -906,11 +272,15 @@
       const scaleMax = Math.max(baseTotal, optTotal, 0.000001);
 
       const draw = (id, bk) => {
-        el(id).innerHTML = `
-          <div class="seg-llm" style="width:${((bk.llm / scaleMax) * 100).toFixed(1)}%" title="LLM: ${fmtMicro(bk.llm)}"></div>
-          <div class="seg-vec" style="width:${((bk.vec / scaleMax) * 100).toFixed(1)}%" title="Vector & Rerank: ${fmtMicro(bk.vec)}"></div>
-          <div class="seg-inf" style="width:${((bk.inf / scaleMax) * 100).toFixed(1)}%" title="Infra: ${fmtMicro(bk.inf)}"></div>
-        `;
+        const track = el(id);
+        let offset = 0;
+        for (const [key,label] of [["llm","LLM"],["vec","Vector & Rerank"],["inf","Infra"]]) {
+          const segment = track.querySelector(".seg-"+key) || track.appendChild(document.createElement("div"));
+          segment.className = "seg-"+key;
+          segment.title = label + ": " + fmtMicro(bk[key]);
+          segment.style.transform = `translateX(${offset*100}%) scaleX(${bk[key]/scaleMax})`;
+          offset += bk[key]/scaleMax;
+        }
       };
       draw("bar-baseline", b);
       draw("bar-reckon", o);
@@ -941,6 +311,10 @@
 
       const tbody = el("dual-stages-body");
       tbody.innerHTML = "";
+      if (ledgerScope === "turn" ? !activeTurnData : !baseTotal && !optTotal) {
+        tbody.innerHTML = '<tr><td colspan="4" class="no-cost">Send a question to see the eight cost stages.</td></tr>';
+        return;
+      }
       for (const [key, title] of STAGES) {
         const bv = Number(baseStages[key] || 0);
         const ov = Number(optStages[key] || 0);
@@ -963,7 +337,7 @@
       const totalRow = document.createElement("tr");
       totalRow.className = "totals-row";
       totalRow.innerHTML = `
-        <td>Total (${ledgerScope === "cumulative" ? "Cumulative" : "Current Turn"})</td>
+        <td>Total</td>
         <td class="num" style="color:var(--amber);">${fmtMicro(baseTotal)}</td>
         <td class="num" style="color:var(--emerald);">${fmtMicro(optTotal)}</td>
         <td class="num" style="color:var(--emerald);">${fmtMicro(totalDiff)} (${totalPct.toFixed(1)}%)</td>
@@ -980,6 +354,7 @@
       div.className = "msg-user";
       div.textContent = text;
       stream.appendChild(div);
+      uiMotion.enter(div);
       scrollChatToBottom();
     }
 
@@ -1081,9 +456,17 @@
       return String(name || "").replace(/^gemini-/, "");
     }
 
+    function modelLabelFor(name) {
+      if (name === "python_calculator") return "Policy calculator";
+      if (name === "clarification_prompt") return "More details needed";
+      if (name === "scope_guardrail") return "Outside policy";
+      if (name === "local_policy") return "Local policy search";
+      return name === "security_guardrail" ? "Security check" : name;
+    }
+
     function renderModelPills(payload, defaultModel) {
       if (payload.cache_hit) {
-        return `<span class="tag emerald" style="font-weight:600;">CACHE HIT ₹0</span><span class="tag">semantic_cache</span>`;
+        return '<span class="tag emerald">From semantic cache</span>';
       }
       const actualModel = payload.model_used || defaultModel;
       const requestedModel = payload.requested_model || payload.routed_model;
@@ -1098,7 +481,7 @@
             : `Fallback executed on ${actualModel}`;
         return `<span class="tag" title="${escapeHtml(tooltip)}">${escapeHtml(actualModel)}</span><span class="tag amber" title="${escapeHtml(tooltip)}">${escapeHtml(fromLabel)}</span>`;
       }
-      return `<span class="tag">${escapeHtml(actualModel)}</span>`;
+      return `<span class="tag" title="${escapeHtml(actualModel)}">${escapeHtml(modelLabelFor(actualModel))}</span>`;
     }
 
     function appendAssistantCard(primary, baselineCompare = null, dualSavings = null) {
@@ -1110,14 +493,14 @@
         const grid = document.createElement("div");
         grid.className = "dual-compare-grid";
 
-        // Left Column: UNOPTIMIZED BASELINE
+        // Left Column: Baseline
         const baseCol = document.createElement("div");
         baseCol.className = "dual-col dual-col-baseline";
         const bPrompt = baselineCompare.tokens?.prompt || 0;
         const bTotalTok = bPrompt + (baselineCompare.tokens?.completion || 0);
         baseCol.innerHTML = `
           <div class="dual-col-head">
-            <span class="tag amber" style="font-weight:600;">UNOPTIMIZED BASELINE</span>
+            <span class="tag amber" style="font-weight:600;">Baseline</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
               ${renderModelPills(baselineCompare, "gemini-3.8-flash")}
             </div>
@@ -1125,7 +508,7 @@
           <div class="dual-col-stats num">
             <span><strong>${fmtMicro(baselineCompare.total_turn_cost_inr)}</strong></span>
             <span>${Number(baselineCompare.latency_ms).toFixed(0)} ms</span>
-            <span>${bPrompt} prompt / ${bTotalTok} total tok</span>
+            <span>${bPrompt} prompt / ${bTotalTok} total tokens</span>
           </div>
         `;
         const baseAns = document.createElement("div");
@@ -1134,14 +517,14 @@
         baseCol.appendChild(baseAns);
         grid.appendChild(baseCol);
 
-        // Right Column: RECKON OPTIMIZED
+        // Right Column: RECKON
         const optCol = document.createElement("div");
         optCol.className = "dual-col dual-col-optimized";
         const oPrompt = primary.tokens?.prompt || 0;
         const oTotalTok = oPrompt + (primary.tokens?.completion || 0);
         optCol.innerHTML = `
           <div class="dual-col-head">
-            <span class="tag emerald" style="font-weight:600;">RECKON OPTIMIZED</span>
+            <span class="tag emerald" style="font-weight:600;">RECKON</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
               ${renderModelPills(primary, "gemini-3.5-flash-lite")}
             </div>
@@ -1149,7 +532,7 @@
           <div class="dual-col-stats num">
             <span style="color:var(--emerald);"><strong>${fmtMicro(primary.total_turn_cost_inr)}</strong></span>
             <span>${Number(primary.latency_ms).toFixed(0)} ms</span>
-            <span>${oPrompt} prompt / ${oTotalTok} total tok</span>
+            <span>${oPrompt} prompt / ${oTotalTok} total tokens</span>
           </div>
         `;
         const optAns = document.createElement("div");
@@ -1164,8 +547,12 @@
 
         const savingsBar = document.createElement("div");
         savingsBar.className = "dual-savings-bar";
+        const delta = safeNum(dualSavings.delta_inr);
+        const percent = Math.abs(safeNum(dualSavings.savings_pct)).toFixed(1);
+        const difference = delta === 0 ? "Same estimated cost"
+          : `${fmtMicro(Math.abs(delta))} ${delta > 0 ? "saved" : "extra"} (${percent}%)`;
         savingsBar.innerHTML = `
-          <span class="num">Saved ${fmtMicro(dualSavings.delta_inr)} (${Number(dualSavings.savings_pct).toFixed(1)}% cheaper)</span>
+          <span class="num">${escapeHtml(difference)}</span>
           <span class="num">Prompt tokens: ${bPrompt} → ${oPrompt}</span>
         `;
         card.appendChild(savingsBar);
@@ -1177,12 +564,12 @@
         const sTotalTok = sPrompt + (primary.tokens?.completion || 0);
         singleCol.innerHTML = `
           <div class="dual-col-head">
-            <span class="tag ${isBase ? "amber" : "emerald"}" style="font-weight:600;">${isBase ? "UNOPTIMIZED BASELINE" : "RECKON OPTIMIZED"}</span>
+            <span class="tag ${isBase ? "amber" : "emerald"}" style="font-weight:600;">${isBase ? "Baseline" : "RECKON"}</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
               ${renderModelPills(primary, isBase ? "gemini-3.8-flash" : "gemini-3.5-flash-lite")}
               <span class="tag num">${Number(primary.latency_ms).toFixed(0)} ms</span>
               <span class="tag num"><strong>${fmtMicro(primary.total_turn_cost_inr)}</strong></span>
-              <span class="tag num">${sPrompt} / ${sTotalTok} tok</span>
+              <span class="tag num">${sPrompt} prompt / ${sTotalTok} total tokens</span>
             </div>
           </div>
         `;
@@ -1197,7 +584,11 @@
       }
 
       stream.appendChild(card);
-      scrollChatToBottom();
+      uiMotion.enter(card);
+      // Keep the latest question and start of the reply together for long answers.
+      const question = card.previousElementSibling;
+      const top = stream.scrollTop + question.getBoundingClientRect().top - stream.getBoundingClientRect().top;
+      stream.scrollTo({ top: Math.max(0,top - 18) });
     }
 
     async function refreshLedger() {
@@ -1213,8 +604,8 @@
         el("kpi-opt-spend").textContent = fmtMicro(optL.total_cost_inr);
         el("kpi-net-saved").textContent = fmtMicro(ds.net_saved_inr);
         el("kpi-reduction").textContent = `${safeNum(ds.overall_savings_pct).toFixed(1)}%`;
-        el("header-cache-pill").textContent = `Cache Hit Rate: ${safeNum(s.cache_hit_rate_pct).toFixed(1)}%`;
-        el("turns-count").textContent = `${safeNum(baseL.turn_count)}B / ${safeNum(optL.turn_count)}O`;
+        el("header-cache-pill").textContent = `Cache hits ${safeNum(s.cache_hit_rate_pct).toFixed(1)}%`;
+        el("turns-count").textContent = `${safeNum(baseL.turn_count)} baseline / ${safeNum(optL.turn_count)} optimized`;
 
         const historyBody = el("history-body");
         const turns = Array.isArray(data.recent_turns) ? data.recent_turns : [];
@@ -1225,7 +616,7 @@
           for (const row of turns) {
             const tr = document.createElement("tr");
             const modeTag = row.mode === "baseline" ? "BASE" : "OPT";
-            const modelLabel = row.cache_hit ? "CACHE HIT" : (row.model_used || "—");
+            const modelLabel = row.cache_hit ? "Cache hit" : modelLabelFor(row.model_used || "—");
             const fullQ = String(row.query_text || "");
             const shortQ = fullQ.length > 26 ? fullQ.slice(0, 26) + "…" : fullQ;
             tr.innerHTML = `
@@ -1249,11 +640,15 @@
       const elLoad = document.createElement("div");
       elLoad.id = "loading-indicator";
       elLoad.className = "loading-card";
-      const label =
-        currentMode === "dual"
-          ? "Running Unoptimized Baseline and RECKON Optimized concurrently…"
-          : `Running ${currentMode === "baseline" ? "Unoptimized Baseline" : "RECKON Optimized"}…`;
-      elLoad.innerHTML = `<span class="spinner-dot"></span><span>${label}</span>`;
+      elLoad.setAttribute("role","status");
+      elLoad.setAttribute("aria-live","polite");
+      const lanes = currentMode === "dual" ? ["Baseline","RECKON"]
+        : [currentMode === "baseline" ? "Baseline" : "RECKON"];
+      elLoad.innerHTML = lanes.map((name,i)=>`
+        <div class="loading-lane">
+          <span class="loading-shape shape-${i}" aria-hidden="true"></span>
+          <span><strong>${name}</strong><small>Waiting for response…</small></span>
+        </div>`).join("");
       stream.appendChild(elLoad);
       scrollChatToBottom();
     }
@@ -1267,12 +662,14 @@
       el("btn-send").disabled = disabled;
       el("btn-send").textContent = disabled ? "Running…" : "Send";
       el("btn-clear-chat").disabled = disabled;
+      el("btn-reset-data").disabled = disabled;
     }
 
     async function sendQuery(queryText) {
       const clean = String(queryText || "").trim();
       if (!clean || isSending) return;
       isSending = true;
+      el("reset-result").textContent = "";
       showError("");
       setControlsDisabled(true);
       appendUserMessage(clean);
@@ -1340,12 +737,9 @@
       });
       el(activeId).classList.add("active");
       if (cls) el(activeId).classList.add(cls);
-      const titles = {
-        dual: "Employee Chat · Live Dual Race",
-        optimized: "Employee Chat · RECKON Optimized",
-        baseline: "Employee Chat · Unoptimized Baseline",
-      };
-      el("chat-pane-title").textContent = titles[mode] || titles.dual;
+      welcome.querySelector("p").textContent = mode === "dual"
+        ? "Compare Baseline and RECKON answers on expenses and approvals."
+        : "Ask about travel limits, receipts or approvals.";
     }
 
     el("mode-dual").addEventListener("click", () => setMode("dual", "mode-dual", "dual"));
@@ -1368,39 +762,67 @@
 
     el("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (isSending) return;
       const input = el("query-input");
       const q = input.value;
       input.value = "";
       sendQuery(q);
     });
 
-    async function performReset() {
+    async function performReset(scope) {
       if (isSending) return;
+      isSending = true;
+      const chatOnly = scope === "chat";
+      const includeHistory = scope === "workspace";
+      el("reset-result").textContent = "";
       showError("");
       setControlsDisabled(true);
       try {
-        await fetchJson("/api/reset", {
+        const result = await fetchJson(chatOnly ? "/api/reset" : "/api/reset/mine", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: SESSION_ID }),
+          body: JSON.stringify(chatOnly ? { session_id: SESSION_ID } : { include_history: includeHistory }),
         });
+        if (!chatOnly) {
+          const count = result.cleared_entries;
+          el("reset-result").textContent = `Cleared ${count} cached answer${count === 1 ? "" : "s"}.`
+            + (includeHistory ? " Your chats and ledger were reset." : "");
+          if (!includeHistory) return;
+          SESSION_ID = crypto.randomUUID();
+          sessionStorage.setItem("reckonThread", SESSION_ID);
+          el("query-input").value = "";
+          cumulativeData = null;
+        }
         updateStatePills(null);
         activeTurnData = null;
-        el("chat-messages").innerHTML = `
-          <div class="empty-state">
-            Chat cleared. Messages remain in the review history.
-          </div>
-        `;
+        el("chat-messages").replaceChildren(welcome);
         await refreshLedger();
       } catch (err) {
         showError(`Reset failed: ${err.message}`);
       } finally {
+        isSending = false;
         setControlsDisabled(false);
         el("query-input").focus();
       }
     }
 
-    el("btn-clear-chat").addEventListener("click", performReset);
+    el("btn-clear-chat").addEventListener("click", () => performReset("chat"));
+    const resetDialog = el("reset-dialog");
+    const resetHistory = el("reset-history");
+    function labelReset() {
+      el("reset-confirm").textContent = resetHistory.checked ? "Reset data" : "Clear cache";
+    }
+    el("btn-reset-data").addEventListener("click", () => {
+      resetHistory.checked = false;
+      labelReset();
+      resetDialog.showModal();
+    });
+    resetHistory.addEventListener("change", labelReset);
+    el("reset-cancel").addEventListener("click", () => resetDialog.close());
+    el("reset-confirm").addEventListener("click", () => {
+      resetDialog.close();
+      performReset(resetHistory.checked ? "workspace" : "cache");
+    });
     el("btn-logout").addEventListener("click", async () => {
       await fetchJson("/auth/employee/logout", {method:"POST"});
       sessionStorage.removeItem("reckonThread");
@@ -1408,6 +830,9 @@
     });
     addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
+    fetchJson("/auth/info").then(info => {
+      el("offline-info").hidden = !info.offline;
+    }).catch(() => { el("offline-info").textContent = "Engine status unavailable"; el("offline-info").hidden = false; });
     refreshLedger();
     el("query-input").focus();
   </script>

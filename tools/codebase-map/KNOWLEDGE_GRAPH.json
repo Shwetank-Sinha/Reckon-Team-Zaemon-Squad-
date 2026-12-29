@@ -8,8 +8,8 @@
       "start": 1,
       "end": null,
       "doc": "",
-      "degree": 8,
-      "group": 2
+      "degree": 9,
+      "group": 6
     },
     {
       "id": "backend/engine.py",
@@ -19,8 +19,8 @@
       "start": 1,
       "end": null,
       "doc": "",
-      "degree": 50,
-      "group": 0
+      "degree": 53,
+      "group": 1
     },
     {
       "id": "backend/ingest.py",
@@ -31,7 +31,7 @@
       "end": null,
       "doc": "",
       "degree": 14,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/main.py",
@@ -42,7 +42,7 @@
       "end": null,
       "doc": "",
       "degree": 19,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/policy.py",
@@ -53,7 +53,7 @@
       "end": null,
       "doc": "",
       "degree": 7,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/retrieval.py",
@@ -64,7 +64,18 @@
       "end": null,
       "doc": "",
       "degree": 8,
-      "group": 2
+      "group": 0
+    },
+    {
+      "id": "backend/understanding.py",
+      "name": "understanding.py",
+      "kind": "File",
+      "path": "backend/understanding.py",
+      "start": 1,
+      "end": null,
+      "doc": "",
+      "degree": 11,
+      "group": 4
     },
     {
       "id": "data/policies.md",
@@ -75,7 +86,7 @@
       "end": null,
       "doc": "",
       "degree": 2,
-      "group": 2
+      "group": 6
     },
     {
       "id": "static/index.html",
@@ -86,7 +97,7 @@
       "end": null,
       "doc": "",
       "degree": 25,
-      "group": 1
+      "group": 2
     },
     {
       "id": "backend/config.py::_env_float",
@@ -97,7 +108,7 @@
       "end": 22,
       "doc": "",
       "degree": 1,
-      "group": 2
+      "group": 6
     },
     {
       "id": "backend/config.py::_env_int",
@@ -108,7 +119,7 @@
       "end": 27,
       "doc": "",
       "degree": 1,
-      "group": 2
+      "group": 6
     },
     {
       "id": "backend/config.py::_env_str",
@@ -119,202 +130,224 @@
       "end": 32,
       "doc": "",
       "degree": 1,
-      "group": 2
+      "group": 6
     },
     {
       "id": "backend/engine.py::_trip_number",
       "name": "_trip_number",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 136,
-      "end": 137,
+      "start": 137,
+      "end": 138,
       "doc": "",
       "degree": 2,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/engine.py::_parse_itinerary",
       "name": "_parse_itinerary",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 140,
-      "end": 231,
+      "start": 141,
+      "end": 232,
       "doc": "Bind quantities to destinations within travel clauses.",
       "degree": 4,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/engine.py::_parse_itinerary.get_leg",
       "name": "_parse_itinerary.get_leg",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 150,
-      "end": 153,
+      "start": 151,
+      "end": 154,
       "doc": "",
       "degree": 2,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/engine.py::check_security_guardrail",
       "name": "check_security_guardrail",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 347,
-      "end": 363,
+      "start": 348,
+      "end": 364,
       "doc": "Detect prompt-injection overrides and unauthorized cross-employee PII/payroll requests.",
-      "degree": 2,
-      "group": 3
+      "degree": 3,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_safe_eval_arithmetic",
       "name": "_safe_eval_arithmetic",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 382,
-      "end": 412,
+      "start": 383,
+      "end": 413,
       "doc": "Safely evaluate basic arithmetic expressions via Python AST (never uses eval()).",
       "degree": 3,
-      "group": 4
+      "group": 1
     },
     {
       "id": "backend/engine.py::_safe_eval_arithmetic._eval",
       "name": "_safe_eval_arithmetic._eval",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 389,
-      "end": 404,
+      "start": 390,
+      "end": 405,
       "doc": "",
       "degree": 1,
-      "group": 4
+      "group": 1
     },
     {
       "id": "backend/engine.py::_fmt_inr",
       "name": "_fmt_inr",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 415,
-      "end": 419,
+      "start": 416,
+      "end": 420,
       "doc": "Format INR currency cleanly without trailing .00 for whole numbers.",
-      "degree": 3,
-      "group": 4
+      "degree": 4,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_fmt_usd",
       "name": "_fmt_usd",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 422,
-      "end": 426,
+      "start": 423,
+      "end": 427,
       "doc": "Format USD currency cleanly without trailing .00 for whole numbers.",
       "degree": 2,
-      "group": 4
+      "group": 1
     },
     {
       "id": "backend/engine.py::_load_policy_caps",
       "name": "_load_policy_caps",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 429,
-      "end": 514,
+      "start": 430,
+      "end": 515,
       "doc": "Read live INR & international USD caps from SQLite policy chunks.",
       "degree": 7,
-      "group": 4
+      "group": 0
     },
     {
       "id": "backend/engine.py::_load_policy_caps._find_num",
       "name": "_load_policy_caps._find_num",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 456,
-      "end": 458,
+      "start": 457,
+      "end": 459,
       "doc": "",
       "degree": 1,
-      "group": 4
+      "group": 0
     },
     {
       "id": "backend/engine.py::_approval_tier_label",
       "name": "_approval_tier_label",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 517,
-      "end": 524,
+      "start": 518,
+      "end": 525,
       "doc": "",
       "degree": 3,
-      "group": 4
+      "group": 1
     },
     {
       "id": "backend/engine.py::_build_calc_sources",
       "name": "_build_calc_sources",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 527,
-      "end": 550,
+      "start": 528,
+      "end": 551,
       "doc": "Only cite the subsections actually used in the calculation.",
-      "degree": 6,
-      "group": 4
+      "degree": 7,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_itinerary_tier",
       "name": "_itinerary_tier",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 553,
-      "end": 556,
+      "start": 554,
+      "end": 557,
       "doc": "",
-      "degree": 4,
-      "group": 3
+      "degree": 6,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_resolve_itinerary_reply",
       "name": "_resolve_itinerary_reply",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 559,
-      "end": 572,
+      "start": 560,
+      "end": 573,
       "doc": "",
       "degree": 4,
-      "group": 3
+      "group": 1
+    },
+    {
+      "id": "backend/engine.py::_published_rate",
+      "name": "_published_rate",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 576,
+      "end": 584,
+      "doc": "Read the requested unit from the tier's own line in the cited section.",
+      "degree": 3,
+      "group": 1
+    },
+    {
+      "id": "backend/engine.py::_answer_budget",
+      "name": "_answer_budget",
+      "kind": "Function",
+      "path": "backend/engine.py",
+      "start": 587,
+      "end": 669,
+      "doc": "Compare alternatives independently. Trip days do not establish billable nights.",
+      "degree": 7,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_answer_itinerary",
       "name": "_answer_itinerary",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 575,
-      "end": 669,
+      "start": 672,
+      "end": 762,
       "doc": "",
-      "degree": 5,
-      "group": 4
+      "degree": 6,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_try_python_calculator",
       "name": "_try_python_calculator",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 672,
-      "end": 900,
+      "start": 765,
+      "end": 993,
       "doc": "Resolve deterministic policy and arithmetic calculations in Python (₹0 LLM cost).",
       "degree": 9,
-      "group": 4
+      "group": 1
     },
     {
       "id": "backend/engine.py::_check_clarification_needed",
       "name": "_check_clarification_needed",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 903,
-      "end": 922,
+      "start": 996,
+      "end": 1015,
       "doc": "Ask a targeted clarifying question when a required slot (city_tier / band) is missing.",
       "degree": 3,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/engine.py::invalidate_stale_cache",
       "name": "invalidate_stale_cache",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 925,
-      "end": 948,
+      "start": 1018,
+      "end": 1041,
       "doc": "Remove semantic_cache rows whose referenced policy chunk hashes no longer match.",
       "degree": 6,
       "group": 0
@@ -324,8 +357,8 @@
       "name": "init_engine_tables",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 951,
-      "end": 1022,
+      "start": 1044,
+      "end": 1119,
       "doc": "Create session_state, semantic_cache, chat_history, and cost_ledger tables.",
       "degree": 12,
       "group": 0
@@ -335,8 +368,8 @@
       "name": "session_state",
       "kind": "Table",
       "path": "backend/engine.py",
-      "start": 955,
-      "end": 964,
+      "start": 1048,
+      "end": 1058,
       "doc": "",
       "degree": 4,
       "group": 0
@@ -346,8 +379,8 @@
       "name": "semantic_cache",
       "kind": "Table",
       "path": "backend/engine.py",
-      "start": 969,
-      "end": 981,
+      "start": 1066,
+      "end": 1078,
       "doc": "",
       "degree": 5,
       "group": 0
@@ -357,8 +390,8 @@
       "name": "chat_history",
       "kind": "Table",
       "path": "backend/engine.py",
-      "start": 984,
-      "end": 992,
+      "start": 1081,
+      "end": 1089,
       "doc": "",
       "degree": 3,
       "group": 0
@@ -368,8 +401,8 @@
       "name": "cost_ledger",
       "kind": "Table",
       "path": "backend/engine.py",
-      "start": 995,
-      "end": 1020,
+      "start": 1092,
+      "end": 1117,
       "doc": "",
       "degree": 4,
       "group": 0
@@ -379,8 +412,8 @@
       "name": "_estimate_tokens",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1025,
-      "end": 1026,
+      "start": 1122,
+      "end": 1123,
       "doc": "",
       "degree": 4,
       "group": 0
@@ -390,118 +423,118 @@
       "name": "_is_quota_429_error",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1029,
-      "end": 1036,
+      "start": 1126,
+      "end": 1133,
       "doc": "Return True specifically for HTTP 429 / RESOURCE_EXHAUSTED quota errors.",
       "degree": 4,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::_is_retryable_genai_error",
       "name": "_is_retryable_genai_error",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1039,
-      "end": 1062,
+      "start": 1136,
+      "end": 1159,
       "doc": "Return True for HTTP 429, 503 (UNAVAILABLE), 504 (DEADLINE_EXCEEDED), or timeouts.",
       "degree": 3,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::_call_generate_with_timeout",
       "name": "_call_generate_with_timeout",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1065,
-      "end": 1088,
+      "start": 1162,
+      "end": 1185,
       "doc": "Enforce exact client-side timeout while respecting Gemini's >=10s server deadline floor.",
       "degree": 2,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::_generate_with_retry_and_fallback",
       "name": "_generate_with_retry_and_fallback",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1091,
-      "end": 1162,
+      "start": 1188,
+      "end": 1259,
       "doc": "Call Gemini with secondary-key 429 retry, backoff on 503/504, and LITE_MODEL fallback.",
       "degree": 6,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::_match_word_list",
       "name": "_match_word_list",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1165,
-      "end": 1170,
+      "start": 1262,
+      "end": 1267,
       "doc": "Return the longest matching term using word boundaries to prevent substring false positives.",
-      "degree": 5,
-      "group": 3
+      "degree": 2,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_extract_city_tier",
       "name": "_extract_city_tier",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1173,
-      "end": 1215,
+      "start": 1270,
+      "end": 1315,
       "doc": "",
       "degree": 8,
-      "group": 3
+      "group": 4
     },
     {
       "id": "backend/engine.py::_extract_location_token",
       "name": "_extract_location_token",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1218,
-      "end": 1225,
+      "start": 1318,
+      "end": 1320,
       "doc": "Return canonical matched city or country name (if explicitly mentioned) for cache isolation.",
-      "degree": 6,
-      "group": 3
+      "degree": 5,
+      "group": 1
     },
     {
       "id": "backend/engine.py::_embedding_query",
       "name": "_embedding_query",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1228,
-      "end": 1243,
+      "start": 1323,
+      "end": 1338,
       "doc": "Canonicalize simple city/rate paraphrases, keeping qualifiers and amounts intact.",
       "degree": 4,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/engine.py::_extract_amount",
       "name": "_extract_amount",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1246,
-      "end": 1255,
+      "start": 1341,
+      "end": 1350,
       "doc": "",
       "degree": 3,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::_extract_cache_signature",
       "name": "_extract_cache_signature",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1258,
-      "end": 1268,
+      "start": 1353,
+      "end": 1362,
       "doc": "Extract normalized numbers, city_tier/band, location entity, and negations to prevent cache collisions.",
-      "degree": 4,
-      "group": 3
+      "degree": 5,
+      "group": 4
     },
     {
       "id": "backend/engine.py::_ensure_tables",
       "name": "_ensure_tables",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1274,
-      "end": 1276,
+      "start": 1368,
+      "end": 1370,
       "doc": "",
       "degree": 4,
       "group": 0
@@ -511,10 +544,10 @@
       "name": "_read_session_state",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1279,
-      "end": 1293,
+      "start": 1373,
+      "end": 1388,
       "doc": "",
-      "degree": 3,
+      "degree": 4,
       "group": 0
     },
     {
@@ -522,10 +555,10 @@
       "name": "get_session_state",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1296,
-      "end": 1306,
+      "start": 1391,
+      "end": 1402,
       "doc": "Load compact JSON slot state for a session.",
-      "degree": 5,
+      "degree": 4,
       "group": 0
     },
     {
@@ -533,8 +566,8 @@
       "name": "_save_session_state",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1309,
-      "end": 1325,
+      "start": 1405,
+      "end": 1423,
       "doc": "",
       "degree": 3,
       "group": 0
@@ -544,19 +577,19 @@
       "name": "_update_slot_state",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1328,
-      "end": 1337,
+      "start": 1426,
+      "end": 1435,
       "doc": "",
       "degree": 5,
-      "group": 0
+      "group": 1
     },
     {
       "id": "backend/engine.py::classify_query_complexity",
       "name": "classify_query_complexity",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1340,
-      "end": 1394,
+      "start": 1438,
+      "end": 1492,
       "doc": "Route single-rule lookups to LITE_MODEL and multi-step/multi-domain queries to STRONG_MODEL.",
       "degree": 2,
       "group": 0
@@ -566,8 +599,8 @@
       "name": "_load_current_policy_hashes",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1397,
-      "end": 1401,
+      "start": 1495,
+      "end": 1499,
       "doc": "",
       "degree": 4,
       "group": 0
@@ -577,19 +610,19 @@
       "name": "_lookup_semantic_cache",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1404,
-      "end": 1456,
+      "start": 1502,
+      "end": 1554,
       "doc": "Filter cache by active_topic, cosine >= threshold, numeric/negation guard, and SHA-256 validity.",
       "degree": 4,
-      "group": 0
+      "group": 4
     },
     {
       "id": "backend/engine.py::_calculate_stage_costs",
       "name": "_calculate_stage_costs",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1459,
-      "end": 1551,
+      "start": 1557,
+      "end": 1649,
       "doc": "",
       "degree": 2,
       "group": 0
@@ -599,30 +632,30 @@
       "name": "_prune_chunk_for_optimized",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1554,
-      "end": 1560,
+      "start": 1652,
+      "end": 1658,
       "doc": "Strip redundant markdown boilerplate while preserving exact rules, amounts, and exclusions.",
       "degree": 2,
-      "group": 4
+      "group": 0
     },
     {
       "id": "backend/engine.py::_build_optimized_prompt",
       "name": "_build_optimized_prompt",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1571,
-      "end": 1597,
+      "start": 1669,
+      "end": 1695,
       "doc": "",
       "degree": 4,
-      "group": 4
+      "group": 0
     },
     {
       "id": "backend/engine.py::_build_baseline_prompt",
       "name": "_build_baseline_prompt",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1600,
-      "end": 1615,
+      "start": 1698,
+      "end": 1713,
       "doc": "",
       "degree": 3,
       "group": 0
@@ -632,8 +665,8 @@
       "name": "_measure_baseline_prompt_tokens",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1618,
-      "end": 1636,
+      "start": 1716,
+      "end": 1734,
       "doc": "Measure real baseline prompt tokens using top-5 unpruned chunks + transcript.",
       "degree": 5,
       "group": 0
@@ -643,8 +676,8 @@
       "name": "_record_cost_ledger",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1639,
-      "end": 1686,
+      "start": 1737,
+      "end": 1784,
       "doc": "",
       "degree": 3,
       "group": 0
@@ -654,21 +687,21 @@
       "name": "_local_response",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1689,
-      "end": 1732,
+      "start": 1787,
+      "end": 1839,
       "doc": "Make all pre-embedding decisions before starting a provider client.",
-      "degree": 10,
-      "group": 3
+      "degree": 12,
+      "group": 1
     },
     {
       "id": "backend/engine.py::answer_query",
       "name": "answer_query",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 1735,
-      "end": 2101,
+      "start": 1842,
+      "end": 2220,
       "doc": "Execute either optimized RAG (state + guarded cache + routing) or baseline RAG.",
-      "degree": 34,
+      "degree": 36,
       "group": 0
     },
     {
@@ -676,8 +709,8 @@
       "name": "run_dual_chat",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 2104,
-      "end": 2151,
+      "start": 2223,
+      "end": 2270,
       "doc": "Run baseline and optimized pipelines concurrently in isolated session namespaces.",
       "degree": 5,
       "group": 0
@@ -687,8 +720,8 @@
       "name": "reset_session_or_all",
       "kind": "Function",
       "path": "backend/engine.py",
-      "start": 2154,
-      "end": 2192,
+      "start": 2273,
+      "end": 2311,
       "doc": "Reset session namespaces or wipe all telemetry/cache tables while preserving KB chunks.",
       "degree": 9,
       "group": 0
@@ -702,7 +735,7 @@
       "end": 46,
       "doc": "Load .env and return an authenticated primary Google GenAI client.",
       "degree": 4,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::get_secondary_genai_client",
@@ -735,7 +768,7 @@
       "end": 94,
       "doc": "Create the chunks table and FTS5 virtual table if they do not exist.",
       "degree": 5,
-      "group": 2
+      "group": 0
     },
     {
       "id": "sqlite::chunks",
@@ -746,7 +779,7 @@
       "end": 82,
       "doc": "",
       "degree": 6,
-      "group": 2
+      "group": 0
     },
     {
       "id": "sqlite::chunks_fts",
@@ -757,7 +790,7 @@
       "end": 92,
       "doc": "",
       "degree": 4,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::l2_normalize",
@@ -768,7 +801,7 @@
       "end": 103,
       "doc": "L2-normalize a vector as float32 so dot product equals cosine similarity.",
       "degree": 2,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::embed_text",
@@ -779,7 +812,7 @@
       "end": 115,
       "doc": "Embed text with gemini-embedding-001 truncated to 256 dims and L2-normalized.",
       "degree": 5,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::_slugify_topic",
@@ -790,7 +823,7 @@
       "end": 120,
       "doc": "",
       "degree": 2,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::parse_policy_sections",
@@ -801,7 +834,7 @@
       "end": 182,
       "doc": "Split markdown text by ## domain headers and ### subsection headers into hashed chunks.",
       "degree": 4,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::parse_policy_sections.flush_chunk",
@@ -812,7 +845,7 @@
       "end": 160,
       "doc": "",
       "degree": 2,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::_upsert_fts_row",
@@ -823,7 +856,7 @@
       "end": 192,
       "doc": "",
       "degree": 3,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/ingest.py::ingest_policies",
@@ -834,7 +867,7 @@
       "end": 274,
       "doc": "Parse policies.md, skip unchanged sections via SHA-256, and embed updates.",
       "degree": 12,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/main.py::_ensure_kb_ready",
@@ -845,7 +878,7 @@
       "end": 56,
       "doc": "Ensure SQLite tables exist and sync policies.md via SHA-256 delta ingestion.",
       "degree": 7,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::lifespan",
@@ -856,7 +889,7 @@
       "end": 65,
       "doc": "",
       "degree": 2,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::ChatRequest",
@@ -867,7 +900,7 @@
       "end": 75,
       "doc": "",
       "degree": 1,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::DualChatRequest",
@@ -878,7 +911,7 @@
       "end": 80,
       "doc": "",
       "degree": 1,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::ResetRequest",
@@ -889,7 +922,7 @@
       "end": 86,
       "doc": "",
       "degree": 1,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::PolicyUploadRequest",
@@ -900,7 +933,7 @@
       "end": 91,
       "doc": "",
       "degree": 1,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::_format_chat_response",
@@ -911,7 +944,7 @@
       "end": 125,
       "doc": "",
       "degree": 3,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::_raise_http_for_engine_error",
@@ -922,7 +955,7 @@
       "end": 147,
       "doc": "",
       "degree": 4,
-      "group": 2
+      "group": 3
     },
     {
       "id": "backend/main.py::serve_index",
@@ -934,7 +967,7 @@
       "doc": "Serve the single-page RECKON UI.",
       "route": "GET /",
       "degree": 2,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::favicon",
@@ -946,7 +979,7 @@
       "doc": "Prevent browser 404 console noise for favicon requests.",
       "route": "GET /favicon.ico",
       "degree": 1,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::chat",
@@ -958,7 +991,7 @@
       "doc": "Answer an HR reimbursement query in single mode ('optimized' or 'baseline').",
       "route": "POST /api/chat",
       "degree": 6,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::chat_dual",
@@ -970,7 +1003,7 @@
       "doc": "Run both Baseline and RECKON Optimized concurrently on the exact same query.",
       "route": "POST /api/chat/dual",
       "degree": 6,
-      "group": 5
+      "group": 3
     },
     {
       "id": "backend/main.py::_build_mode_ledger_summary",
@@ -981,7 +1014,7 @@
       "end": 240,
       "doc": "",
       "degree": 2,
-      "group": 0
+      "group": 3
     },
     {
       "id": "backend/main.py::get_ledger",
@@ -993,7 +1026,7 @@
       "doc": "Return recent cost_ledger turns, aggregate summary, and split dual_summary ledgers.",
       "route": "GET /api/ledger",
       "degree": 6,
-      "group": 0
+      "group": 3
     },
     {
       "id": "backend/main.py::reset_session",
@@ -1005,7 +1038,7 @@
       "doc": "Reset active session namespaces or wipe all telemetry/cache tables while keeping KB chunks.",
       "route": "POST /api/reset",
       "degree": 3,
-      "group": 1
+      "group": 0
     },
     {
       "id": "backend/main.py::upload_policies",
@@ -1017,7 +1050,7 @@
       "doc": "Upload updated markdown policies, delta-re-embed changed sections, and evict stale cache.",
       "route": "POST /api/policies/upload",
       "degree": 5,
-      "group": 2
+      "group": 3
     },
     {
       "id": "backend/policy.py::section_number",
@@ -1027,8 +1060,8 @@
       "start": 10,
       "end": 12,
       "doc": "",
-      "degree": 7,
-      "group": 4
+      "degree": 8,
+      "group": 0
     },
     {
       "id": "backend/policy.py::policy_sections",
@@ -1039,7 +1072,7 @@
       "end": 64,
       "doc": "Prefer complete sets of related rules over repeated hits on the same topic.\n\nEmpty hints leave ranking to hybrid search. Numbers identify headings, never\nanswer values. A named city needs classification; an explicit tier doesn't.",
       "degree": 3,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/policy.py::policy_sections.has",
@@ -1050,7 +1083,7 @@
       "end": 24,
       "doc": "",
       "degree": 1,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/policy.py::unsupported_question",
@@ -1061,7 +1094,7 @@
       "end": 72,
       "doc": "Avoid treating a keyword such as 'travel' as evidence of an unrelated benefit or SLA.",
       "degree": 2,
-      "group": 3
+      "group": 1
     },
     {
       "id": "backend/policy.py::Breakdown",
@@ -1072,7 +1105,7 @@
       "end": 88,
       "doc": "",
       "degree": 3,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/policy.py::Breakdown.render",
@@ -1083,7 +1116,7 @@
       "end": 88,
       "doc": "",
       "degree": 2,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/policy.py::Breakdown.render.format_money",
@@ -1094,7 +1127,7 @@
       "end": 83,
       "doc": "",
       "degree": 1,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/policy.py::domestic_breakdown",
@@ -1105,7 +1138,7 @@
       "end": 154,
       "doc": "Compute unambiguous invoice arithmetic for the reasoning model.\n\nUnsupported combinations stay with the model. In particular do not multiply\na whole invoice by its night count, assume every night is business, or\napply an unstated GST rate.",
       "degree": 3,
-      "group": 6
+      "group": 5
     },
     {
       "id": "backend/retrieval.py::_sanitize_fts_query",
@@ -1116,7 +1149,7 @@
       "end": 47,
       "doc": "Normalize comma-formatted numbers and join terms with OR for safe FTS5 MATCH queries.",
       "degree": 2,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/retrieval.py::_dense_ranks",
@@ -1127,7 +1160,7 @@
       "end": 68,
       "doc": "Compute exact cosine similarity via matrix multiplication on L2-normalized vectors.",
       "degree": 2,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/retrieval.py::_bm25_ranks",
@@ -1138,7 +1171,7 @@
       "end": 89,
       "doc": "Query SQLite FTS5 using BM25 (more negative score = stronger keyword match).",
       "degree": 3,
-      "group": 2
+      "group": 0
     },
     {
       "id": "backend/retrieval.py::hybrid_search",
@@ -1149,7 +1182,117 @@
       "end": 195,
       "doc": "Run dense + FTS5 BM25 hybrid retrieval with RRF and active-topic continuity boost.",
       "degree": 11,
-      "group": 2
+      "group": 0
+    },
+    {
+      "id": "backend/understanding.py::locations",
+      "name": "locations",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 64,
+      "end": 67,
+      "doc": "Keep mention order and collapse spelling aliases for the same destination.",
+      "degree": 5,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::_repair",
+      "name": "_repair",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 70,
+      "end": 93,
+      "doc": "",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::_repair_place_phrases",
+      "name": "_repair_place_phrases",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 96,
+      "end": 120,
+      "doc": "Check overlapping spans, preserving prepositions and comparison connectors.",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::normalize",
+      "name": "normalize",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 123,
+      "end": 132,
+      "doc": "",
+      "degree": 4,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::normalize.replace",
+      "name": "normalize.replace",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 124,
+      "end": 127,
+      "doc": "",
+      "degree": 2,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::TravelQuery",
+      "name": "TravelQuery",
+      "kind": "Class",
+      "path": "backend/understanding.py",
+      "start": 135,
+      "end": 140,
+      "doc": "",
+      "degree": 4,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::expense_categories",
+      "name": "expense_categories",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 155,
+      "end": 157,
+      "doc": "Distinguish similar questions about different travel expenses.",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::_quantities",
+      "name": "_quantities",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 160,
+      "end": 167,
+      "doc": "",
+      "degree": 2,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::_comparison",
+      "name": "_comparison",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 170,
+      "end": 199,
+      "doc": "Only substitute a previous destination when there is a single referent.",
+      "degree": 3,
+      "group": 4
+    },
+    {
+      "id": "backend/understanding.py::resolve",
+      "name": "resolve",
+      "kind": "Function",
+      "path": "backend/understanding.py",
+      "start": 202,
+      "end": 291,
+      "doc": "Bind short follow-ups to one prior travel request, never to the transcript.",
+      "degree": 8,
+      "group": 4
     },
     {
       "id": "static/index.html::safeNum",
@@ -1160,7 +1303,7 @@
       "end": 846,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::fmtMicro",
@@ -1171,7 +1314,7 @@
       "end": 847,
       "doc": "",
       "degree": 7,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::el",
@@ -1182,7 +1325,7 @@
       "end": 848,
       "doc": "",
       "degree": 16,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::fetchJson",
@@ -1193,7 +1336,7 @@
       "end": 865,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::scrollChatToBottom",
@@ -1204,7 +1347,7 @@
       "end": 872,
       "doc": "",
       "degree": 5,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::showError",
@@ -1215,7 +1358,7 @@
       "end": 883,
       "doc": "",
       "degree": 5,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::updateStatePills",
@@ -1226,7 +1369,7 @@
       "end": 889,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderStackedBars",
@@ -1237,7 +1380,7 @@
       "end": 920,
       "doc": "",
       "degree": 6,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderStackedBars.buckets",
@@ -1248,7 +1391,7 @@
       "end": 903,
       "doc": "",
       "degree": 1,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderStackedBars.draw",
@@ -1259,7 +1402,7 @@
       "end": 915,
       "doc": "",
       "degree": 3,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderDualStageTable",
@@ -1270,7 +1413,7 @@
       "end": 973,
       "doc": "",
       "degree": 5,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::appendUserMessage",
@@ -1281,7 +1424,7 @@
       "end": 985,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::escapeHtml",
@@ -1292,7 +1435,7 @@
       "end": 994,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::formatInlineMarkdown",
@@ -1303,7 +1446,7 @@
       "end": 1000,
       "doc": "",
       "degree": 2,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderMarkdown",
@@ -1314,7 +1457,7 @@
       "end": 1061,
       "doc": "",
       "degree": 6,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderMarkdown.flushPara",
@@ -1325,7 +1468,7 @@
       "end": 1013,
       "doc": "",
       "degree": 1,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderMarkdown.flushList",
@@ -1336,7 +1479,7 @@
       "end": 1020,
       "doc": "",
       "degree": 1,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::buildCitationTags",
@@ -1347,7 +1490,7 @@
       "end": 1079,
       "doc": "",
       "degree": 2,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::formatShortModel",
@@ -1358,7 +1501,7 @@
       "end": 1083,
       "doc": "",
       "degree": 2,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::renderModelPills",
@@ -1369,7 +1512,7 @@
       "end": 1103,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::appendAssistantCard",
@@ -1380,7 +1523,7 @@
       "end": 1202,
       "doc": "",
       "degree": 8,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::refreshLedger",
@@ -1391,7 +1534,7 @@
       "end": 1246,
       "doc": "",
       "degree": 11,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::showLoadingCard",
@@ -1402,7 +1545,7 @@
       "end": 1260,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::removeLoadingCard",
@@ -1413,7 +1556,7 @@
       "end": 1265,
       "doc": "",
       "degree": 3,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::setControlsDisabled",
@@ -1424,7 +1567,7 @@
       "end": 1272,
       "doc": "",
       "degree": 4,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::sendQuery",
@@ -1435,7 +1578,7 @@
       "end": 1335,
       "doc": "",
       "degree": 14,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::setMode",
@@ -1446,7 +1589,7 @@
       "end": 1351,
       "doc": "",
       "degree": 2,
-      "group": 1
+      "group": 2
     },
     {
       "id": "static/index.html::performReset",
@@ -1457,7 +1600,7 @@
       "end": 1406,
       "doc": "",
       "degree": 8,
-      "group": 1
+      "group": 2
     }
   ],
   "edges": [
@@ -1499,11 +1642,21 @@
     },
     {
       "source": "backend/engine.py",
-      "target": "backend/config.py",
+      "target": "backend/understanding.py",
       "kind": "imports",
       "lines": [
         26,
-        73
+        74
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        27,
+        75
       ],
       "evidence": "direct"
     },
@@ -1512,8 +1665,8 @@
       "target": "backend/ingest.py",
       "kind": "imports",
       "lines": [
-        63,
-        110
+        64,
+        112
       ],
       "evidence": "direct"
     },
@@ -1522,8 +1675,8 @@
       "target": "backend/retrieval.py",
       "kind": "imports",
       "lines": [
-        70,
-        117
+        71,
+        119
       ],
       "evidence": "direct"
     },
@@ -1532,8 +1685,8 @@
       "target": "backend/policy.py",
       "kind": "imports",
       "lines": [
-        71,
-        118
+        72,
+        120
       ],
       "evidence": "direct"
     },
@@ -1542,7 +1695,7 @@
       "target": "backend/engine.py::_trip_number",
       "kind": "defines",
       "lines": [
-        136
+        137
       ],
       "evidence": "direct"
     },
@@ -1551,7 +1704,7 @@
       "target": "backend/engine.py::_parse_itinerary",
       "kind": "defines",
       "lines": [
-        140
+        141
       ],
       "evidence": "direct"
     },
@@ -1560,7 +1713,7 @@
       "target": "backend/engine.py::_parse_itinerary.get_leg",
       "kind": "defines",
       "lines": [
-        150
+        151
       ],
       "evidence": "direct"
     },
@@ -1569,7 +1722,7 @@
       "target": "backend/engine.py::check_security_guardrail",
       "kind": "defines",
       "lines": [
-        347
+        348
       ],
       "evidence": "direct"
     },
@@ -1578,7 +1731,7 @@
       "target": "backend/engine.py::_safe_eval_arithmetic",
       "kind": "defines",
       "lines": [
-        382
+        383
       ],
       "evidence": "direct"
     },
@@ -1587,7 +1740,7 @@
       "target": "backend/engine.py::_safe_eval_arithmetic._eval",
       "kind": "defines",
       "lines": [
-        389
+        390
       ],
       "evidence": "direct"
     },
@@ -1596,7 +1749,7 @@
       "target": "backend/engine.py::_fmt_inr",
       "kind": "defines",
       "lines": [
-        415
+        416
       ],
       "evidence": "direct"
     },
@@ -1605,7 +1758,7 @@
       "target": "backend/engine.py::_fmt_usd",
       "kind": "defines",
       "lines": [
-        422
+        423
       ],
       "evidence": "direct"
     },
@@ -1614,7 +1767,7 @@
       "target": "backend/engine.py::_load_policy_caps",
       "kind": "defines",
       "lines": [
-        429
+        430
       ],
       "evidence": "direct"
     },
@@ -1623,7 +1776,7 @@
       "target": "backend/engine.py::_load_policy_caps._find_num",
       "kind": "defines",
       "lines": [
-        456
+        457
       ],
       "evidence": "direct"
     },
@@ -1632,7 +1785,7 @@
       "target": "backend/engine.py::_approval_tier_label",
       "kind": "defines",
       "lines": [
-        517
+        518
       ],
       "evidence": "direct"
     },
@@ -1641,7 +1794,7 @@
       "target": "backend/engine.py::_build_calc_sources",
       "kind": "defines",
       "lines": [
-        527
+        528
       ],
       "evidence": "direct"
     },
@@ -1650,7 +1803,7 @@
       "target": "backend/engine.py::_itinerary_tier",
       "kind": "defines",
       "lines": [
-        553
+        554
       ],
       "evidence": "direct"
     },
@@ -1659,7 +1812,25 @@
       "target": "backend/engine.py::_resolve_itinerary_reply",
       "kind": "defines",
       "lines": [
-        559
+        560
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_published_rate",
+      "kind": "defines",
+      "lines": [
+        576
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py",
+      "target": "backend/engine.py::_answer_budget",
+      "kind": "defines",
+      "lines": [
+        587
       ],
       "evidence": "direct"
     },
@@ -1668,7 +1839,7 @@
       "target": "backend/engine.py::_answer_itinerary",
       "kind": "defines",
       "lines": [
-        575
+        672
       ],
       "evidence": "direct"
     },
@@ -1677,7 +1848,7 @@
       "target": "backend/engine.py::_try_python_calculator",
       "kind": "defines",
       "lines": [
-        672
+        765
       ],
       "evidence": "direct"
     },
@@ -1686,7 +1857,7 @@
       "target": "backend/engine.py::_check_clarification_needed",
       "kind": "defines",
       "lines": [
-        903
+        996
       ],
       "evidence": "direct"
     },
@@ -1695,7 +1866,7 @@
       "target": "backend/engine.py::invalidate_stale_cache",
       "kind": "defines",
       "lines": [
-        925
+        1018
       ],
       "evidence": "direct"
     },
@@ -1704,7 +1875,7 @@
       "target": "backend/engine.py::init_engine_tables",
       "kind": "defines",
       "lines": [
-        951
+        1044
       ],
       "evidence": "direct"
     },
@@ -1713,7 +1884,7 @@
       "target": "sqlite::session_state",
       "kind": "creates",
       "lines": [
-        955
+        1048
       ],
       "evidence": "direct"
     },
@@ -1722,7 +1893,7 @@
       "target": "sqlite::semantic_cache",
       "kind": "creates",
       "lines": [
-        969
+        1066
       ],
       "evidence": "direct"
     },
@@ -1731,7 +1902,7 @@
       "target": "sqlite::chat_history",
       "kind": "creates",
       "lines": [
-        984
+        1081
       ],
       "evidence": "direct"
     },
@@ -1740,7 +1911,7 @@
       "target": "sqlite::cost_ledger",
       "kind": "creates",
       "lines": [
-        995
+        1092
       ],
       "evidence": "direct"
     },
@@ -1749,7 +1920,7 @@
       "target": "backend/engine.py::_estimate_tokens",
       "kind": "defines",
       "lines": [
-        1025
+        1122
       ],
       "evidence": "direct"
     },
@@ -1758,7 +1929,7 @@
       "target": "backend/engine.py::_is_quota_429_error",
       "kind": "defines",
       "lines": [
-        1029
+        1126
       ],
       "evidence": "direct"
     },
@@ -1767,7 +1938,7 @@
       "target": "backend/engine.py::_is_retryable_genai_error",
       "kind": "defines",
       "lines": [
-        1039
+        1136
       ],
       "evidence": "direct"
     },
@@ -1776,7 +1947,7 @@
       "target": "backend/engine.py::_call_generate_with_timeout",
       "kind": "defines",
       "lines": [
-        1065
+        1162
       ],
       "evidence": "direct"
     },
@@ -1785,7 +1956,7 @@
       "target": "backend/engine.py::_generate_with_retry_and_fallback",
       "kind": "defines",
       "lines": [
-        1091
+        1188
       ],
       "evidence": "direct"
     },
@@ -1794,7 +1965,7 @@
       "target": "backend/engine.py::_match_word_list",
       "kind": "defines",
       "lines": [
-        1165
+        1262
       ],
       "evidence": "direct"
     },
@@ -1803,7 +1974,7 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "defines",
       "lines": [
-        1173
+        1270
       ],
       "evidence": "direct"
     },
@@ -1812,7 +1983,7 @@
       "target": "backend/engine.py::_extract_location_token",
       "kind": "defines",
       "lines": [
-        1218
+        1318
       ],
       "evidence": "direct"
     },
@@ -1821,7 +1992,7 @@
       "target": "backend/engine.py::_embedding_query",
       "kind": "defines",
       "lines": [
-        1228
+        1323
       ],
       "evidence": "direct"
     },
@@ -1830,7 +2001,7 @@
       "target": "backend/engine.py::_extract_amount",
       "kind": "defines",
       "lines": [
-        1246
+        1341
       ],
       "evidence": "direct"
     },
@@ -1839,7 +2010,7 @@
       "target": "backend/engine.py::_extract_cache_signature",
       "kind": "defines",
       "lines": [
-        1258
+        1353
       ],
       "evidence": "direct"
     },
@@ -1848,7 +2019,7 @@
       "target": "backend/engine.py::_ensure_tables",
       "kind": "defines",
       "lines": [
-        1274
+        1368
       ],
       "evidence": "direct"
     },
@@ -1857,7 +2028,7 @@
       "target": "backend/engine.py::_read_session_state",
       "kind": "defines",
       "lines": [
-        1279
+        1373
       ],
       "evidence": "direct"
     },
@@ -1866,7 +2037,7 @@
       "target": "backend/engine.py::get_session_state",
       "kind": "defines",
       "lines": [
-        1296
+        1391
       ],
       "evidence": "direct"
     },
@@ -1875,7 +2046,7 @@
       "target": "backend/engine.py::_save_session_state",
       "kind": "defines",
       "lines": [
-        1309
+        1405
       ],
       "evidence": "direct"
     },
@@ -1884,7 +2055,7 @@
       "target": "backend/engine.py::_update_slot_state",
       "kind": "defines",
       "lines": [
-        1328
+        1426
       ],
       "evidence": "direct"
     },
@@ -1893,7 +2064,7 @@
       "target": "backend/engine.py::classify_query_complexity",
       "kind": "defines",
       "lines": [
-        1340
+        1438
       ],
       "evidence": "direct"
     },
@@ -1902,7 +2073,7 @@
       "target": "backend/engine.py::_load_current_policy_hashes",
       "kind": "defines",
       "lines": [
-        1397
+        1495
       ],
       "evidence": "direct"
     },
@@ -1911,7 +2082,7 @@
       "target": "backend/engine.py::_lookup_semantic_cache",
       "kind": "defines",
       "lines": [
-        1404
+        1502
       ],
       "evidence": "direct"
     },
@@ -1920,7 +2091,7 @@
       "target": "backend/engine.py::_calculate_stage_costs",
       "kind": "defines",
       "lines": [
-        1459
+        1557
       ],
       "evidence": "direct"
     },
@@ -1929,7 +2100,7 @@
       "target": "backend/engine.py::_prune_chunk_for_optimized",
       "kind": "defines",
       "lines": [
-        1554
+        1652
       ],
       "evidence": "direct"
     },
@@ -1938,7 +2109,7 @@
       "target": "backend/engine.py::_build_optimized_prompt",
       "kind": "defines",
       "lines": [
-        1571
+        1669
       ],
       "evidence": "direct"
     },
@@ -1947,7 +2118,7 @@
       "target": "backend/engine.py::_build_baseline_prompt",
       "kind": "defines",
       "lines": [
-        1600
+        1698
       ],
       "evidence": "direct"
     },
@@ -1956,7 +2127,7 @@
       "target": "backend/engine.py::_measure_baseline_prompt_tokens",
       "kind": "defines",
       "lines": [
-        1618
+        1716
       ],
       "evidence": "direct"
     },
@@ -1965,7 +2136,7 @@
       "target": "backend/engine.py::_record_cost_ledger",
       "kind": "defines",
       "lines": [
-        1639
+        1737
       ],
       "evidence": "direct"
     },
@@ -1974,7 +2145,7 @@
       "target": "backend/engine.py::_local_response",
       "kind": "defines",
       "lines": [
-        1689
+        1787
       ],
       "evidence": "direct"
     },
@@ -1983,7 +2154,7 @@
       "target": "backend/engine.py::answer_query",
       "kind": "defines",
       "lines": [
-        1735
+        1842
       ],
       "evidence": "direct"
     },
@@ -1992,7 +2163,7 @@
       "target": "backend/engine.py::run_dual_chat",
       "kind": "defines",
       "lines": [
-        2104
+        2223
       ],
       "evidence": "direct"
     },
@@ -2001,7 +2172,7 @@
       "target": "backend/engine.py::reset_session_or_all",
       "kind": "defines",
       "lines": [
-        2154
+        2273
       ],
       "evidence": "direct"
     },
@@ -2463,11 +2634,111 @@
       "evidence": "direct"
     },
     {
+      "source": "backend/understanding.py",
+      "target": "backend/config.py",
+      "kind": "imports",
+      "lines": [
+        14,
+        16
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::locations",
+      "kind": "defines",
+      "lines": [
+        64
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::_repair",
+      "kind": "defines",
+      "lines": [
+        70
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::_repair_place_phrases",
+      "kind": "defines",
+      "lines": [
+        96
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::normalize",
+      "kind": "defines",
+      "lines": [
+        123
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::normalize",
+      "target": "backend/understanding.py::normalize.replace",
+      "kind": "defines",
+      "lines": [
+        124
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::TravelQuery",
+      "kind": "defines",
+      "lines": [
+        135
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::expense_categories",
+      "kind": "defines",
+      "lines": [
+        155
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::_quantities",
+      "kind": "defines",
+      "lines": [
+        160
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::_comparison",
+      "kind": "defines",
+      "lines": [
+        170
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py",
+      "target": "backend/understanding.py::resolve",
+      "kind": "defines",
+      "lines": [
+        202
+      ],
+      "evidence": "direct"
+    },
+    {
       "source": "backend/engine.py::_parse_itinerary.get_leg",
       "target": "backend/engine.py::_extract_location_token",
       "kind": "calls",
       "lines": [
-        151
+        152
       ],
       "evidence": "direct"
     },
@@ -2476,13 +2747,13 @@
       "target": "backend/engine.py::_parse_itinerary.get_leg",
       "kind": "calls",
       "lines": [
-        156,
-        161,
-        173,
-        181,
-        194,
-        200,
-        212
+        157,
+        162,
+        174,
+        182,
+        195,
+        201,
+        213
       ],
       "evidence": "direct"
     },
@@ -2491,11 +2762,11 @@
       "target": "backend/engine.py::_trip_number",
       "kind": "calls",
       "lines": [
-        173,
-        185,
-        194,
-        201,
-        220
+        174,
+        186,
+        195,
+        202,
+        221
       ],
       "evidence": "direct"
     },
@@ -2504,7 +2775,7 @@
       "target": "backend/engine.py::_safe_eval_arithmetic._eval",
       "kind": "calls",
       "lines": [
-        407
+        408
       ],
       "evidence": "direct"
     },
@@ -2513,7 +2784,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        451
+        452
       ],
       "evidence": "direct"
     },
@@ -2522,7 +2793,7 @@
       "target": "backend/policy.py::section_number",
       "kind": "calls",
       "lines": [
-        463
+        464
       ],
       "evidence": "direct"
     },
@@ -2531,21 +2802,21 @@
       "target": "backend/engine.py::_load_policy_caps._find_num",
       "kind": "calls",
       "lines": [
-        464,
-        468,
-        471,
-        475,
-        478,
-        482,
-        485,
-        489,
-        492,
-        496,
-        499,
-        502,
-        505,
-        508,
-        511
+        465,
+        469,
+        472,
+        476,
+        479,
+        483,
+        486,
+        490,
+        493,
+        497,
+        500,
+        503,
+        506,
+        509,
+        512
       ],
       "evidence": "direct"
     },
@@ -2554,10 +2825,10 @@
       "target": "backend/engine.py::_fmt_inr",
       "kind": "calls",
       "lines": [
-        519,
-        521,
-        523,
-        524
+        520,
+        522,
+        524,
+        525
       ],
       "evidence": "direct"
     },
@@ -2566,7 +2837,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        532
+        533
       ],
       "evidence": "direct"
     },
@@ -2575,7 +2846,7 @@
       "target": "backend/policy.py::section_number",
       "kind": "calls",
       "lines": [
-        540
+        541
       ],
       "evidence": "direct"
     },
@@ -2584,7 +2855,7 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        556
+        557
       ],
       "evidence": "direct"
     },
@@ -2593,8 +2864,8 @@
       "target": "backend/engine.py::_itinerary_tier",
       "kind": "calls",
       "lines": [
-        561,
-        564
+        562,
+        565
       ],
       "evidence": "direct"
     },
@@ -2603,7 +2874,53 @@
       "target": "backend/engine.py::_extract_location_token",
       "kind": "calls",
       "lines": [
-        570
+        571
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_budget",
+      "target": "backend/engine.py::_itinerary_tier",
+      "kind": "calls",
+      "lines": [
+        590
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_budget",
+      "target": "backend/engine.py::_build_calc_sources",
+      "kind": "calls",
+      "lines": [
+        604
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_budget",
+      "target": "backend/policy.py::section_number",
+      "kind": "calls",
+      "lines": [
+        605
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_budget",
+      "target": "backend/engine.py::_published_rate",
+      "kind": "calls",
+      "lines": [
+        626
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_budget",
+      "target": "backend/engine.py::_fmt_inr",
+      "kind": "calls",
+      "lines": [
+        634,
+        645
       ],
       "evidence": "direct"
     },
@@ -2612,7 +2929,7 @@
       "target": "backend/engine.py::_itinerary_tier",
       "kind": "calls",
       "lines": [
-        577
+        674
       ],
       "evidence": "direct"
     },
@@ -2621,7 +2938,7 @@
       "target": "backend/policy.py::section_number",
       "kind": "calls",
       "lines": [
-        587
+        684
       ],
       "evidence": "direct"
     },
@@ -2630,7 +2947,16 @@
       "target": "backend/engine.py::_build_calc_sources",
       "kind": "calls",
       "lines": [
-        588
+        685
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_answer_itinerary",
+      "target": "backend/engine.py::_published_rate",
+      "kind": "calls",
+      "lines": [
+        721
       ],
       "evidence": "direct"
     },
@@ -2639,7 +2965,7 @@
       "target": "backend/engine.py::_load_policy_caps",
       "kind": "calls",
       "lines": [
-        709
+        802
       ],
       "evidence": "direct"
     },
@@ -2648,8 +2974,8 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        714,
-        792
+        807,
+        885
       ],
       "evidence": "direct"
     },
@@ -2658,11 +2984,11 @@
       "target": "backend/engine.py::_approval_tier_label",
       "kind": "calls",
       "lines": [
-        727,
-        760,
-        801,
-        819,
-        846
+        820,
+        853,
+        894,
+        912,
+        939
       ],
       "evidence": "direct"
     },
@@ -2671,19 +2997,19 @@
       "target": "backend/engine.py::_fmt_inr",
       "kind": "calls",
       "lines": [
-        730,
-        734,
-        739,
-        770,
-        777,
-        803,
-        821,
-        822,
-        848,
-        849,
-        850,
-        851,
-        863
+        823,
+        827,
+        832,
+        863,
+        870,
+        896,
+        914,
+        915,
+        941,
+        942,
+        943,
+        944,
+        956
       ],
       "evidence": "direct"
     },
@@ -2692,11 +3018,11 @@
       "target": "backend/engine.py::_build_calc_sources",
       "kind": "calls",
       "lines": [
-        746,
-        784,
-        814,
-        832,
-        860
+        839,
+        877,
+        907,
+        925,
+        953
       ],
       "evidence": "direct"
     },
@@ -2705,11 +3031,11 @@
       "target": "backend/engine.py::_fmt_usd",
       "kind": "calls",
       "lines": [
-        763,
-        767,
-        777,
-        803,
-        804
+        856,
+        860,
+        870,
+        896,
+        897
       ],
       "evidence": "direct"
     },
@@ -2718,7 +3044,7 @@
       "target": "backend/engine.py::_safe_eval_arithmetic",
       "kind": "calls",
       "lines": [
-        884
+        977
       ],
       "evidence": "direct"
     },
@@ -2727,7 +3053,7 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        910
+        1003
       ],
       "evidence": "direct"
     },
@@ -2736,7 +3062,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        929
+        1022
       ],
       "evidence": "direct"
     },
@@ -2745,7 +3071,7 @@
       "target": "backend/engine.py::init_engine_tables",
       "kind": "calls",
       "lines": [
-        930
+        1023
       ],
       "evidence": "direct"
     },
@@ -2754,7 +3080,7 @@
       "target": "backend/engine.py::_load_current_policy_hashes",
       "kind": "calls",
       "lines": [
-        931
+        1024
       ],
       "evidence": "direct"
     },
@@ -2763,7 +3089,7 @@
       "target": "backend/ingest.py::init_db",
       "kind": "calls",
       "lines": [
-        953
+        1046
       ],
       "evidence": "direct"
     },
@@ -2772,7 +3098,7 @@
       "target": "backend/engine.py::_is_quota_429_error",
       "kind": "calls",
       "lines": [
-        1041
+        1138
       ],
       "evidence": "direct"
     },
@@ -2781,7 +3107,7 @@
       "target": "backend/engine.py::_call_generate_with_timeout",
       "kind": "calls",
       "lines": [
-        1126
+        1223
       ],
       "evidence": "direct"
     },
@@ -2790,8 +3116,8 @@
       "target": "backend/engine.py::_estimate_tokens",
       "kind": "calls",
       "lines": [
-        1138,
-        1140
+        1235,
+        1237
       ],
       "evidence": "direct"
     },
@@ -2800,7 +3126,7 @@
       "target": "backend/engine.py::_is_quota_429_error",
       "kind": "calls",
       "lines": [
-        1145
+        1242
       ],
       "evidence": "direct"
     },
@@ -2809,38 +3135,34 @@
       "target": "backend/engine.py::_is_retryable_genai_error",
       "kind": "calls",
       "lines": [
-        1151
+        1248
       ],
       "evidence": "direct"
     },
     {
       "source": "backend/engine.py::_extract_city_tier",
-      "target": "backend/engine.py::_match_word_list",
+      "target": "backend/understanding.py::locations",
       "kind": "calls",
       "lines": [
-        1175,
-        1176,
-        1179,
-        1182,
-        1185
+        1272
       ],
-      "evidence": "direct"
+      "evidence": "inferred"
     },
     {
       "source": "backend/engine.py::_extract_location_token",
-      "target": "backend/engine.py::_match_word_list",
+      "target": "backend/understanding.py::locations",
       "kind": "calls",
       "lines": [
-        1222
+        1320
       ],
-      "evidence": "direct"
+      "evidence": "inferred"
     },
     {
       "source": "backend/engine.py::_embedding_query",
       "target": "backend/engine.py::_extract_location_token",
       "kind": "calls",
       "lines": [
-        1230
+        1325
       ],
       "evidence": "direct"
     },
@@ -2849,7 +3171,7 @@
       "target": "backend/engine.py::_match_word_list",
       "kind": "calls",
       "lines": [
-        1240
+        1335
       ],
       "evidence": "direct"
     },
@@ -2858,25 +3180,34 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        1264
+        1357
       ],
       "evidence": "direct"
     },
     {
       "source": "backend/engine.py::_extract_cache_signature",
-      "target": "backend/engine.py::_extract_location_token",
+      "target": "backend/understanding.py::locations",
       "kind": "calls",
       "lines": [
-        1265
+        1358
       ],
-      "evidence": "direct"
+      "evidence": "inferred"
+    },
+    {
+      "source": "backend/engine.py::_extract_cache_signature",
+      "target": "backend/understanding.py::expense_categories",
+      "kind": "calls",
+      "lines": [
+        1362
+      ],
+      "evidence": "inferred"
     },
     {
       "source": "backend/engine.py::_ensure_tables",
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        1275
+        1369
       ],
       "evidence": "direct"
     },
@@ -2885,7 +3216,7 @@
       "target": "backend/engine.py::init_engine_tables",
       "kind": "calls",
       "lines": [
-        1276
+        1370
       ],
       "evidence": "direct"
     },
@@ -2894,7 +3225,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        1300
+        1395
       ],
       "evidence": "direct"
     },
@@ -2903,7 +3234,7 @@
       "target": "backend/engine.py::_read_session_state",
       "kind": "calls",
       "lines": [
-        1306
+        1401
       ],
       "evidence": "direct"
     },
@@ -2912,7 +3243,7 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        1331
+        1429
       ],
       "evidence": "direct"
     },
@@ -2921,7 +3252,7 @@
       "target": "backend/engine.py::_extract_amount",
       "kind": "calls",
       "lines": [
-        1332
+        1430
       ],
       "evidence": "direct"
     },
@@ -2930,8 +3261,8 @@
       "target": "backend/engine.py::_extract_cache_signature",
       "kind": "calls",
       "lines": [
-        1422,
-        1435
+        1520,
+        1533
       ],
       "evidence": "direct"
     },
@@ -2940,7 +3271,7 @@
       "target": "backend/policy.py::section_number",
       "kind": "calls",
       "lines": [
-        1583
+        1681
       ],
       "evidence": "direct"
     },
@@ -2949,7 +3280,7 @@
       "target": "backend/engine.py::_prune_chunk_for_optimized",
       "kind": "calls",
       "lines": [
-        1583
+        1681
       ],
       "evidence": "direct"
     },
@@ -2958,7 +3289,7 @@
       "target": "backend/retrieval.py::hybrid_search",
       "kind": "calls",
       "lines": [
-        1626
+        1724
       ],
       "evidence": "direct"
     },
@@ -2967,7 +3298,7 @@
       "target": "backend/engine.py::_build_baseline_prompt",
       "kind": "calls",
       "lines": [
-        1635
+        1733
       ],
       "evidence": "direct"
     },
@@ -2976,7 +3307,7 @@
       "target": "backend/engine.py::_estimate_tokens",
       "kind": "calls",
       "lines": [
-        1636
+        1734
       ],
       "evidence": "direct"
     },
@@ -2985,7 +3316,7 @@
       "target": "backend/engine.py::check_security_guardrail",
       "kind": "calls",
       "lines": [
-        1693
+        1792
       ],
       "evidence": "direct"
     },
@@ -2994,7 +3325,25 @@
       "target": "backend/policy.py::unsupported_question",
       "kind": "calls",
       "lines": [
-        1699
+        1798
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_answer_budget",
+      "kind": "calls",
+      "lines": [
+        1805
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::_local_response",
+      "target": "backend/engine.py::_itinerary_tier",
+      "kind": "calls",
+      "lines": [
+        1806
       ],
       "evidence": "direct"
     },
@@ -3003,7 +3352,7 @@
       "target": "backend/engine.py::_parse_itinerary",
       "kind": "calls",
       "lines": [
-        1702
+        1809
       ],
       "evidence": "direct"
     },
@@ -3012,7 +3361,7 @@
       "target": "backend/engine.py::_resolve_itinerary_reply",
       "kind": "calls",
       "lines": [
-        1705
+        1812
       ],
       "evidence": "direct"
     },
@@ -3021,7 +3370,7 @@
       "target": "backend/engine.py::_answer_itinerary",
       "kind": "calls",
       "lines": [
-        1707
+        1814
       ],
       "evidence": "direct"
     },
@@ -3030,7 +3379,7 @@
       "target": "backend/engine.py::_check_clarification_needed",
       "kind": "calls",
       "lines": [
-        1720
+        1827
       ],
       "evidence": "direct"
     },
@@ -3039,7 +3388,7 @@
       "target": "backend/engine.py::_update_slot_state",
       "kind": "calls",
       "lines": [
-        1723
+        1830
       ],
       "evidence": "direct"
     },
@@ -3048,7 +3397,7 @@
       "target": "backend/engine.py::_try_python_calculator",
       "kind": "calls",
       "lines": [
-        1724
+        1831
       ],
       "evidence": "direct"
     },
@@ -3057,25 +3406,67 @@
       "target": "backend/engine.py::_ensure_tables",
       "kind": "calls",
       "lines": [
-        1752
+        1859
       ],
       "evidence": "direct"
     },
     {
       "source": "backend/engine.py::answer_query",
-      "target": "backend/engine.py::get_session_state",
+      "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        1754
+        1861,
+        1887,
+        1905,
+        1973,
+        2061,
+        2081,
+        2160
       ],
       "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::_read_session_state",
+      "kind": "calls",
+      "lines": [
+        1862
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/understanding.py::TravelQuery",
+      "kind": "calls",
+      "lines": [
+        1863
+      ],
+      "evidence": "inferred"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/engine.py::check_security_guardrail",
+      "kind": "calls",
+      "lines": [
+        1864
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/engine.py::answer_query",
+      "target": "backend/understanding.py::resolve",
+      "kind": "calls",
+      "lines": [
+        1865
+      ],
+      "evidence": "inferred"
     },
     {
       "source": "backend/engine.py::answer_query",
       "target": "backend/engine.py::_local_response",
       "kind": "calls",
       "lines": [
-        1755
+        1868
       ],
       "evidence": "direct"
     },
@@ -3084,10 +3475,11 @@
       "target": "backend/engine.py::_estimate_tokens",
       "kind": "calls",
       "lines": [
-        1758,
-        1762,
-        1807,
-        1948
+        1871,
+        1879,
+        1883,
+        1926,
+        2067
       ],
       "evidence": "direct"
     },
@@ -3096,24 +3488,10 @@
       "target": "backend/engine.py::_calculate_stage_costs",
       "kind": "calls",
       "lines": [
-        1759,
-        1842,
-        1950,
-        2029
-      ],
-      "evidence": "direct"
-    },
-    {
-      "source": "backend/engine.py::answer_query",
-      "target": "backend/ingest.py::get_connection",
-      "kind": "calls",
-      "lines": [
-        1766,
-        1784,
-        1854,
-        1942,
-        1962,
-        2041
+        1880,
+        1961,
+        2069,
+        2148
       ],
       "evidence": "direct"
     },
@@ -3122,10 +3500,10 @@
       "target": "backend/engine.py::_save_session_state",
       "kind": "calls",
       "lines": [
-        1769,
-        1864,
-        1966,
-        2045
+        1890,
+        1983,
+        2085,
+        2164
       ],
       "evidence": "direct"
     },
@@ -3134,10 +3512,10 @@
       "target": "backend/engine.py::_record_cost_ledger",
       "kind": "calls",
       "lines": [
-        1770,
-        1865,
-        1967,
-        2064
+        1891,
+        1984,
+        2086,
+        2183
       ],
       "evidence": "direct"
     },
@@ -3146,16 +3524,7 @@
       "target": "backend/engine.py::_load_current_policy_hashes",
       "kind": "calls",
       "lines": [
-        1785
-      ],
-      "evidence": "direct"
-    },
-    {
-      "source": "backend/engine.py::answer_query",
-      "target": "backend/engine.py::_match_word_list",
-      "kind": "calls",
-      "lines": [
-        1795
+        1906
       ],
       "evidence": "direct"
     },
@@ -3164,7 +3533,7 @@
       "target": "backend/ingest.py::get_genai_client",
       "kind": "calls",
       "lines": [
-        1802
+        1921
       ],
       "evidence": "direct"
     },
@@ -3173,7 +3542,7 @@
       "target": "backend/ingest.py::get_secondary_genai_client",
       "kind": "calls",
       "lines": [
-        1804
+        1923
       ],
       "evidence": "direct"
     },
@@ -3182,7 +3551,7 @@
       "target": "backend/engine.py::_embedding_query",
       "kind": "calls",
       "lines": [
-        1806
+        1925
       ],
       "evidence": "direct"
     },
@@ -3191,8 +3560,8 @@
       "target": "backend/ingest.py::embed_text",
       "kind": "calls",
       "lines": [
-        1809,
-        1812
+        1928,
+        1931
       ],
       "evidence": "direct"
     },
@@ -3201,7 +3570,7 @@
       "target": "backend/engine.py::_is_quota_429_error",
       "kind": "calls",
       "lines": [
-        1811
+        1930
       ],
       "evidence": "direct"
     },
@@ -3210,8 +3579,8 @@
       "target": "backend/retrieval.py::hybrid_search",
       "kind": "calls",
       "lines": [
-        1817,
-        1915
+        1936,
+        2034
       ],
       "evidence": "direct"
     },
@@ -3220,7 +3589,7 @@
       "target": "backend/engine.py::_build_baseline_prompt",
       "kind": "calls",
       "lines": [
-        1827
+        1946
       ],
       "evidence": "direct"
     },
@@ -3229,8 +3598,8 @@
       "target": "backend/engine.py::_generate_with_retry_and_fallback",
       "kind": "calls",
       "lines": [
-        1830,
-        2009
+        1949,
+        2128
       ],
       "evidence": "direct"
     },
@@ -3239,8 +3608,8 @@
       "target": "backend/engine.py::_update_slot_state",
       "kind": "calls",
       "lines": [
-        1841,
-        1930
+        1960,
+        2049
       ],
       "evidence": "direct"
     },
@@ -3249,7 +3618,7 @@
       "target": "backend/engine.py::classify_query_complexity",
       "kind": "calls",
       "lines": [
-        1905
+        2024
       ],
       "evidence": "direct"
     },
@@ -3258,7 +3627,7 @@
       "target": "backend/engine.py::_extract_city_tier",
       "kind": "calls",
       "lines": [
-        1906
+        2025
       ],
       "evidence": "direct"
     },
@@ -3267,7 +3636,7 @@
       "target": "backend/policy.py::policy_sections",
       "kind": "calls",
       "lines": [
-        1908
+        2027
       ],
       "evidence": "direct"
     },
@@ -3276,7 +3645,7 @@
       "target": "backend/engine.py::_extract_amount",
       "kind": "calls",
       "lines": [
-        1913
+        2032
       ],
       "evidence": "direct"
     },
@@ -3285,7 +3654,7 @@
       "target": "backend/policy.py::section_number",
       "kind": "calls",
       "lines": [
-        1925
+        2044
       ],
       "evidence": "direct"
     },
@@ -3294,7 +3663,7 @@
       "target": "backend/policy.py::domestic_breakdown",
       "kind": "calls",
       "lines": [
-        1933
+        2052
       ],
       "evidence": "direct"
     },
@@ -3303,7 +3672,7 @@
       "target": "backend/engine.py::_load_policy_caps",
       "kind": "calls",
       "lines": [
-        1933
+        2052
       ],
       "evidence": "direct"
     },
@@ -3312,7 +3681,7 @@
       "target": "backend/engine.py::_measure_baseline_prompt_tokens",
       "kind": "calls",
       "lines": [
-        1938
+        2057
       ],
       "evidence": "direct"
     },
@@ -3321,7 +3690,7 @@
       "target": "backend/engine.py::_lookup_semantic_cache",
       "kind": "calls",
       "lines": [
-        1943
+        2062
       ],
       "evidence": "direct"
     },
@@ -3330,7 +3699,7 @@
       "target": "backend/engine.py::_build_optimized_prompt",
       "kind": "calls",
       "lines": [
-        2006
+        2125
       ],
       "evidence": "direct"
     },
@@ -3339,7 +3708,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        2112
+        2231
       ],
       "evidence": "direct"
     },
@@ -3348,7 +3717,7 @@
       "target": "backend/engine.py::init_engine_tables",
       "kind": "calls",
       "lines": [
-        2113
+        2232
       ],
       "evidence": "direct"
     },
@@ -3357,8 +3726,8 @@
       "target": "backend/engine.py::answer_query",
       "kind": "dispatches",
       "lines": [
-        2115,
-        2124
+        2234,
+        2243
       ],
       "evidence": "direct"
     },
@@ -3367,7 +3736,7 @@
       "target": "backend/ingest.py::get_connection",
       "kind": "calls",
       "lines": [
-        2165
+        2284
       ],
       "evidence": "direct"
     },
@@ -3376,7 +3745,7 @@
       "target": "backend/engine.py::init_engine_tables",
       "kind": "calls",
       "lines": [
-        2166
+        2285
       ],
       "evidence": "direct"
     },
@@ -3385,7 +3754,7 @@
       "target": "backend/engine.py::get_session_state",
       "kind": "calls",
       "lines": [
-        2191
+        2310
       ],
       "evidence": "direct"
     },
@@ -3394,7 +3763,7 @@
       "target": "sqlite::chunks",
       "kind": "reads",
       "lines": [
-        452
+        453
       ],
       "evidence": "direct"
     },
@@ -3403,7 +3772,7 @@
       "target": "sqlite::chunks",
       "kind": "reads",
       "lines": [
-        534
+        535
       ],
       "evidence": "direct"
     },
@@ -3412,7 +3781,7 @@
       "target": "sqlite::semantic_cache",
       "kind": "reads",
       "lines": [
-        932
+        1025
       ],
       "evidence": "direct"
     },
@@ -3421,7 +3790,7 @@
       "target": "sqlite::semantic_cache",
       "kind": "writes",
       "lines": [
-        946
+        1039
       ],
       "evidence": "direct"
     },
@@ -3430,7 +3799,8 @@
       "target": "sqlite::session_state",
       "kind": "writes",
       "lines": [
-        967
+        1062,
+        1064
       ],
       "evidence": "direct"
     },
@@ -3439,7 +3809,7 @@
       "target": "sqlite::session_state",
       "kind": "reads",
       "lines": [
-        1281
+        1375
       ],
       "evidence": "direct"
     },
@@ -3448,7 +3818,7 @@
       "target": "sqlite::session_state",
       "kind": "writes",
       "lines": [
-        1313
+        1409
       ],
       "evidence": "direct"
     },
@@ -3457,7 +3827,7 @@
       "target": "sqlite::chunks",
       "kind": "reads",
       "lines": [
-        1400
+        1498
       ],
       "evidence": "direct"
     },
@@ -3466,7 +3836,7 @@
       "target": "sqlite::semantic_cache",
       "kind": "reads",
       "lines": [
-        1413
+        1511
       ],
       "evidence": "direct"
     },
@@ -3475,7 +3845,7 @@
       "target": "sqlite::cost_ledger",
       "kind": "writes",
       "lines": [
-        1654
+        1752
       ],
       "evidence": "direct"
     },
@@ -3484,7 +3854,7 @@
       "target": "sqlite::chat_history",
       "kind": "reads",
       "lines": [
-        1787
+        1908
       ],
       "evidence": "direct"
     },
@@ -3493,8 +3863,8 @@
       "target": "sqlite::chat_history",
       "kind": "writes",
       "lines": [
-        1857,
-        1861
+        1976,
+        1980
       ],
       "evidence": "direct"
     },
@@ -3503,9 +3873,9 @@
       "target": "sqlite::semantic_cache",
       "kind": "writes",
       "lines": [
-        1965,
-        2044,
-        2048
+        2084,
+        2163,
+        2167
       ],
       "evidence": "direct"
     },
@@ -3514,7 +3884,7 @@
       "target": "sqlite::cost_ledger",
       "kind": "writes",
       "lines": [
-        2169
+        2288
       ],
       "evidence": "direct"
     },
@@ -3523,8 +3893,8 @@
       "target": "sqlite::semantic_cache",
       "kind": "writes",
       "lines": [
-        2170,
-        2183
+        2289,
+        2302
       ],
       "evidence": "direct"
     },
@@ -3533,8 +3903,8 @@
       "target": "sqlite::session_state",
       "kind": "writes",
       "lines": [
-        2171,
-        2175
+        2290,
+        2294
       ],
       "evidence": "direct"
     },
@@ -3543,8 +3913,8 @@
       "target": "sqlite::chat_history",
       "kind": "writes",
       "lines": [
-        2172,
-        2179
+        2291,
+        2298
       ],
       "evidence": "direct"
     },
@@ -3995,6 +4365,107 @@
       "kind": "reads",
       "lines": [
         127
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::_repair_place_phrases",
+      "target": "backend/understanding.py::_repair",
+      "kind": "calls",
+      "lines": [
+        113
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::normalize.replace",
+      "target": "backend/understanding.py::_repair",
+      "kind": "calls",
+      "lines": [
+        126
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::normalize",
+      "target": "backend/understanding.py::_repair_place_phrases",
+      "kind": "calls",
+      "lines": [
+        129
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::_comparison",
+      "target": "backend/understanding.py::TravelQuery",
+      "kind": "calls",
+      "lines": [
+        193,
+        198,
+        199
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::normalize",
+      "kind": "calls",
+      "lines": [
+        204
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::locations",
+      "kind": "calls",
+      "lines": [
+        206
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::expense_categories",
+      "kind": "calls",
+      "lines": [
+        209
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::_quantities",
+      "kind": "calls",
+      "lines": [
+        212
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::TravelQuery",
+      "kind": "calls",
+      "lines": [
+        220,
+        223,
+        229,
+        238,
+        241,
+        243,
+        285,
+        286,
+        291
+      ],
+      "evidence": "direct"
+    },
+    {
+      "source": "backend/understanding.py::resolve",
+      "target": "backend/understanding.py::_comparison",
+      "kind": "calls",
+      "lines": [
+        266,
+        281
       ],
       "evidence": "direct"
     },
@@ -4857,11 +5328,11 @@
   ],
   "groups": [
     "Query engine",
-    "Chat dashboard",
-    "Policy ingestion",
     "Travel itineraries",
-    "Policy calculator",
+    "Chat dashboard",
     "API routes",
-    "Policy rules"
+    "Understanding",
+    "Policy rules",
+    "Config"
   ]
 }

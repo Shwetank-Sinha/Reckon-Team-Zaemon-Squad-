@@ -114,7 +114,8 @@ The runner scores the actual top-k ranking against required subsections, then ch
 | `POST` | `/api/chat` | Query in `optimized` or `baseline` mode |
 | `POST` | `/api/chat/dual` | Run Baseline and RECKON concurrently side-by-side |
 | `GET` | `/api/ledger` | Signed-in employee's recent turns and aggregate 8-stage INR cost summary |
-| `POST` | `/api/reset` | Reset own session. Global reset or cache clearing requires authority access |
+| `POST` | `/api/reset` | Clear the current chat. Global reset or shared cache clearing requires authority access |
+| `POST` | `/api/reset/mine` | **Reset data** clears the signed-in employee's cached answers across sessions. Set `include_history` to `true` to also clear their chat context, history and FinOps ledger. Supervisor records are retained. |
 | `POST` | `/api/policies/upload` | Authority only. Upload updated Markdown policies and evict stale cache |
 | `GET` | `/authority` | Local authority inbox and review controls |
 

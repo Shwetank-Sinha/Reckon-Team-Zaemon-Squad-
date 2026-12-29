@@ -49,6 +49,12 @@ def dashboard(request: Request):
     return FileResponse(WEB / "inbox.html")
 
 
+@router.get("/showcase")
+def showcase():
+    """Project hub with links to the employee and supervisor experiences."""
+    return FileResponse(WEB / "showcase.html")
+
+
 @router.get("/login/{role}")
 def login_form(role: Role):
     return FileResponse(WEB / "login.html")
@@ -100,11 +106,37 @@ def logout(role: Role, request: Request, response: Response):
     return {"ok": True}
 
 
+def inbox_start(db, user):
+    row = db.execute("SELECT through_id FROM inbox_resets WHERE owner=?", (user["owner"],)).fetchone()
+    return row[0] if row else 0
+
+
+class InboxReset(BaseModel):
+    action: Literal["reset", "restore"]
+    through: int = Field(ge=0, le=2**63 - 1)
+
+
+@router.post("/authority/reset")
+def reset_inbox(change: InboxReset, user=Depends(admin)):
+    with store.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if change.action == "restore":
+            db.execute("DELETE FROM inbox_resets WHERE owner=?", (user["owner"],))
+        else:
+            # Keep activity that arrived while the confirmation dialog was open.
+            latest = db.execute("SELECT coalesce(max(id),0) FROM turns").fetchone()[0]
+            if change.through > latest or change.through < inbox_start(db, user):
+                raise HTTPException(409, "Dashboard changed. Refresh and try again.")
+            db.execute("INSERT OR REPLACE INTO inbox_resets(owner,through_id) VALUES (?,?)",
+                       (user["owner"], change.through))
+    return {"ok": True}
+
+
 @router.get("/authority/feed")
 def feed(request: Request, view: Literal["all", "unread", "blocked", "suspected"] = "all",
          search: str = "", status: Literal["", "open", "acknowledged", "resolved"] = "",
          start: int = 0, end: int = 0, before: int = 0, since: int = -1, user=Depends(admin)):
-    where = ["1=1"]
+    where = ["turns.id>:through"]
     args = {"reviewer": user["name"], "start": start, "end": end, "before": before,
             "search": search.strip(), "status": status, "view": view, "since": since}
     if search.strip():
@@ -117,6 +149,7 @@ def feed(request: Request, view: Literal["all", "unread", "blocked", "suspected"
                  WHERE """ + " AND ".join(where)
     with store.connect() as db:
         db.execute("BEGIN")
+        args["through"] = inbox_start(db, user)
         counts = db.execute("""SELECT count(*) AS total, count(*) FILTER(WHERE seen.turn IS NULL) AS unread,
                                count(*) FILTER(WHERE severity='blocked') AS blocked,
                                count(*) FILTER(WHERE severity='suspected') AS suspected""" + source, args).fetchone()
@@ -133,15 +166,16 @@ def feed(request: Request, view: Literal["all", "unread", "blocked", "suspected"
         changes = []
         if since >= 0:
             changes = [dict(row) for row in db.execute(
-                "SELECT severity,count(*) AS n FROM turns WHERE id>:since GROUP BY severity", args)]
+                """SELECT severity,count(*) AS n,max(id) AS latest FROM turns
+                   WHERE id>max(:since,:through) GROUP BY severity""", args)]
         revision = db.execute("SELECT coalesce(max(id),0) FROM reviews").fetchone()[0]
     return dict(name=user["name"], counts=dict(counts), items=[dict(r) for r in rows[:40]],
                 more=len(rows)>40, latest=latest, changes=changes, revision=revision,
-                offline=request.app.state.offline)
+                through=args["through"], offline=request.app.state.offline)
 
 
-def get_turn(db, turn):
-    row = db.execute("SELECT * FROM turns WHERE id=?", (turn,)).fetchone()
+def get_turn(db, turn, through):
+    row = db.execute("SELECT * FROM turns WHERE id=? AND id>?", (turn, through)).fetchone()
     if not row:
         raise HTTPException(404, "Message unavailable.")
     return row
@@ -150,7 +184,9 @@ def get_turn(db, turn):
 @router.get("/authority/turn/{turn}")
 def detail(turn: int, user=Depends(admin)):
     with store.connect() as db:
-        item = dict(get_turn(db, turn))
+        db.execute("BEGIN")
+        through = inbox_start(db, user)
+        item = dict(get_turn(db, turn, through))
         for key in ("replies", "evidence"):
             item[key] = json.loads(item[key])
         item["seen"] = bool(db.execute("SELECT 1 FROM seen WHERE reviewer=? AND turn=?",
@@ -158,8 +194,8 @@ def detail(turn: int, user=Depends(admin)):
         item["reviews"] = [dict(row) for row in db.execute(
             "SELECT * FROM reviews WHERE turn=? ORDER BY id", (turn,))]
         for direction, op, order in (("previous", "<", "DESC"), ("next", ">", "ASC")):
-            adjacent = db.execute(f"SELECT id FROM turns WHERE thread=? AND id{op}? ORDER BY id {order} LIMIT 1",
-                                  (item["thread"], turn)).fetchone()
+            adjacent = db.execute(f"""SELECT id FROM turns WHERE thread=? AND id>? AND id{op}?
+                                      ORDER BY id {order} LIMIT 1""", (item["thread"], through, turn)).fetchone()
             item[direction] = adjacent[0] if adjacent else None
         del item["thread"]
     return item
@@ -174,7 +210,7 @@ class Review(BaseModel):
 def update(turn: int, review: Review, user=Depends(admin)):
     with store.connect() as db:
         db.execute("BEGIN IMMEDIATE")
-        item = get_turn(db, turn)
+        item = get_turn(db, turn, inbox_start(db, user))
         db.execute("INSERT OR IGNORE INTO seen VALUES (?,?)", (user["name"], turn))
         if review.status != "read":
             note = review.note.strip()

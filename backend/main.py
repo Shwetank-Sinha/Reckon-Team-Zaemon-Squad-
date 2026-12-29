@@ -20,6 +20,7 @@ try:
         check_security_guardrail,
         init_engine_tables,
         invalidate_stale_cache,
+        reset_employee_data,
         reset_session_or_all,
         run_dual_chat,
     )
@@ -31,6 +32,7 @@ except ImportError:
         check_security_guardrail,
         init_engine_tables,
         invalidate_stale_cache,
+        reset_employee_data,
         reset_session_or_all,
         run_dual_chat,
     )
@@ -103,6 +105,10 @@ class ResetRequest(BaseModel):
     clear_cache: bool = False
 
 
+class EmployeeResetRequest(BaseModel):
+    include_history: bool = False
+
+
 class PolicyUploadRequest(BaseModel):
     content: str = Field(min_length=1)
     filename: str = Field(default="policies.md", min_length=1)
@@ -169,7 +175,7 @@ def _raise_http_for_engine_error(exc: Exception) -> None:
 def serve_index(request: Request) -> Response:
     """Serve the single-page RECKON UI."""
     if not routes.account(request, "employee"):
-        return RedirectResponse("/login/employee")
+        return RedirectResponse("/showcase")
     return FileResponse(
         STATIC_DIR / "index.html",
         headers={"Cache-Control": "no-store, max-age=0"},
@@ -349,6 +355,12 @@ def get_ledger(limit: int = 20, user=Depends(routes.employee)) -> dict[str, Any]
             "overall_savings_pct": dual_savings_pct,
         },
     }
+
+
+@app.post("/api/reset/mine")
+def reset_mine(req: EmployeeResetRequest, user=Depends(routes.employee)) -> dict[str, int]:
+    removed = reset_employee_data(user["owner"], include_history=req.include_history, db_path=DB_PATH)
+    return {"cleared_entries": removed}
 
 
 @app.post("/api/reset")

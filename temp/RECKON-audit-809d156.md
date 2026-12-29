@@ -508,6 +508,11 @@ All 58 offline tests passed, including joined and spaced variants, the “amrica
 
 Saved the user-supplied primary Gemini credential in the ignored local `.env` file. A model-list request authenticated successfully. This checks API authentication. Generation and billing were not measured.
 
+
+### Primary and secondary Gemini credentials ? 28 December 2026
+
+Configured the new user-supplied key as primary and retained the previous primary as the secondary fallback in the ignored local `.env`. The new primary authenticated with a model-list request. Generation and failover were not exercised in this check.
+
 ### Follow-up · 28 December 2026 · Local employee isolation and authority review
 
 The previous shared browser identity, unrestricted ledger, policy upload and reset routes made cross-employee review unsafe. The web app now requires separate local roles. It scopes sessions, cost queries and semantic cache reuse to individual employee accounts. Shared cache clearing, global reset and uploads require authority access. Legacy rows lack reliable owners and are excluded from employee views and the new review inbox.
@@ -521,3 +526,84 @@ Remaining risks include plaintext local transcripts, no automatic retention cuto
 The local demo exposed a shared password in JavaScript and displayed invented chats and warnings. The offline server now starts without accounts or messages and persists authenticated activity in separate local SQLite files. The first local user to complete loopback setup owns the authority account. The setup transaction prevents a second browser registration. Employee creation requires an authenticated reviewer. The previous temporary demo data is excluded. The offline path uses current policy excerpts instead of the evaluation provider.
 
 All 63 tests passed offline, including first setup, denied registration, empty history, account persistence and local hotel retrieval. Chromium verified one real HTTP submission from a test employee produced one blocked entry with two refusals in an isolated database. No external browser requests were observed. Local setup assumes a trusted host. Lexical matches can omit relevant rules, and the prior transcript storage risks remain. No live provider measurements were taken.
+
+### Follow-up · 28 December 2026 · Glass interface and mobile transitions
+
+Browser inspection found that the mobile metric gauges clipped at their lower edges and that long answers scrolled the latest question out of view. The gauges now sit inside the card grid and long responses keep the latest question in view. The reviewer can switch messages without an intermediate loading screen.
+
+Offline Chromium checks covered rapid filtering, review acknowledgement, mobile navigation, reduced motion and the employee selectors. No horizontal page overflow was detected at 320, 390, 768 or 1120 pixels. Desktop inspection also covered 1440 pixels. The session used disposable accounts and made no external browser requests. Device frame rates, touch behavior on physical phones and Safari rendering remain unverified.
+
+### Follow-up · 28 December 2026 · Review queue and chat usability
+
+The redesign replaces the gauges with filtered counts and separates the message queue from the selected conversation. Inspection found that mobile confirmations could cover review controls and that a nonzero savings estimate could display as zero. Confirmations now clear when opening a message, appear away from the review buttons and expire sooner. Small cost values get additional precision.
+
+Offline Chromium checks used temporary databases and synthetic accounts. A blocked dual response appeared as one inbox entry with both replies. A reviewer saved a note and read it back in the mobile view. The employee could clear the chat and use the suggestions again. Browser requests stayed local. No horizontal page overflow was detected at 320, 390, 768 or 1120 pixels. Desktop inspection covered 1440 pixels. Safari and physical touch devices remain untested. The cost display is an estimate. No live provider charges were measured.
+
+### Follow-up · 28 December 2026 · Glass rendering and motion
+
+Restored the original page structure. The authority page blocked a data URL during initial refraction testing. An SVG image reference also produced straight stripes on a diagnostic background. An SVG filter now calculates the displacement directly, with no changes to the content security policy. A striped background test in Chromium showed bending near the edges and straight stripes through the center.
+
+Offline checks with disposable accounts covered fast filter switches, employee mode changes, saving and reopening a review, reduced motion and reduced transparency. Rendering cost on physical devices and fallback rendering in Safari and Firefox remain unverified. No live model or billing tests were run.
+
+### Follow-up · 28 December 2026 · Offline demo access
+
+One local authority account and one local employee account temporarily share a weak password. Anyone with the employee credentials and authority ID can read the review inbox. Existing sessions were revoked and both role pages returned HTTP 200 after fresh sign-ins. Use fictional data only and rotate both passwords to distinct strong values before sharing access or using real chats.
+
+### Follow-up · 28 December 2026 · Dark mode
+
+Verified the shared appearance switch in offline Chromium with disposable accounts. The theme followed changes to the system setting before manual selection, persisted after reload and synchronized between the employee and authority tabs. Checked a blocked response, the saved review note, mobile layouts down to 320 pixels, reduced motion and solid surfaces under reduced transparency. No external browser requests or live provider measurements were made. Physical phones and other browser engines remain unverified.
+
+### Follow-up · 28 December 2026 · Unrelated offline excerpts
+
+Reproduced a hotel duration follow-up returning a cap-overrun example in Baseline. The same extractor also selected an unrelated GST example and matched a laptop question to travel rules. The offline server now keeps separate context for each comparison lane, uses policy-based calculations for supported follow-ups and narrows evidence to matching clauses. An unsupported laptop query returned no citations. Old broad excerpts are excluded from the new local cache key.
+
+All 67 tests passed, including four new offline regression tests. Chromium verified the two destinations, hotel totals, meal-day follow-up and audit counts with temporary data. Zero generation tokens are expected on this server. Its ledger is an estimate. The local rules still depend on policy headings and recognizable wording. Complex or unfamiliar requests may need clarification or HR review. Gemini answer quality and provider charges were not tested.
+
+### Follow-up · 28 December 2026 · Gemini-only operation
+
+Port 3358 is running in Gemini mode and port 3360 was stopped. Both requested local demo identities authenticated against the Gemini app. Routine messages no longer create notification banners or desktop alerts. Blocked attempts and suspected breaches remain reviewable alerts. Five dashboard tests and a JavaScript notification check passed. Notifications depend on an open authority page and browser permission. The existing weak shared demo password risk remains. Gemini generation quality was not remeasured.
+
+
+### Follow-up ? 28 December 2026 ? Loading feedback
+
+Chromium verified both labeled pending indicators, disabled animation under reduced motion, removal after a simulated response error and no horizontal overflow at 320 pixels. Blue accents and black glass were visually inspected. The existing dual endpoint provides no separate progress events for each provider. The indicators remain active together until the combined response arrives. Physical AMOLED display appearance remains unverified.
+
+### Follow-up · 29 December 2026 · Original employee workspace
+
+Restored the screenshot-like top toolbar and split employee chat/ledger workspace with a compact flat light theme. Dark mode remains black with blue accents. Kept the Gemini-only answer path, guardrail-only alert triggers and labeled morphing loading indicators. HTTP GET to the running Gemini app on port 3358 returned 200. No provider request or automated tests were run; visual validation on this pass was not performed in a browser.
+
+### Follow-up · 29 December 2026 · Exact reference styling
+
+Matched the employee page to the user's specified reference file's compact toolbar, 48/52 split, original typography, panels, labels, table and empty state. The theme switch, sign-out, role-aware chat behavior and mode-specific loading animation remain available. Port 3358 returned HTTP 200 for both the page and stylesheet. No browser screenshot, automated suite or provider request was run in this pass.
+
+### Follow-up · 29 December 2026 · One-step visual revert
+
+Undid the immediately preceding reference stylesheet and markup pass as requested. Restored the prior employee workspace styling and markup while keeping the theme switch, employee sign-out and morphing request loader. No runtime or provider behavior was changed. The server remained active; no new browser or model request was made.
+
+### Follow-up · 29 December 2026 · Employee and supervisor project hub
+
+Added a local project showcase at `/showcase`, now shown at `/` to visitors without an employee session. It links to employee sign-in and the supervisor dashboard; role-specific sign-in and access controls remain intact. The existing dashboard records employee turns and alerts only on blocked or suspected guardrail breaches. Supervisor conversation view remains limited to the employee prompt and model replies with review metadata. The Gemini server restarted on port 3358 and reported offline=false. Hub, stylesheet and login pages returned HTTP 200. Port 3360 was not started. No Gemini generation call was made.
+
+### Follow-up · 29 December 2026 · Landing page
+
+An earlier narrow preview clipped the navigation. The simplified showcase removes the repeated navigation and overview panel, uses one column on narrow screens and stacks the links on phones. Mobile rendering of the revised layout remains unverified. No model requests or cost measurements were made.
+
+### Follow-up · 29 December 2026 · Showcase video
+
+The public showcase now displays the supplied prerecorded demo and uses its colors behind the landing page. The clip includes simulated offline results. These are not live Gemini measurements. The web copy omits audio and uses a still poster when autoplay is unavailable. Browser playback, mobile layout and the loop transition remain unverified.
+
+### Follow-up · 29 December 2026 · Employee cache reset
+
+The existing shared cache reset deletes entries for all owners and requires supervisor access. The new employee reset takes its owner from the signed-in session. SQL predicates restrict cache and optional history deletion to that owner. The supervisor audit database stays separate. The Gemini server restarted on port 3358. The reset and account isolation were not exercised. Requests still running in another tab can write new entries after a reset.
+
+### Follow-up · 29 December 2026 · Total after a multi-city lookup
+
+The employee transcript showed RECKON returning an unsupported-policy answer after listing Kolkata and Sydney rates. Code inspection found the calculator discarded legs when no clarification was pending, and the reply handler only recognized a missing destination. The optimized path now keeps the trip after a rate lookup and handles total requests and count updates. A days-only trip requires hotel nights before a hotel total can be calculated. Mixed-currency estimates use the policy benchmark.
+
+Startup completed on port 3358. The reported thread was not replayed and no Gemini request was made. Remaining checks include separate count replies, switching topics and clearing the thread. Previously discarded trip details are not reconstructed from the ledger.
+
+### Follow-up · 29 December 2026 · Supervisor reset
+
+The supervisor dashboard now supports a reversible reset scoped to the signed-in account. Earlier open flags can be hidden from that supervisor. The confirmation warns about this and **Restore history** reveals them again. The route changes only the account's inbox marker. Other reviewers retain access to the shared audit records, and new messages after the dialog opened remain eligible for alerts.
+
+Confirmed Gemini server startup on port 3358 and checked dashboard JavaScript syntax. No live reset or provider request was made. Cross-account visibility, concurrent arrivals and restore behavior still need runtime verification.

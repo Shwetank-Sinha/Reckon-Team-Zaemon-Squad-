@@ -1,4 +1,4 @@
-- **Live App:** https://reckon-team-zaemon-squad.vercel.app/
+- **Live App:** https://reckon-team-zaemon-squad.vercel.app/showcase
 - **Optimisation write-up:** https://drive.google.com/file/d/156UAHzGZidcucduhNKJMgzTY1myC1Wu6/view?usp=sharing
 - **Quality report:** https://drive.google.com/file/d/1WyYbohJvb1AZMkSRZmCiq-mPbodXRTxO/view?usp=sharing
 - **RECKON code graph:** https://reckon-knowledge-graph.vercel.app/

@@ -635,3 +635,5 @@ The local demo sign-in now accepts any credentials on loopback and labels this i
 
 Added a Vercel ASGI entrypoint and deployment routes. The landing page links directly to the public user and supervisor dashboards. Public mode is enabled only by Vercel or `RECKON_PUBLIC_ACCESS=1`; it uses named shared demo scopes and does not expose real account credentials. Local protected mode remains available by default. Local route/import verification passed; live Vercel deployment, Gemini generation, persistence across serverless instances and public traffic limits remain unverified. This mode is suitable only for fictional demo data.
 
+The user approved deployment on 29 December 2026. Vercel production and temporary deployment commands both returned `login_required` because no Vercel credentials were available. The repository remains pushed to GitHub; no live Vercel URL or hosted runtime measurement is available until an account login or `VERCEL_TOKEN` is supplied.
+

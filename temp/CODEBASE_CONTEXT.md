@@ -4,6 +4,8 @@
 
 `api/index.py` imports `backend.main:app` for Vercel's Python runtime. `vercel.json` routes all paths to that entrypoint and enables `RECKON_PUBLIC_ACCESS=1`. In public mode, `authority_dashboard.routes` supplies stable demo identities and redirects login URLs directly to `/` or `/authority`; the landing page at `/showcase` links to both dashboards. Local mode still uses the SQLite account/session flow unless the same environment variable is explicitly enabled.
 
+The deployment configuration is committed and pushed, but the Vercel CLI is not authenticated in this workspace. A production or temporary URL therefore does not yet exist from this session.
+
 This tracked reference describes the current working tree. See [engineering decisions](DECISIONS.md) for rationale and measured results, the [audit](RECKON-audit-809d156.md) for open findings and [AGENTS.md](../AGENTS.md) for when to update these records.
 
 ## Hackathon scope and evidence

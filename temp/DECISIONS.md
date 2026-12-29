@@ -4,6 +4,8 @@
 
 The public deployment now uses `api/index.py` and `vercel.json` to expose the FastAPI app on Vercel. When `RECKON_PUBLIC_ACCESS=1` or `VERCEL` is present, `/` opens the user dashboard, `/authority` opens the supervisor dashboard, and `/login/{role}` redirects to the corresponding public page. Anonymous demo requests use explicit `public-employee` and `public-admin` scopes for ledger, cache and review queries. Local account protection remains the default outside that mode. Verification is limited to local import and route tests; a live Vercel URL and provider billing were not measured.
 
+Vercel CLI production and temporary deployment attempts were made after user approval but stopped because no Vercel credentials are configured in this workspace. No public deployment measurement is claimed.
+
 This document records the architecture trade-offs, cost-metering design, chronological visual bug fixes, and verified benchmark metrics for **RECKON** (Galent AI Problem Statement 01 — Cost-Efficient HR Reimbursement RAG Assistant).
 
 ---

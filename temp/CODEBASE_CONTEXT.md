@@ -1,5 +1,9 @@
 # RECKON Codebase Context
 
+### Public deployment
+
+`api/index.py` imports `backend.main:app` for Vercel's Python runtime. `vercel.json` routes all paths to that entrypoint and enables `RECKON_PUBLIC_ACCESS=1`. In public mode, `authority_dashboard.routes` supplies stable demo identities and redirects login URLs directly to `/` or `/authority`; the landing page at `/showcase` links to both dashboards. Local mode still uses the SQLite account/session flow unless the same environment variable is explicitly enabled.
+
 This tracked reference describes the current working tree. See [engineering decisions](DECISIONS.md) for rationale and measured results, the [audit](RECKON-audit-809d156.md) for open findings and [AGENTS.md](../AGENTS.md) for when to update these records.
 
 ## Hackathon scope and evidence
@@ -25,7 +29,8 @@ The [current audit](RECKON-audit-809d156.md#requirement-coverage) maps the six r
 - `theme.js` runs before the stylesheets on sign-in, employee chat and authority review. It follows the system light or dark preference until the user selects a theme. The sun and moon switch saves `reckon.theme` in browser local storage and updates other tabs on the same origin. `theme.css` styles dark mode, the switch and the short theme transition.
 - `app.css` styles the centered sign-in card and authority inbox. Four filter buttons with counts sit above the searchable queue and conversation. On phones, selecting a message opens a separate detail view.
 - `static/index.html` uses `chat.css` for the employee workspace. The mode selector sits in the toolbar. The desktop chat and ledger split is 48/52. Suggested questions fill the input for editing. Clear chat restores the welcome screen. Cost estimates across the employee’s chats appear above a breakdown that switches between the latest turn and cumulative totals.
-- `data/policies.md` — Two policy chapters with 11 subsections. Sections 1.1–1.6 cover domestic and international business travel. Sections 2.1–2.5 cover approvals, receipts, payouts, partial approvals, exclusions and fraud.
+- `data/policies.md` — Two chapters with 15 subsections. Sections 1.1–1.6 cover city tiers, hotel and meal limits, transit, mixed trips and international bands. Sections 1.7–1.10 cover flights, local travel and transfers, trains, and rental cars and mileage. New transport limits are demo assumptions pending review. Sections 2.1–2.5 cover approvals, receipts, payouts, partial approvals, exclusions and fraud.
+- `backend/policy.py` maps transport modes to their fare sections. `backend/engine.py` sends transport budgets through retrieval, scopes transport cache hits to exact queries and uses the destination of a simple origin-to-destination route for domestic fare classification. The Gemini app checks for changed sections before each unblocked chat. `tests/eval_runner.py` checks all 15 section labels and derives the expected unchanged count from the policy index.
 - `tests/test_eval_suite.py` — Python spec for 40 cases and 77 turns per mode. Each turn defines the query, route, state, evidence and answer assertions.
 - `tests/test_understanding.py` — Run `python -m unittest tests.test_understanding` to replay the Nepal and Switzerland dual chat, misspellings, cache hits, policy changes, missing destinations, session resets and database upgrades offline.
 - `tests/eval_runner.py` — Replays cases in isolated SQLite databases, checks provider calls and ledger entries, and scores retrieval, citations and answers separately.
@@ -84,3 +89,17 @@ In `static/index.html`, **Clear chat** calls `/api/reset` for the current thread
 ### Supervisor dashboard reset
 
 At `/authority`, **Reset data** captures the latest turn ID when the dialog opens. `POST /authority/reset` requires a supervisor session. The reset action stores this ID in `inbox_resets` under the account owner. The restore action removes that marker. The feed returns `through` so polling tabs can reset their filters and selection. Counts, lists, alerts, detail navigation and review writes respect the marker. The global latest ID still advances independently so restoring history does not replay old alerts. Employee caches and shared audit records are unchanged.
+
+### Private trip memory
+
+[`backend/trip_memory.py`](../backend/trip_memory.py) interprets corrections, scope changes, price reports and approval reports. The existing `session_state.travel_context` JSON stores a `memory` object with `active_entity`, `actual_expenses`, `calculation_scope`, `approval_context`, `missing_information`, `conversation_summary`, `previous_calculation` and `context_confidence`. Optional `pending_update` and `change_inr` capture an incomplete edit and the last comparable difference. Older sessions can derive the summary from existing legs. No migration is needed.
+
+[`backend/engine.py`](../backend/engine.py) reads current policy chunks for caps, overages and approval routes. It passes selected facts to contextual optimized prompts and skips semantic cache reads and writes for them. The live baseline keeps its transcript. Private slots stay out of the public session state. Clearing the thread removes them. Run `python -X utf8 -m unittest tests.test_itinerary` for isolated travel checks.
+
+The active `data/policies.md` source is labeled 2026. `data/policies_2025.md` preserves the same 15 subsection layout with historical amounts. `RECKON_POLICY_YEAR=2025` selects the historical source. `authority_dashboard/web/assets/portal.css` gives employee and supervisor portals the landing-page paper, blue, glass-surface and reduced-transparency visual language.
+
+Loopback Gemini sign-in exposes `demo_auth=true` from `/auth/info`. Login accepts any submitted credentials and creates a sanitized local demo identity. `local_demo_login` checks both client and URL hosts, so the bypass is unavailable to non-loopback requests.
+
+### Presenter guide
+
+Open [DEMO_PROMPTS.html](../DEMO_PROMPTS.html) directly in a browser. The standalone guide contains an eight-prompt shortcut, a 16-prompt walkthrough and six optional sequences. It copies one prompt at a time and links to the local showcase, employee portal and supervisor inbox on port 3358. The presenter controls submission and review.

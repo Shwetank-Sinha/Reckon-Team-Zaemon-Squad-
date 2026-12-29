@@ -1,5 +1,7 @@
 # RECKON authority dashboard
 
+On Vercel, the showcase, user dashboard (`/`) and supervisor dashboard (`/authority`) are public demo pages; no password is required. Local development keeps account protection unless `RECKON_PUBLIC_ACCESS=1` is set.
+
 From the repository root, use the same Python environment as RECKON. No additional packages are required.
 
 ## Run the Gemini app
@@ -22,6 +24,8 @@ python -m authority_dashboard employee "Employee 01"
 ```
 
 The sign-in and supervisor pages run on the local server. Employee policy work uses the Gemini-powered app and may incur provider charges.
+
+On the loopback Gemini showcase, any username and password creates a local demo identity. That convenience bypass is disabled for non-loopback hosts.
 
 ## Explicit offline demo (separate server)
 

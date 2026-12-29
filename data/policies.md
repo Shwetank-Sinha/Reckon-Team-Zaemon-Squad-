@@ -1,5 +1,7 @@
 # RECKON HR Reimbursement Policies
 
+**Policy year:** 2026 (current)
+
 ## Domestic & International Business Travel & Stay Reimbursement
 
 ### 1.1 Domestic City-Tier Classification
@@ -40,6 +42,42 @@
 - **Airfare, Insurance & Visa:** Economy international airfare booked **>= 21 days in advance**; mandatory travel medical insurance and official visa application fees are reimbursed at actuals.
 - **Currency Conversion:** Foreign-currency receipts are converted to INR using the corporate card or bank statement exchange rate on the transaction date (reference benchmark rate **1 USD = ₹92.94** for quick estimates when no statement rate is available).
 - **Exclusions & Filing Window:** The same strict alcohol/tobacco exclusions and **15-day post-trip filing window** apply to all international trips.
+
+### 1.7 Flights & Airfare by Destination
+- **Flight limits** apply to the actual economy fare for one passenger, including mandatory taxes and fees. A connecting flight on one ticket counts as one journey. Use the business destination for both the outbound and return journey. Each direction has its own limit.
+- **Metro / Tier-1** — Domestic flights up to **₹10,000 one way**.
+- **Tier-2** — Domestic flights up to **₹8,500 one way**.
+- **Band A** — International flights up to **$1,000 one way**.
+- **Band B** — International flights up to **$650 one way**.
+- **Band C** — International flights up to **$500 one way**.
+- **Booking and evidence** — Book domestic flights at least 7 days ahead where feasible (§1.4). Book international flights at least 21 days ahead with written Department Head and Finance approval before booking (§1.6). Submit the ticket invoice and boarding pass. Paid upgrades, seat selection, priority boarding and lounge access are excluded.
+
+### 1.8 Local Business Travel & Transfers
+- **Local travel** covers business journeys by economy cab, taxi, auto-rickshaw, metro, tram or bus. Combine fares across modes for each business day. Airport and railway station transfers have a separate one-way limit. Claim each ride once.
+- **Metro / Tier-1 and Tier-2** — Local travel up to **₹800/day** and airport or railway station transfers up to **₹1,000 per leg** (§1.4).
+- **Band A** — Local travel up to **$75/day** and transfers up to **$90 per leg**.
+- **Band B** — Local travel up to **$50/day** and transfers up to **$60 per leg**.
+- **Band C** — Local travel up to **$35/day** and transfers up to **$40 per leg**.
+- **Evidence** — Submit an itemized ride receipt or transit ticket with the route, date and business purpose. Normal commuting, sightseeing and personal detours are excluded.
+
+### 1.9 Intercity Trains & Rail Fares
+- **Train limits** apply per passenger per one-way journey, including mandatory reservation charges. Use the business destination for both directions. Domestic rail covers AC 2-Tier, AC Chair Car or a lower class (§1.4). International rail covers standard or second class.
+- **Metro / Tier-1** — Domestic train fare up to **₹3,500 one way**.
+- **Tier-2** — Domestic train fare up to **₹2,500 one way**.
+- **Band A** — International train fare up to **$180 one way**.
+- **Band B** — International train fare up to **$120 one way**.
+- **Band C** — International train fare up to **$80 one way**.
+- **Evidence** — Submit the rail ticket showing the passenger, route, date, class and fare. Paid class upgrades and premium lounge access are excluded. City metro and suburban commuter fares count toward local travel (§1.8).
+
+### 1.10 Rental Cars & Personal Vehicle Mileage
+- **Rental cars** require written Manager approval before booking. Use an economy or compact car. The cap covers the rental rate, mandatory insurance and taxes per vehicle per rental day in the pickup location. For a shared car, only one employee may claim the rental.
+- **Metro / Tier-1** — Car rental up to **₹3,500/day**.
+- **Tier-2** — Car rental up to **₹2,500/day**.
+- **Band A** — Car rental up to **$100/day**.
+- **Band B** — Car rental up to **$75/day**.
+- **Band C** — Car rental up to **$50/day**.
+- **Personal vehicles in India** — For pre-approved intercity business travel, claim **₹12/km** for a personal car or **₹6/km** for a two-wheeler using the verified route (§1.4). Mileage includes fuel. These rates do not apply to rentals or international travel.
+- **Evidence and exclusions** — Submit the rental agreement and itemized invoice or a mileage log with the route and business purpose. Rental fuel, tolls and parking for business journeys are reimbursed at actuals with receipts. Exclude fines, optional upgrades and personal mileage. Do not claim the same journey as both a car expense and a cab fare.
 
 ## Approvals, Payouts, Receipts & Exceptions
 

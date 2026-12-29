@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/authority-assets/base.css">
   <link rel="stylesheet" href="/authority-assets/chat.css">
   <link rel="stylesheet" href="/authority-assets/theme.css">
+  <link rel="stylesheet" href="/authority-assets/portal.css">
   <script defer src="/authority-assets/glass.js"></script>
   <script defer src="/authority-assets/motion.js"></script>
 </head>
@@ -202,8 +203,9 @@
     };
     const fmtMicro = (v) => {
       const amount = safeNum(v);
-      if (amount && Math.abs(amount) < 0.00005) return `₹${amount.toPrecision(2)}`;
-      return `₹${amount.toFixed(4)}`;
+      const places = amount && Math.abs(amount) < 0.00005 ? 8 : 4;
+      const fixed = amount.toFixed(places).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+      return `₹${fixed}`;
     };
     const el = (id) => document.getElementById(id);
 

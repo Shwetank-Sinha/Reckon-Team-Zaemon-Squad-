@@ -1,6 +1,8 @@
 - **Live App:** https://reckon-hr-mvp.vercel.app/
+- **Public demo:** The landing page is `/showcase`; `/` opens the user dashboard and `/authority` opens the supervisor dashboard without a password when deployed on Vercel. Configure `GEMINI_API_KEY` in Vercel before sending live queries.
 - **Demo Video:** https://drive.google.com/file/d/1xjVnua_Z-y5McOu6fhrAF6nCD44p_-fb/view?usp=sharing
 - **Presentation (PPT):** https://drive.google.com/file/d/1esrQSekekEcCOhwCuin8vaLwPniPA3RK/view?usp=sharing
+- **Presenter prompts** · Open [DEMO_PROMPTS.html](DEMO_PROMPTS.html) locally in a browser for a short or full walkthrough, copy buttons and optional Q&A sequences. The app links use port 3358.
 
 # RECKON — Cost-Efficient HR Reimbursement RAG Assistant
 
@@ -73,8 +75,12 @@ Open [authority review](http://127.0.0.1:8000/authority) for employee activity a
 - **Deterministic Python Calculator (`₹0` LLM):** Safe AST arithmetic + dynamic policy-cap calculation (reads current caps straight from SQLite).
 - **Prompt-Injection & Privacy Guardrails:** Blocks override attacks and other employees' salary/payroll/reimbursement requests before hitting the LLM.
 - **Clarifying Questions:** Prompts for missing `city_tier` on ambiguous hotel queries and carries context into Turn 2.
+- **Trip memory** keeps the current itinerary in the employee's chat thread. Try “3 nights in Kolkata and 5 nights in Sydney”, “Actually, make Sydney 7 nights”, then “Include meals too”. Supply eligible meal days when asked. “Show my expenses” lists the latest reported hotel and meal prices per destination. Reported approvals are unverified and hypothetical overruns do not change recorded spending. **Clear chat** removes this memory.
 - **All-In 8-Stage FinOps Cost Ledger:** Meters KB Ingestion (amortized), Embeddings, Vector DB, Retrieval, Reranking, Context Assembly, LLM Inference, and Infra in INR.
-- **Live Policy Upload API (`POST /api/policies/upload`):** Updates `policies.md`, delta-re-embeds only changed sections, and evicts stale cache entries automatically.
+- **Versioned policies:** `data/policies.md` is the active 2026 schedule. Set `RECKON_POLICY_YEAR=2025` to load the historical `data/policies_2025.md` schedule. Both versions keep the same section layout, while limits and thresholds differ by year.
+- **Live Policy Upload API (`POST /api/policies/upload`):** Updates the configured policy file, delta-re-embeds only changed sections, and evicts stale cache entries automatically.
+- **Versioned policies:** The active `data/policies.md` source is labeled 2026. Set `RECKON_POLICY_YEAR=2025` to select `data/policies_2025.md`, which keeps the same sections with historical amounts.
+- **Local showcase login:** On the loopback Gemini app, the sign-in form accepts any username and password and creates a local demo identity. This bypass is disabled when the app is accessed from another host.
 - **Reliability & Failover:** Client-side timeout, secondary API key failover on `429`, exponential backoff on `503`/`504`, and fallback to `LITE_MODEL`.
 
 ---
@@ -116,7 +122,7 @@ The runner scores the actual top-k ranking against required subsections, then ch
 | `GET` | `/api/ledger` | Signed-in employee's recent turns and aggregate 8-stage INR cost summary |
 | `POST` | `/api/reset` | Clear the current chat. Global reset or shared cache clearing requires authority access |
 | `POST` | `/api/reset/mine` | **Reset data** clears the signed-in employee's cached answers across sessions. Set `include_history` to `true` to also clear their chat context, history and FinOps ledger. Supervisor records are retained. |
-| `POST` | `/api/policies/upload` | Authority only. Upload updated Markdown policies and evict stale cache |
+| `POST` | `/api/policies/upload` | Authority only. Upload the configured year's Markdown policies and evict stale cache |
 | `GET` | `/authority` | Local authority inbox and review controls |
 
 Chat and ledger routes require employee authentication. Sign in via `/login/employee` or `/login/admin`. Programmatic clients can POST account name and password as JSON fields `name` and `password` to `/auth/{role}/login` and retain the resulting cookie.
@@ -143,7 +149,7 @@ See the [engineering and product audit](temp/RECKON-audit-809d156.md) for reprod
 │   ├── engine.py        # Guardrails, Python calculator, cache, router & cost ledger
 │   └── main.py          # FastAPI server & API routes
 ├── data/
-│   └── policies.md      # Two policies and 11 subsections
+│   └── policies.md      # Two chapters and 15 subsections, including transport bands
 ├── static/
 │   └── index.html       # Single-page Dual-Race web UI
 ├── temp/

@@ -607,3 +607,31 @@ Startup completed on port 3358. The reported thread was not replayed and no Gemi
 The supervisor dashboard now supports a reversible reset scoped to the signed-in account. Earlier open flags can be hidden from that supervisor. The confirmation warns about this and **Restore history** reveals them again. The route changes only the account's inbox marker. Other reviewers retain access to the shared audit records, and new messages after the dialog opened remain eligible for alerts.
 
 Confirmed Gemini server startup on port 3358 and checked dashboard JavaScript syntax. No live reset or provider request was made. Cross-account visibility, concurrent arrivals and restore behavior still need runtime verification.
+
+### Follow-up · 29 December 2026 · Trip memory and cache isolation
+
+The earlier trip parser could discard other destinations during a correction and lose the itinerary on short contextual questions. The engine now keeps private per-thread facts, asks for ambiguous destinations and units, and separates reported spending from hypothetical overages. Reported approvals carry an unverified label. Contextual model calls omit unrelated facts and bypass semantic cache reads and writes.
+
+Local discovery passed all 72 tests, including five new itinerary regressions. Checks covered the Mumbai to Kolkata and Sydney sequence, rate changes, single-city edits, guardrails, scoped prompt content, reset and thread isolation. An initial regression kept the travel topic on a single-city approval turn. The fix preserves the amount and uses the retrieved approval topic. The server on 3358 reported `offline=false`. No live Gemini generation was measured.
+
+Remaining limits include one current hotel and meal price per destination and rule-based recognition of edits. A subsequent price for the same category replaces the earlier report. Complex receipt questions can require model interpretation. Validate live accuracy and token costs before claiming savings.
+
+### Follow-up · 29 December 2026 · Transport policy coverage
+
+The original transit rules lacked band-specific fares. Sections 1.7–1.10 add draft transport caps and supporting rules. Mode-specific retrieval covers flights, local trips, rail and cars. Regression checks inspect the policy excerpts sent to the model for nine prompts, including a Mumbai to Sydney flight, Delhi to Jaipur rail fare and a comparison across two rental bands.
+
+The expanded file exposed fixed counts in the evaluation layout and cache checks. A parking receipt also picked up an unrelated rental section. Updated those checks and narrowed receipt routing. Local discovery passed all 73 tests. The Gemini server restarted and reported online mode. The live embedding sync and generated answers were not exercised. Review proposed amounts and conditions with the policy owner before operational use.
+
+### Follow-up · 29 December 2026 · Presenter rehearsal
+
+Temporary SQLite databases and the mock provider reproduced the scripted clarification, alias cache hit, itinerary corrections and two security refusals. The transport prompts retrieved the intended sections, but the mock answer generator returned hotel text or abstained on some fares. The guide labels these figures as policy targets. No live generation, audit entries or desktop notifications were triggered. Clipboard and length controls were exercised in a simulated DOM. Browser clipboard permissions and actual Gemini responses remain live-demo variables.
+### Follow-up · policy-year and portal visual update
+
+The employee and supervisor visual refresh is CSS-only and preserves existing controls, routes and dark mode. Reduced-transparency and reduced-motion fallbacks remain available.
+### Follow-up · local demo authentication
+
+The local demo sign-in now accepts any credentials on loopback and labels this in the login copy. A temporary TestClient check verified arbitrary supervisor credentials reach \`/authority\` with HTTP 200. The non-loopback branch continues to call the password-checking login path.
+### Follow-up · 29 December 2026 · Public Vercel dashboards
+
+Added a Vercel ASGI entrypoint and deployment routes. The landing page links directly to the public user and supervisor dashboards. Public mode is enabled only by Vercel or `RECKON_PUBLIC_ACCESS=1`; it uses named shared demo scopes and does not expose real account credentials. Local protected mode remains available by default. Local route/import verification passed; live Vercel deployment, Gemini generation, persistence across serverless instances and public traffic limits remain unverified. This mode is suitable only for fictional demo data.
+

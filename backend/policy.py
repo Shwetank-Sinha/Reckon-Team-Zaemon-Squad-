@@ -12,6 +12,26 @@ def section_number(content: str) -> str:
     return heading.group(1) if heading else ""
 
 
+def transport_sections(query: str) -> tuple[str, ...]:
+    """Keep transport modes distinct even when their routes and prices match."""
+    text = query.casefold()
+    sections = []
+    if re.search(r"\b(?:flights?|airfare|air fare|air travel|air tickets?|flying|fly)\b", text):
+        sections.append("1.7")
+    if re.search(r"\b(?:local (?:travel|transport(?:ation)?|transit|conveyance)|ground transport|"
+                 r"intra.city (?:business )?transit|cabs?|taxis?|auto.rickshaws?|buses|bus|trams?|metro (?:fare|ticket|ride)s?|"
+                 r"(?:airport|station) transfers?)\b", text):
+        sections.append("1.8")
+    if re.search(r"\b(?:rail(?:way)?|trains?)\b(?! station)", text):
+        sections.append("1.9")
+    car = re.search(r"\b(?:cars?|vehicles?|mileage|two.wheelers?|four.wheelers?|fuel)\b",
+                    text.replace("chair car", ""))
+    road_cost = re.search(r"\b(?:tolls?|parking)\b", text)
+    if car or (road_cost and not re.search(r"\b(?:upi|screenshots?|gst|receipts?)\b", text)):
+        sections.append("1.10")
+    return tuple(sections)
+
+
 def policy_sections(query: str, tier: str | None) -> tuple[str, ...]:
     """Prefer complete sets of related rules over repeated hits on the same topic.
 
@@ -25,18 +45,22 @@ def policy_sections(query: str, tier: str | None) -> tuple[str, ...]:
 
     hotel = has("hotel|nightly|stay|lodging|accommodation|room tariff")
     meals = has("meals?|per diem|food")
-    transit = has("airport|transfers?|cabs?|transit|mileage|rail|trains?|flights?|airfare|taxis?")
+    modes = transport_sections(text)
+    transit = bool(modes) or has("airport|transfers?|transit")
     approval = has("who approves?|approver|approval tier|approval required|approval matrix|combined claim|eligible total")
     if has("fraud|split|splits|splitting|duplicate|altered|alters|forged|falsified"):
         return ("2.5",)
-    if tier and tier.startswith("Band ") and (hotel or meals or transit or has("visa|pre.trip|band|international")):
+    international = bool(tier and tier.startswith("Band ")) or has("international|overseas|abroad|bands? [abc]")
+    if not modes and international and (hotel or meals or transit or has("visa|pre.trip|band|international")):
         return ("1.6",)
     if has("gym|spa|salon|fines?|cash tips?|entertainment") and not hotel:
         return ("2.5",)
     if has("alcohol|tobacco|vapes?") and not hotel and not meals:
         return ("1.3", "2.5")
     sections = []
-    if hotel or meals:
+    if international and modes:
+        sections.append("1.6")
+    elif hotel or meals:
         if not has("metro|tier.?(?:1|2)") and hotel and tier:
             sections.append("1.1")
         if hotel:
@@ -45,9 +69,14 @@ def policy_sections(query: str, tier: str | None) -> tuple[str, ...]:
             sections.append("1.3")
     elif has("tier|metro|classification"):
         sections.append("1.1")
-    if transit:
+    if transit and not international and (not modes or has("airport|station transfers?|mileage")):
         sections.append("1.4")
-    if has("personal|mixed|extension|leave") and (hotel or transit or has("trip|travel")):
+    if modes and not international and tier and "1.1" not in sections and any(code != "1.8" for code in modes):
+        sections.append("1.1")
+    # Domestic airport and station transfers already have their own per-leg rule.
+    if not (modes == ("1.8",) and "1.4" in sections and not has("local travel|bands?")):
+        sections.extend(modes)
+    if has("personal(?! (?:car|vehicle))|mixed|extension|leave") and (hotel or transit or has("trip|travel")):
         sections.append("1.5")
     if approval or (has("approves?|approval|sign.off") and not has(
         "lost receipt|payout|payroll|pre.trip|pre.booking|final approval"

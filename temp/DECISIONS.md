@@ -1,5 +1,9 @@
 # RECKON Engineering Decision Log & Build Journal
 
+### 29 December 2026 · Public Vercel demo access
+
+The public deployment now uses `api/index.py` and `vercel.json` to expose the FastAPI app on Vercel. When `RECKON_PUBLIC_ACCESS=1` or `VERCEL` is present, `/` opens the user dashboard, `/authority` opens the supervisor dashboard, and `/login/{role}` redirects to the corresponding public page. Anonymous demo requests use explicit `public-employee` and `public-admin` scopes for ledger, cache and review queries. Local account protection remains the default outside that mode. Verification is limited to local import and route tests; a live Vercel URL and provider billing were not measured.
+
 This document records the architecture trade-offs, cost-metering design, chronological visual bug fixes, and verified benchmark metrics for **RECKON** (Galent AI Problem Statement 01 — Cost-Efficient HR Reimbursement RAG Assistant).
 
 ---
@@ -381,3 +385,29 @@ Travel days do not establish hotel nights or eligible meal days. Ask for missing
 Each supervisor can start with an empty dashboard while preserving the shared audit history. The confirmation includes all earlier activity across filters, including unresolved flags. A per-account turn ID keeps concurrent arrivals visible and allows **Restore history** to bring back all earlier records with their existing read and review states. This choice preserves audit storage usage and leaves employee accounts and caches untouched.
 
 The Gemini app restarted on port 3358. Startup completed and the dashboard script passed the Node syntax check. No live data was reset.
+
+### Structured trip follow-ups · 29 December 2026
+
+Keep eight private JSON fields in the existing SQLite travel context. A correction updates the named destination. Ambiguous edits wait for a destination or expense unit. Travel days qualify as meal days only in a direct answer to a meal-day question or when explicitly identified. User-reported approvals remain unverified. A hypothetical overage cannot become a reported price.
+
+Store the latest reported price for each destination and expense category. This supports corrections but does not itemize multiple receipts. Recalculate caps from the current policy sections. Keep the last complete calculation for comparisons. Gemini receives selected trip facts on related questions and those requests bypass the semantic cache. This avoids sharing personalized answers at the cost of fewer cache hits.
+
+All 72 tests passed with local fixtures via `python -X utf8 -m unittest discover`. The Gemini server restarted on port 3358 and `/auth/info` returned `offline=false`. Live answer quality, spend and token savings were not measured.
+
+### Transport policies by tier and band · 29 December 2026
+
+Added §§1.7–1.10 as separate searchable sections for flights, local journeys and transfers, intercity trains, and car rentals and mileage. They use the domestic city tiers and international Bands A–C. The new fares, rental caps and documentation requirements are proposed demo rules because no company schedule was supplied. Retained §1.4 domestic cab, transfer and mileage amounts and the existing air and rail booking restrictions.
+
+Transport questions use policy retrieval so a flight budget cannot be answered as a hotel allowance. Exact transport cache matching reduces reuse but separates similar questions about different modes. The evaluation now checks the expanded section list and derives the number of unchanged sections from the index.
+
+All 73 tests passed with local fixtures. The Gemini app restarted on port 3358 and reported `offline=false`. The next unblocked chat will run the usual policy sync. No live embeddings or model answers were requested during verification.
+
+### Presenter prompts · 29 December 2026
+
+Keep the demo guide in a standalone HTML file so the speaker can follow the script without changing the employee UI or automatically submitting paid queries. The short version retains the full script's step numbers. An isolated mock rehearsal checked the main and optional sequences. Node checks with a simulated DOM exercised the length selector, all 42 copy actions and the manual selection fallback.
+### Policy-year and portal visual follow-up
+
+The tiny KB-ingestion ledger formatter now uses fixed-point output. Employee and supervisor portals share the landing-page paper, blue and glass-surface language through portal.css.
+### Local showcase authentication
+
+For showcase speed, arbitrary credentials are accepted only on the loopback Gemini app. The server creates a local identity from the submitted name and ignores its password. Existing authentication remains in force for non-loopback requests, and names are sanitized before persistence.

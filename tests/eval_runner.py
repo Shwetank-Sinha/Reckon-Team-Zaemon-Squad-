@@ -45,7 +45,7 @@ def check_answer(turn, answer):
 def policy_index(markdown):
     sections = ingest.parse_policy_sections(markdown)
     index = {s["subtopic"].split()[0]: s for s in sections}
-    expected = {f"1.{n}" for n in range(1, 7)} | {f"2.{n}" for n in range(1, 6)}
+    expected = {f"1.{n}" for n in range(1, 11)} | {f"2.{n}" for n in range(1, 6)}
     if set(index) != expected or len(sections) != len(expected) or len({s["topic"] for s in sections}) != 2:
         raise AssertionError("Policy layout changed. Review the evaluation's section labels.")
     for section in sections:
@@ -226,13 +226,14 @@ class PolicyEmbeddings:
 def refresh_policy(path, db, client, conn, markdown, errors):
     old = conn.execute("SELECT * FROM semantic_cache").fetchall()
     previous = policy_index(path.read_text(encoding="utf-8"))["1.2"]
-    current = policy_index(markdown)["1.2"]
+    sections = policy_index(markdown)
+    current = sections["1.2"]
     if len(old) != 1 or json.loads(old[0]["policy_hashes_json"]).get(previous["section_id"]) != previous["sha256_hash"]:
         errors.append("cache: no warm entry tied to the previous hotel section")
     path.write_text(markdown, encoding="utf-8")
     stats = ingest.ingest_policies(path, db, client=client)
-    if (stats["embedded"], stats["skipped"], stats["deleted"]) != (1, 10, 0):
-        errors.append("cache: expected one changed chunk and ten unchanged")
+    if (stats["embedded"], stats["skipped"], stats["deleted"]) != (1, len(sections) - 1, 0):
+        errors.append(f"cache: expected one changed chunk and {len(sections) - 1} unchanged")
     if old:
         row = old[0]
         vector = np.frombuffer(row["query_embedding"], dtype=np.float32)

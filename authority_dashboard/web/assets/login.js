@@ -15,6 +15,9 @@ $("reveal").onclick=()=>{
 let setup = false;
 fetch("/auth/info").then(r => r.json()).then(info => {
   $("offline").hidden = !info.offline;
+  if (info.demo_auth) {
+    $("intro").textContent += " Local demo mode accepts any username and password.";
+  }
   setup = admin && info.setup;
   if (setup) {
     $("heading").textContent = "Set up authority access";

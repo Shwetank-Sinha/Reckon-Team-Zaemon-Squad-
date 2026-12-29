@@ -14,6 +14,7 @@ import re
 import sqlite3
 import threading
 import time
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
@@ -23,7 +24,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 try:
-    from backend import understanding
+    from backend import trip_memory, understanding
     from backend.config import (
         BAND_A_LOCATIONS,
         BAND_B_LOCATIONS,
@@ -69,8 +70,9 @@ try:
         init_db,
     )
     from backend.retrieval import hybrid_search
-    from backend.policy import domestic_breakdown, policy_sections, section_number, unsupported_question
+    from backend.policy import domestic_breakdown, policy_sections, section_number, transport_sections, unsupported_question
 except ImportError:
+    import trip_memory
     import understanding
     from config import (
         BAND_A_LOCATIONS,
@@ -117,7 +119,7 @@ except ImportError:
         init_db,
     )
     from retrieval import hybrid_search
-    from policy import domestic_breakdown, policy_sections, section_number, unsupported_question
+    from policy import domestic_breakdown, policy_sections, section_number, transport_sections, unsupported_question
 
 TOPIC_TRAVEL = "Domestic & International Business Travel & Stay Reimbursement"
 TOPIC_APPROVALS = "Approvals, Payouts, Receipts & Exceptions"
@@ -565,9 +567,9 @@ _TOTAL_WORDS = frozenset("""
 """.split())
 
 
-def _itinerary_total(query: str, itinerary: dict[str, Any]) -> dict[str, Any] | None:
+def _itinerary_total(query: str, itinerary: dict[str, Any], memory: dict) -> dict[str, Any] | None:
     """Apply a total request or a count correction to the last trip, by destination."""
-    text = query.lower().strip(" .!?")
+    text = trip_memory.correction(query.lower().strip(" .!?"), memory)
     legs = itinerary["legs"]
     trip = {**itinerary, "wants_total": True, "rates_only": False}
     # Only inherit a trip for a short reference. A new invoice, approval question
@@ -623,7 +625,10 @@ def _itinerary_total(query: str, itinerary: dict[str, Any]) -> dict[str, Any] | 
         else:
             targets = {leg["location"] for leg in legs
                        if key not in leg["counts"] and key not in counts.get(leg["location"], {})}
+            if not targets and len(names) == 1:
+                targets = names
             if len(targets) != 1:
+                memory["pending_update"] = {"kind": "count", "key": key, "value": _trip_number(value)}
                 return trip
         for name in targets:
             updates = counts.setdefault(name, {})
@@ -640,11 +645,11 @@ def _itinerary_total(query: str, itinerary: dict[str, Any]) -> dict[str, Any] | 
     return trip
 
 
-def _resolve_itinerary_reply(query: str, itinerary: dict[str, Any]) -> dict[str, Any] | None:
+def _resolve_itinerary_reply(query: str, itinerary: dict[str, Any], memory: dict) -> dict[str, Any] | None:
     place = query.lower().strip(" .!?")
     tier = _itinerary_tier(place)
     if not tier:
-        return _itinerary_total(query, itinerary)
+        return _itinerary_total(query, itinerary, memory)
     missing = [leg for leg in itinerary["legs"] if not _itinerary_tier(leg["location"])]
     candidates = [leg for leg in missing
                   if leg["location"] != "india" or tier in ("Metro", "Tier-2")]
@@ -760,7 +765,20 @@ def _answer_budget(context: dict[str, Any], db_path: Path) -> tuple[str, list[di
     return "\n".join(lines), sources
 
 
-def _answer_itinerary(itinerary: dict[str, Any], db_path: Path) -> tuple[str, list[dict[str, Any]], bool]:
+def _approval_route(amount: float, content: str) -> str | None:
+    """Select the applicable line of the published approval matrix without fallback thresholds."""
+    for line in content.splitlines():
+        rule = re.match(r"- \*\*(≤|>)?\s*₹([\d,]+)(?:\s*[–-]\s*₹([\d,]+))?:\*\*\s*(.+)", line)
+        if not rule:
+            continue
+        first = int(rule[2].replace(",", ""))
+        if ((rule[1] == "≤" and amount <= first) or (rule[1] == ">" and amount > first)
+                or (rule[3] and first <= amount <= int(rule[3].replace(",", "")))):
+            return rule[4].replace("**", "")
+    return None
+
+
+def _answer_itinerary(itinerary: dict[str, Any], db_path: Path, memory: dict) -> tuple[str, list[dict[str, Any]], bool]:
     legs = itinerary["legs"]
     tiers = [_itinerary_tier(leg["location"]) for leg in legs]
     wanted = set()
@@ -770,7 +788,7 @@ def _answer_itinerary(itinerary: dict[str, Any], db_path: Path) -> tuple[str, li
         wanted.update(("1.1", "1.2"))
         if not itinerary["hotel_only"]:
             wanted.add("1.3")
-    if not itinerary["rates_only"] and any(leg["counts"].get("night") for leg in legs):
+    if not itinerary["rates_only"] and any(leg["counts"].get("night") or leg["counts"].get("meal_days") for leg in legs):
         wanted.add("2.1")
     evidence = {section_number(source["content"]): source
                 for source in _build_calc_sources(db_path, tuple(sorted(wanted)))}
@@ -846,24 +864,152 @@ def _answer_itinerary(itinerary: dict[str, Any], db_path: Path) -> tuple[str, li
         for what, places in missing_counts.items():
             destinations = " and ".join(places)
             questions.append(f"How many {what} should I count in {destinations}?")
+    calculation = None
     if subtotals and not itinerary["conflict"]:
         amounts = " and ".join(currency_format[symbol](value) for symbol, value in subtotals.items())
         if incomplete:
             lines.append(f"- **Subtotal for supplied counts:** {amounts}.")
         else:
+            calculation = {"scope": trip_memory.scope(itinerary), "caps": {
+                "USD" if symbol == "$" else "INR": round(value, 2) for symbol, value in subtotals.items()}}
+            if "$" not in subtotals:
+                calculation["inr"] = round(subtotals["₹"], 2)
             lines.append(f"- **Combined cap for requested items:** {amounts}.")
-            if international and "$" in subtotals and itinerary["wants_total"]:
+            if international and "$" in subtotals:
                 rate = _usd_reference_rate(international["content"])
                 if rate:
                     estimate = subtotals.get("₹", 0) + subtotals["$"] * rate
-                    lines.append(f"- **Estimated total in INR: {_fmt_inr(estimate)}** at ₹{rate:g} per USD (§1.6)."
-                                 " Settlement uses the transaction-date statement rate.")
+                    calculation["inr"] = round(estimate, 2)
+                    if itinerary["wants_total"]:
+                        lines.append(f"- **Estimated total in INR: {_fmt_inr(estimate)}** at ₹{rate:g} per USD (§1.6)."
+                                     " Settlement uses the transaction-date statement rate.")
             if "2.1" in evidence:
                 used.add("2.1")
                 lines.append("- Apply the approval matrix to the total eligible claim in INR (§2.1)."
                              + (" Convert foreign receipts at the statement rate (§1.6)." if international else ""))
+    previous = memory.get("previous_calculation")
+    if calculation and previous != calculation:
+        memory["previous_calculation"] = calculation
+        memory.pop("change_inr", None)
+        if previous and "inr" in previous and "inr" in calculation:
+            memory["change_inr"] = round(calculation["inr"] - previous["inr"], 2)
+    memory["missing_information"] = dict(missing_counts)
+    if None in tiers:
+        memory["missing_information"]["destination"] = True
+    if itinerary["conflict"] or itinerary["needs_review"]:
+        memory["missing_information"]["eligibility_or_duration"] = True
+    if incomplete and not memory["missing_information"] and itinerary["wants_total"]:
+        memory["missing_information"]["policy_or_counts"] = True
+    approval_context = memory.setdefault("approval_context", {})
+    approval_context["international"] = any(tier and tier.startswith("Band ") for tier in tiers)
+    approval_context.pop("estimated_route", None)
+    if calculation and "inr" in calculation and "2.1" in evidence:
+        route = _approval_route(calculation["inr"], evidence["2.1"]["content"])
+        if route:
+            approval_context["estimated_route"] = route
     answer = "\n".join(lines + (["", *dict.fromkeys(questions)] if questions else []))
     return answer.strip(), [source for code, source in evidence.items() if code in used], bool(questions)
+
+
+def _trip_followup(trip: dict, memory: dict, action: dict, db_path: Path) -> tuple[str, list, bool]:
+    """Keep questions about the trip separate from changes to the trip."""
+    kind = action.get("kind")
+    if kind == "summary":
+        return f"{memory['conversation_summary']}. Scope: {memory['calculation_scope']}.", [], False
+    if kind == "difference":
+        delta = memory.get("change_inr")
+        if delta is None or memory["missing_information"]:
+            return "I need two complete totals in INR for this trip to compare them.", [], False
+        direction = "increased" if delta >= 0 else "decreased"
+        return f"The estimated cap {direction} by {_fmt_inr(abs(delta))} between the last two calculations.", [], False
+    if kind == "count" and not action.get("place"):
+        return "Which destination is that count for?", [], True
+    if kind in ("expense", "expenses", "overage"):
+        return _expense_reply(trip, memory, action, db_path)
+    answer, sources, pending = _answer_itinerary(trip, db_path, memory)
+    if kind in ("approval", "report"):
+        approval = memory["approval_context"]
+        if kind == "report":
+            approval.setdefault("reported", {})[action["role"]] = action["status"]
+        notes = []
+        if approval.get("reported"):
+            statuses = ", ".join(f"{role.title()} {status}" for role, status in approval["reported"].items())
+            notes.append(f"**Reported by you (unverified):** {statuses}.")
+        if approval.get("estimated_route"):
+            total = _fmt_inr(memory["previous_calculation"]["inr"])
+            notes.append(f"**Estimated route at the {total} cap (§2.1):** {approval['estimated_route']}")
+        else:
+            notes.append("I need the combined eligible claim in INR to determine the approval route.")
+        answer = "\n".join([*notes, answer])
+    return answer, sources, pending
+
+
+def _expense_reply(trip: dict, memory: dict, action: dict, db_path: Path) -> tuple[str, list, bool]:
+    """Compare reported unit prices or a hypothetical overage with current policy caps."""
+    expenses = memory.setdefault("actual_expenses", {})
+    legs = {leg["location"]: leg["counts"] for leg in trip["legs"]}
+    scenario = action["kind"] == "overage"
+    if action["kind"] == "expense":
+        place, category = action["place"], action["category"]
+        expected = "night" if category == "hotel" else "day"
+        if not place or not action["unit"]:
+            memory["pending_update"] = action
+            question = "Which destination was that expense for?" if not place else f"Was that per {expected} or the total?"
+            return question, [], True
+        if action["unit"] not in (expected, "total"):
+            return f"Please give the {category} price per {expected} or as a total.", [], True
+        expenses.setdefault(place, {})[category] = {k: action[k] for k in ("amount", "currency", "unit")}
+    if not scenario and not expenses:
+        return "I have no reported expenses for this trip. Tell me the city, expense, currency and unit.", [], False
+    targets = action["places"] if scenario else expenses
+    evidence = {section_number(s["content"]): s for s in _build_calc_sources(db_path, ("1.1", "1.2", "1.3", "1.6", "2.4"))}
+    used = set()
+    lines = [f"**Hypothetical hotel cost at {action['percent']:g}% over the cap**" if scenario
+             else "**Expenses you reported**"]
+    for place in targets:
+        tier = _itinerary_tier(place)
+        international = bool(tier and tier.startswith("Band "))
+        currency, fmt = ("USD", _fmt_usd) if international else ("INR", _fmt_inr)
+        items = {"hotel": {}} if scenario else expenses[place]
+        for category, item in items.items():
+            unit, key, code = ("night", "night", "1.2") if category == "hotel" else ("day", "meal_days", "1.3")
+            if international:
+                code = "1.6"
+            rate = _published_rate(evidence.get(code), tier, unit) if tier else None
+            label = f"- **{place.title()} · {category}:** "
+            if not scenario:
+                money = _fmt_usd if item["currency"] == "USD" else _fmt_inr
+                label += f"{money(item['amount'])} {item['unit'] if item['unit']=='total' else 'per ' + unit}. "
+            if rate is None:
+                lines.append(label + "I couldn't verify the applicable cap.")
+                continue
+            used.add(code)
+            if not international and "1.1" in evidence:
+                used.add("1.1")
+            count = legs[place].get(key)
+            if scenario:
+                excess = rate * action["percent"] / 100
+                line = f"{fmt(rate + excess)}/night, {fmt(excess)}/night above the {fmt(rate)} cap"
+                if count:
+                    line += f". Excess for {count} nights: {fmt(excess * count)}"
+            elif item["currency"] != currency:
+                line = f"The cap is {fmt(rate)}/{unit}. I need matching currencies to compare"
+            elif item["unit"] == "total" and not count:
+                line = f"The cap is {fmt(rate)}/{unit}. I need the eligible count to compare the total"
+            else:
+                multiplier = count if item["unit"] == "total" else 1
+                cap = rate * multiplier
+                difference = max(0, item["amount"] - cap)
+                line = f"Cap {fmt(cap)}. Above cap: {fmt(difference)}"
+                if item["unit"] != "total" and count:
+                    line += f". Reported total {fmt(item['amount'] * count)}, excess {fmt(difference * count)}"
+            lines.append(label + line + ".")
+    if used and "2.4" in evidence:
+        rule = re.search(r"Overrun Absorption & Tiering:\*{0,2}\s*([^.\n]+\.)", evidence["2.4"]["content"])
+        if rule:
+            used.add("2.4")
+            lines.append(rule[1] + " (§2.4)")
+    return "\n".join(lines), [s for code, s in evidence.items() if code in used], False
 
 
 def _try_python_calculator(
@@ -1375,7 +1521,16 @@ def _match_word_list(lower: str, terms: tuple[str, ...]) -> str | None:
 
 def _extract_city_tier(query: str) -> str | None:
     lower = query.lower()
-    places = set(understanding.locations(query))
+    locations = understanding.locations(query)
+    if len(locations) == 2 and transport_sections(query) and re.search(
+            rf"\b{re.escape(locations[0])}\s+to\s+{re.escape(locations[1])}\b", lower):
+        # For a cross-border return use the foreign stop. For domestic routes
+        # the destination decides the fare, even when the origin is a metro.
+        origin, destination = map(_extract_city_tier, locations)
+        if origin and origin.startswith("Band ") and destination in ("Metro", "Tier-2"):
+            return origin
+        return destination
+    places = set(locations)
     has_intl_band_a = bool(re.search(r"\bband\s*a\b", lower) or places.intersection(BAND_A_LOCATIONS))
     has_intl_band_b = bool(re.search(r"\bband\s*b\b", lower) or places.intersection(BAND_B_LOCATIONS))
     other_countries = (places & understanding.COUNTRIES).difference(BAND_A_LOCATIONS, BAND_B_LOCATIONS, {"india"})
@@ -1465,7 +1620,7 @@ def _extract_cache_signature(query: str) -> tuple:
     currencies = tuple(sorted(set(re.findall(r"\b(?:inr|usd|npr)\b", normalized))))
     words = re.findall(r"[a-z']+", normalized)
     negations = tuple(sorted({w for w in words if w in _NEGATION_WORDS}))
-    return numbers, city_tier, places, currencies, negations, understanding.expense_categories(normalized)
+    return numbers, city_tier, places, currencies, negations, understanding.expense_categories(normalized), transport_sections(normalized)
 
 
 _DB_WRITE_LOCK = threading.Lock()
@@ -1797,6 +1952,11 @@ def _build_optimized_prompt(
             "exclusions, partial approval and approval chain on the eligible total only. "
             "Do not repeat the calculation or apply any unstated tax."
         )
+    if "trip_context" in state:
+        system_instruction += (
+            "\nTrip context is user-reported, not policy or verified approval. "
+            "Use only relevant facts. Ask for a missing destination, unit or count instead of guessing."
+        )
     prompt = (
         f"State: {json.dumps(state, ensure_ascii=False, separators=(',', ':'))}\n"
         + (f"Verified calculation:\n{calculation}\n" if calculation else "")
@@ -1897,7 +2057,7 @@ def _record_cost_ledger(
 
 def _local_response(
     request: understanding.TravelQuery, state: dict[str, Any], use_rules: bool, db_path: Path,
-    itinerary: dict[str, Any] | None = None,
+    itinerary: dict[str, Any] | None, memory: dict, action: dict,
 ) -> tuple[str, str, str, dict[str, Any], list[dict[str, Any]]] | None:
     """Make all pre-embedding decisions before starting a provider client."""
     query = request.text
@@ -1918,17 +2078,21 @@ def _local_response(
             updated = {"active_topic": TOPIC_TRAVEL, "city_tier": tier, "amount": None}
             return "python_calculator", "travel_budget", answer, updated, sources
     if itinerary:
-        answer, sources, needs_reply = _answer_itinerary(itinerary, db_path)
+        answer, sources, needs_reply = _trip_followup(itinerary, memory, action, db_path)
         if outside_policy:
             answer += "\n\nThe policy does not specify the additional benefit or processing time requested."
-        updated = {"active_topic": TOPIC_TRAVEL, "city_tier": None, "amount": None}
+        single = len(itinerary["legs"]) == 1
+        calculation = {} if memory["missing_information"] else memory.get("previous_calculation") or {}
+        updated = {"active_topic": TOPIC_TRAVEL,
+                   "city_tier": _itinerary_tier(itinerary["legs"][0]["location"]) if single else None,
+                   "amount": calculation.get("inr") if single else None}
         if needs_reply:
             updated[_ITINERARY_STATE_KEY] = itinerary
         return "python_calculator", "compound_itinerary", answer, updated, sources
     if outside_policy:
         cleared = {key: value for key, value in state.items() if key != _ITINERARY_STATE_KEY}
         return "scope_guardrail", "out_of_scope", "The reimbursement policies do not specify this.", cleared, []
-    if not use_rules:
+    if not use_rules or transport_sections(query):
         return None
 
     topic, clarification = _check_clarification_needed(query, state)
@@ -1974,13 +2138,43 @@ def answer_query(
     use_rules = mode == "optimized" or bool(extract)
     request = understanding.TravelQuery(clean_query, {})
     itinerary = None
+    transport = ()
+    memory, action, prompt_context = {}, {}, {}
     if use_rules and not check_security_guardrail(clean_query)[0]:
         last_trip = prev_state.get(_ITINERARY_STATE_KEY) or previous_travel.get("itinerary")
-        request = understanding.resolve(clean_query, {} if last_trip else previous_travel)
-        if last_trip and not unsupported_question(request.text):
-            itinerary = _resolve_itinerary_reply(request.text, last_trip)
-        if not itinerary and not (request.question or request.show_rates):
+        normalized = understanding.normalize(clean_query)
+        # Transport budgets and routes need the fare sections, not hotel-night arithmetic.
+        transport = transport_sections(normalized)
+        request = (understanding.TravelQuery(normalized, {}) if transport else
+                   understanding.resolve(clean_query, {} if last_trip else previous_travel))
+        reference = last_trip or trip_memory.single_trip(previous_travel)
+        text = normalized.lower().strip(" .!?")
+        can_resolve = not unsupported_question(normalized) and not check_security_guardrail(normalized)[0]
+        if can_resolve and not transport:
+            itinerary, action = trip_memory.first_expense(text, request.context, reference)
+            if itinerary:
+                trip_memory.describe(itinerary, memory, normalized)
+        if can_resolve and reference and not itinerary:
+            memory = deepcopy(previous_travel.get("memory", {}))
+            trip_memory.describe(reference, memory, "")
+            action = {} if transport else trip_memory.action(text, reference, memory) or {}
+            # Keep the original single-city approval router and its claim amount.
+            if not last_trip and action.get("kind") == "approval" and prev_state.get("amount"):
+                action = {}
+            if action.get("kind") not in ("summary", "expenses", "overage", "difference"):
+                memory.pop("pending_update", None)
+            if action:
+                itinerary = trip_memory.apply_edit(reference, action)
+            elif last_trip or re.search(r"\b(?:total|altogether|actually|change|make|instead|correct|update)\b", text):
+                itinerary = _resolve_itinerary_reply(normalized, reference, memory)
+                if "pending_update" in memory:
+                    action = memory["pending_update"]
+            if not itinerary and mode == "optimized" and not extract:
+                prompt_context = trip_memory.prompt_context(text, reference, memory)
+        if not transport and not itinerary and not (request.question or request.show_rates):
             itinerary = _parse_itinerary(request.text)
+            if itinerary:
+                memory, prompt_context = {}, {}
             if (itinerary and previous_travel.get("category") == "hotel"
                     and re.match(r"(?:what about|how about|and)\b", request.text, re.I)
                     and not understanding.expense_categories(request.text.lower())[1]):
@@ -1988,8 +2182,8 @@ def answer_query(
         if extract and not itinerary:
             request = client.resolve_request(request, prev_state, previous_travel, _extract_amount(request.text))
     resolved_query = request.text
-    travel = request.context
-    local = _local_response(request, prev_state, use_rules, db_path, itinerary)
+    travel = trip_memory.remember_single(request.context) if use_rules else request.context
+    local = _local_response(request, prev_state, use_rules, db_path, itinerary, memory, action)
     if local:
         model, reason, answer, state, sources = local
         context_tokens = max(1, _estimate_tokens(json.dumps(prev_state)))
@@ -2000,9 +2194,18 @@ def answer_query(
         elif reason == "compound_itinerary":
             # Pending clarifications already carry the legs in session_state.
             # Keep completed rate lookups privately for the next follow-up too.
-            travel = {} if _ITINERARY_STATE_KEY in state else {"itinerary": itinerary}
+            if "pending_update" in memory:
+                memory["missing_information"]["update"] = memory["pending_update"]["kind"]
+            else:
+                memory["missing_information"].pop("update", None)
+            trip_memory.describe(itinerary, memory, normalized)
+            travel = {"memory": memory}
+            if _ITINERARY_STATE_KEY not in state:
+                travel["itinerary"] = itinerary
         elif model == "scope_guardrail":
             travel = {}
+        elif reason in ("python_calc_hotel_meals", "python_calc_intl_hotel_meals", "python_calc_meals", "python_calc_intl_meals"):
+            travel = trip_memory.remember_single(request.context, state["amount"])
         if previous_travel:
             context_tokens += _estimate_tokens(json.dumps(previous_travel, separators=(",", ":")))
         costs = _calculate_stage_costs(
@@ -2030,6 +2233,8 @@ def answer_query(
             "costs": costs,
         }
 
+    if prompt_context:
+        travel = previous_travel
     with contextlib.closing(get_connection(db_path)) as conn:
         current_hashes = _load_current_policy_hashes(conn)
         history_rows = conn.execute(
@@ -2155,10 +2360,23 @@ def answer_query(
     routed_model, top_k, routing_reason = classify_query_complexity(resolved_query)
     if not extract:
         hints = policy_sections(resolved_query, tier)
+        if prompt_context:
+            extra = set()
+            if re.search(r"\b(?:exceed\w*|over|above|spend more|spent more)\b", resolved_query, re.I):
+                extra.add("2.4")
+            for leg in reference["legs"]:
+                leg_tier = _itinerary_tier(leg["location"])
+                if leg_tier and leg_tier.startswith("Band "):
+                    extra.add("1.6")
+                elif leg_tier:
+                    extra.update(policy_sections(resolved_query, leg_tier))
+            hints = tuple(dict.fromkeys((*hints, *sorted(extra))))
     # Follow-ups with the same literal text can refer to different trips.
     # A shared keyword or hash collision is not sufficient evidence of the
     # same question. Keep older broad excerpts out of the offline result set.
     cache_query = "local-clause:v1 " + resolved_query.casefold() if extract else resolved_query
+    if transport:
+        cache_query += " [fare rules v1]"
     if not explicit_tier and tier and any(h.startswith("1.") for h in hints):
         cache_query += f" [tier: {tier}]"
     if "2.1" in hints and _extract_amount(resolved_query) is None and prev_state["amount"] is not None:
@@ -2190,10 +2408,12 @@ def answer_query(
         clean_query, query_vec, db_path, client, prior_history=prior_history
     )
 
-    with contextlib.closing(get_connection(db_path)) as conn:
-        cached, stale_ids = _lookup_semantic_cache(
-            conn, gate_topic, cache_query, query_vec, current_hashes, cache_owner, exact=bool(extract)
-        )
+    cached, stale_ids = None, []
+    if not prompt_context:
+        with contextlib.closing(get_connection(db_path)) as conn:
+            cached, stale_ids = _lookup_semantic_cache(
+                conn, gate_topic, cache_query, query_vec, current_hashes, cache_owner, exact=bool(extract or transport)
+            )
 
     if cached is not None:
         est_baseline_completion = _estimate_tokens(cached["answer"])
@@ -2260,7 +2480,8 @@ def answer_query(
         routing_reason = "local_policy_search"
         prompt_tokens, completion_tokens, fallback_triggered = 0, 0, False
     else:
-        sys_prompt, user_prompt = _build_optimized_prompt(resolved_query, new_state, chunks, calculation)
+        prompt_state = {**new_state, "trip_context": prompt_context} if prompt_context else new_state
+        sys_prompt, user_prompt = _build_optimized_prompt(resolved_query, prompt_state, chunks, calculation)
         answer, model_used, prompt_tokens, completion_tokens, fallback_triggered = _generate_with_retry_and_fallback(
             client, routed_model, user_prompt, sys_prompt,
             sleep_fn=sleep_fn, secondary_client=secondary_client,
@@ -2273,6 +2494,8 @@ def answer_query(
         new_state = {key: value for key, value in prev_state.items() if key != _ITINERARY_STATE_KEY}
     elif calculation:
         answer = calculation + "\n" + answer
+    if prompt_context:
+        new_state = {**prev_state, "active_topic": resolved_topic}
     policy_hashes = {
         c["section_id"]: current_hashes[c["section_id"]]
         for c in chunks
@@ -2295,7 +2518,7 @@ def answer_query(
         for sid in stale_ids:
             conn.execute("DELETE FROM semantic_cache WHERE id = ?", (sid,))
         _save_session_state(conn, session_id, new_state, travel)
-        if chunks:
+        if chunks and not prompt_context:
             conn.execute(
                 """
                 INSERT INTO semantic_cache (

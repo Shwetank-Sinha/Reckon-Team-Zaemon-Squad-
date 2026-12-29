@@ -1,5 +1,6 @@
 """Role-specific sessions and local review inbox."""
 import json
+import os
 import sqlite3
 import time
 from typing import Literal
@@ -13,6 +14,7 @@ from . import store
 router = APIRouter()
 WEB = store.ROOT / "web"
 Role = Literal["employee", "admin"]
+PUBLIC_ACCESS = os.getenv("RECKON_PUBLIC_ACCESS", "").strip().lower() in {"1", "true", "yes", "on"} or bool(os.getenv("VERCEL"))
 
 
 class Credentials(BaseModel):
@@ -25,7 +27,13 @@ def cookie_name(request, role):
 
 
 def account(request, role):
-    return store.identity(request.cookies.get(cookie_name(request, role)), role)
+    identity = store.identity(request.cookies.get(cookie_name(request, role)), role)
+    if identity or not PUBLIC_ACCESS:
+        return identity
+    # Public Vercel demos still need an owner for scoped ledger/cache queries.
+    # These identities are deliberately shared demo scopes, never real accounts.
+    return {"name": "Public Supervisor" if role == "admin" else "Public Employee",
+            "owner": "public-" + role}
 
 
 def admin(request: Request):
@@ -57,6 +65,8 @@ def showcase():
 
 @router.get("/login/{role}")
 def login_form(role: Role):
+    if PUBLIC_ACCESS:
+        return RedirectResponse("/authority" if role == "admin" else "/")
     return FileResponse(WEB / "login.html")
 
 
@@ -65,9 +75,18 @@ def local_setup(request: Request):
             and request.client.host == "127.0.0.1" and request.url.hostname in ("127.0.0.1", "localhost"))
 
 
+def local_demo_login(request: Request):
+    return (
+        request.client is not None
+        and request.client.host in ("127.0.0.1", "::1")
+        and request.url.hostname in ("127.0.0.1", "localhost")
+    )
+
+
 @router.get("/auth/info")
 def info(request: Request):
-    return {"offline": request.app.state.offline, "setup": local_setup(request) and not store.has_admin()}
+    return {"offline": request.app.state.offline, "setup": local_setup(request) and not store.has_admin(),
+            "demo_auth": local_demo_login(request)}
 
 
 @router.post("/auth/{role}/create")
@@ -88,7 +107,8 @@ def create(role: Role, credentials: Credentials, request: Request):
 
 @router.post("/auth/{role}/login")
 def login(role: Role, credentials: Credentials, request: Request, response: Response):
-    token = store.login(credentials.name.strip(), role, credentials.password)
+    token = (store.demo_login(credentials.name, role) if local_demo_login(request)
+             else store.login(credentials.name.strip(), role, credentials.password))
     if not token:
         raise HTTPException(401, "Check your account name and password.")
     cookie = cookie_name(request, role)

@@ -1,0 +1,127 @@
+/* Shared landing-page visual language for the employee and supervisor portals. */
+:root {
+  --portal-paper:#fafaf7;
+  --portal-ink:#0b0e14;
+  --portal-muted:#4a5161;
+  --portal-line:#0b0e142a;
+  --portal-blue:#0079de;
+  --portal-glass:#ffffffb8;
+  --portal-shadow:0 18px 52px #10244d18,0 2px 8px #10244d0b;
+}
+[data-theme=dark] {
+  --portal-paper:#030405;
+  --portal-ink:#eff4fb;
+  --portal-muted:#b3bfce;
+  --portal-line:#ffffff38;
+  --portal-blue:#70bcff;
+  --portal-glass:#0c1420d9;
+  --portal-shadow:0 18px 52px #0009,0 2px 8px #0007;
+}
+body:has(.app-shell),body.inbox {
+  background:
+    radial-gradient(ellipse at 10% 0%,#d8ecff88,transparent 43%),
+    radial-gradient(ellipse at 92% 82%,#e7f1ff99,transparent 42%),
+    var(--portal-paper);
+  color:var(--portal-ink);
+}
+[data-theme=dark] body:has(.app-shell),[data-theme=dark] body.inbox {
+  background:
+    radial-gradient(ellipse at 8% 0%,#10284b99,transparent 48%),
+    radial-gradient(ellipse at 94% 50%,#151b3f66,transparent 46%),
+    var(--portal-paper);
+}
+.app-shell,.inbox {position:relative;isolation:isolate}
+.app-shell::before,.inbox::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(120deg,#ffffff38,transparent 42%,#dceeff55);
+}
+[data-theme=dark] .app-shell::before,[data-theme=dark] .inbox::before {
+  background:linear-gradient(120deg,#ffffff0d,transparent 42%,#193b6d26);
+}
+.app-shell .header.lens,.inbox .bar.lens {
+  border:1px solid var(--portal-line);
+  border-radius:16px;
+  background:linear-gradient(135deg,#ffffff9c,transparent 58%),var(--portal-glass);
+  box-shadow:var(--portal-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  backdrop-filter:blur(20px) saturate(150%);
+}
+.app-shell .left-pane,.app-shell .right-pane,
+.inbox aside,.inbox article {
+  border:1px solid var(--portal-line);
+  border-radius:16px;
+  background:var(--portal-glass);
+  box-shadow:var(--portal-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+}
+.app-shell .left-pane {border-right:1px solid var(--portal-line)}
+.inbox .titlebar {margin-top:24px}
+.app-shell h1,.app-shell h2,.inbox h1,.inbox h2 {
+  color:var(--portal-ink);
+  letter-spacing:-.045em;
+}
+.app-shell .empty-state h2 {
+  font-size:clamp(28px,3.4vw,44px);
+  font-weight:560;
+}
+.app-shell .empty-state h2::first-line {color:var(--portal-ink)}
+.app-shell .empty-state p,.inbox .empty {color:var(--portal-muted)}
+.app-shell .examples button,.inbox .item {
+  border-color:var(--portal-line);
+  background:#ffffff62;
+}
+[data-theme=dark] .app-shell .examples button,[data-theme=dark] .inbox .item {
+  background:#ffffff09;
+}
+.app-shell .examples button:hover,.inbox .item.active {
+  border-color:var(--portal-blue);
+  background:#e8f3ffcc;
+}
+[data-theme=dark] .app-shell .examples button:hover,[data-theme=dark] .inbox .item.active {
+  background:#15345c;
+}
+.app-shell .composer {
+  border-color:var(--portal-line);
+  background:var(--portal-glass);
+  box-shadow:0 8px 28px #10244d12;
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  backdrop-filter:blur(16px) saturate(145%);
+}
+.app-shell .msg-user {background:#102d50;color:#fff}
+.app-shell .dual-col,.inbox .detailHead,.inbox footer,.inbox .reply p {
+  border-color:var(--portal-line);
+  background:#ffffff62;
+}
+[data-theme=dark] .app-shell .dual-col,[data-theme=dark] .inbox .detailHead,
+[data-theme=dark] .inbox footer,[data-theme=dark] .inbox .reply p {
+  background:#ffffff09;
+}
+.app-shell .dual-col-optimized {border-color:#83b8f0}
+.app-shell .tag.blue,.app-shell .tag.emerald {
+  background:#e2efff;color:#1252ae;
+}
+.app-shell .segmented {background:#dce9f633}
+.app-shell .seg-btn.active {color:var(--portal-ink);box-shadow:0 2px 8px #10244d18}
+.app-shell .btn-send,.inbox button.primary {
+  background:linear-gradient(#1688e9,#075fc5);
+  border-color:#0755b4;
+  box-shadow:inset 0 1px #ffffff66,0 6px 16px #075fc526;
+}
+.app-shell .btn-send:hover,.inbox button.primary:hover {
+  background:linear-gradient(#2a97ef,#0a55b4);
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active),print {
+  .app-shell .header.lens,.inbox .bar.lens,.app-shell .left-pane,
+  .app-shell .right-pane,.inbox aside,.inbox article {
+    background:var(--portal-paper);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-shell .header.lens,.inbox .bar.lens,
+  .app-shell .left-pane,.app-shell .right-pane,.inbox aside,.inbox article {
+    transition:none;
+  }
+}

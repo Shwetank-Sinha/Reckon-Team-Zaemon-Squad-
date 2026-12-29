@@ -97,6 +97,27 @@ def login(name, role, password):
         return token
 
 
+def demo_login(name, role):
+    """Create or reuse a local-only demo identity without checking a password."""
+    initialize()
+    clean = re.sub(r"[^A-Za-z0-9 ._@-]+", "-", (name or "").strip())[:64].strip()
+    clean = clean or ("Demo Supervisor" if role == "admin" else "Demo Employee")
+    with connect() as db:
+        user = db.execute("SELECT * FROM users WHERE name=? AND role=?", (clean, role)).fetchone()
+        if not user:
+            conflict = db.execute("SELECT 1 FROM users WHERE name=?", (clean,)).fetchone()
+            if conflict:
+                clean = (clean[:54] + " " + role)[:64].strip()
+            salt = secrets.token_bytes(16)
+            db.execute("INSERT INTO users VALUES (?,?,?,?,?)",
+                       (clean, role, secrets.token_hex(16), salt, derive(secrets.token_urlsafe(24), salt)))
+        token = secrets.token_urlsafe(32)
+        db.execute("DELETE FROM sessions WHERE expires<=?", (int(time.time()),))
+        db.execute("INSERT INTO sessions VALUES (?,?,?)",
+                   (digest(token), clean, int(time.time()) + SESSION_SECONDS))
+        return token
+
+
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 

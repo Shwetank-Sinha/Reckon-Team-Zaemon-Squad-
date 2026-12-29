@@ -174,7 +174,7 @@ def _raise_http_for_engine_error(exc: Exception) -> None:
 @app.get("/")
 def serve_index(request: Request) -> Response:
     """Serve the single-page RECKON UI."""
-    if not routes.account(request, "employee"):
+    if not routes.PUBLIC_ACCESS and not routes.account(request, "employee"):
         return RedirectResponse("/showcase")
     return FileResponse(
         STATIC_DIR / "index.html",

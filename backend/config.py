@@ -10,11 +10,15 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 STATIC_DIR = ROOT_DIR / "static"
-POLICIES_PATH = Path(os.getenv("RECKON_POLICIES_PATH", str(DATA_DIR / "policies.md")))
 _DEFAULT_DB_PATH = "/tmp/reckon.db" if os.getenv("VERCEL") else str(DATA_DIR / "reckon.db")
 DB_PATH = Path(os.getenv("RECKON_DB_PATH", _DEFAULT_DB_PATH))
 
 load_dotenv(ROOT_DIR / ".env")
+
+POLICY_YEAR = os.getenv("RECKON_POLICY_YEAR", "2026").strip() or "2026"
+_POLICY_SOURCES = {"2026": "policies.md", "2025": "policies_2025.md"}
+_DEFAULT_POLICY_FILE = _POLICY_SOURCES.get(POLICY_YEAR, _POLICY_SOURCES["2026"])
+POLICIES_PATH = Path(os.getenv("RECKON_POLICIES_PATH", str(DATA_DIR / _DEFAULT_POLICY_FILE)))
 
 
 def _env_float(name: str, default: float) -> float:

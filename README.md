@@ -7,8 +7,6 @@
 
 ## Hackathon requirements and what we made
 
-Reference: [temp/HACKATHON_REQUIREMENTS.txt](temp/HACKATHON_REQUIREMENTS.txt)
-
 - **RAG over assumed HR policies:** Built a reimbursement-policy RAG assistant using documented policies, embeddings, SQLite vector search, keyword search, retrieval fusion and reranking.
 - **Reimbursement system first:** Covered travel eligibility, hotel and meal limits, receipts, GST invoices, approvals, transport and reimbursement calculations.
 - **Multi-turn conversation:** Added context storage for follow-ups, clarifying questions, itinerary details, corrections and continued employee threads.

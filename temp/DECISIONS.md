@@ -6,6 +6,8 @@ The public deployment now uses `api/index.py` and `vercel.json` to expose the Fa
 
 Vercel CLI production and temporary deployment attempts were made after user approval but stopped because no Vercel credentials are configured in this workspace. No public deployment measurement is claimed.
 
+The first authenticated production request exposed a serverless filesystem mismatch: the audit SQLite path defaulted to the repository directory, which is not writable on Vercel. The Vercel runtime now defaults audit storage to `/tmp/reckon-audit.db`, matching the existing engine database behavior. This is ephemeral per serverless instance and is not a durable audit store.
+
 This document records the architecture trade-offs, cost-metering design, chronological visual bug fixes, and verified benchmark metrics for **RECKON** (Galent AI Problem Statement 01 — Cost-Efficient HR Reimbursement RAG Assistant).
 
 ---

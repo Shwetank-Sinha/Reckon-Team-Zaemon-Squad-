@@ -11,7 +11,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DB = Path(os.environ.get("RECKON_AUDIT_PATH", ROOT / "private" / "audit.db"))
+_DEFAULT_DB = "/tmp/reckon-audit.db" if os.getenv("VERCEL") else str(ROOT / "private" / "audit.db")
+DB = Path(os.environ.get("RECKON_AUDIT_PATH", _DEFAULT_DB))
 SESSION_SECONDS = 8 * 3600
 
 

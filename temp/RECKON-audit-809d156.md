@@ -637,3 +637,5 @@ Added a Vercel ASGI entrypoint and deployment routes. The landing page links dir
 
 The user approved deployment on 29 December 2026. Vercel production and temporary deployment commands both returned `login_required` because no Vercel credentials were available. The repository remains pushed to GitHub; no live Vercel URL or hosted runtime measurement is available until an account login or `VERCEL_TOKEN` is supplied.
 
+After authentication, the first production request failed during startup because the audit SQLite database attempted to open under the read-only repository path. The default is now `/tmp/reckon-audit.db` on Vercel. This fix is not yet live-verified; hosted persistence remains an explicit risk because Vercel temporary storage is instance-local and ephemeral.
+
